@@ -74,7 +74,7 @@ vec2 wpL(vec2 u, out bool pole){
   vec2 R = cm(cd(t2, t1), cm(t3, t4)); float k = 3.14159265358979/LW1; return vec2(LE1, 0.) + cm(R, R)*k*k;
 }
 uniform vec3 CAP[9]; uniform int flatPal;                       // phase palette (0..255), flat = no time shading
-uniform int bands; uniform int plain; uniform int perCol;                                               // escape-time bands (Caroline 2026-11-10)
+uniform int bands; uniform int plain; uniform int perCol;                                               // escape-time bands (2026-11-10)
 vec3 shadeT(vec3 c, float t){
   float s = flatPal == 1 ? 1. : max(.3, min(1., 1. - .6*log(1. + t)/log(81.)));
   if (bands == 1) s *= .72 + .28*cos(.55*t);

@@ -1,5 +1,5 @@
 // Per_6(0) explorer core (E92). Double precision. Shared by the page, its web workers, and node tests.
-// Curve: P7(x, y) = sum_k x^k sum_j coef[k][j] y^j = 0 in Caroline's chart
+// Curve: P7(x, y) = sum_k x^k sum_j coef[k][j] y^j = 0 in the site chart
 //   f(z) = (z - x)(z - w)/z^2,  w = (x + y - 1)/(x - 1);  y = a_3, x = a_5; marked orbit 0 -> inf -> 1 -> y -> f(y) -> x -> 0.
 // Sheets: the 5 roots x(y), labeled by continuation from the base point y0 along the straight segment,
 // with a detour around the node at y = 0 (trivial monodromy) on the segment's own side.

@@ -1,5 +1,5 @@
 {
- "built_from": "2f5e364f",
+ "built_from": "041c7d35",
  "preperGenus": {
   "2,1": 0,
   "2,2": 0,
@@ -114,7 +114,7 @@
     "upp": 0.005
    },
    "real": true,
-   "normal": "f(z) = (z \u2212 1)(z \u2212 c/(2 \u2212 c))/z<sup>2</sup>: marked 0 \u2192 \u221e \u2192 1 \u2192 0, and c is the free critical point. (In Caroline\u2019s chart: y = 0, x = c/(2 \u2212 c).)",
+   "normal": "f(z) = (z \u2212 1)(z \u2212 c/(2 \u2212 c))/z<sup>2</sup>: marked 0 \u2192 \u221e \u2192 1 \u2192 0, and c is the free critical point. (in the site chart: y = 0, x = c/(2 \u2212 c).)",
    "about": "Polynomial centres (white): the parameters where the map is conjugate to a quadratic polynomial z<sup>2</sup> + c with c a period-n centre (the free critical point is then a superattracting fixed point). Punctures (red): the degenerate points of the compactified curve; a puncture at \u221e is listed but not drawn. Census: E90 (runs/2026-11-06-E90-real-circles), converted to this chart by E96 census_small.py.",
    "info": {
     "genus": 0,
@@ -174,7 +174,7 @@
     "upp": 0.0065
    },
    "real": true,
-   "normal": "The genus-1 curve x<sup>2</sup>(y<sup>2</sup> + y \u2212 1) \u2212 x(2y<sup>2</sup> + y \u2212 1) + 2y<sup>2</sup> \u2212 y = 0 (y = a<sub>3</sub>, x = a<sub>4</sub>, Caroline\u2019s chart) uniformized: y = 1 \u2212 1/(\u2118(u) + 5/4), \u2118 for g<sub>2</sub> = 11/4, g<sub>3</sub> = \u22123/8, periods 3.0942 and 2.7457i (dashed seams). The plane of u covers the torus: the picture repeats.",
+   "normal": "The genus-1 curve x<sup>2</sup>(y<sup>2</sup> + y \u2212 1) \u2212 x(2y<sup>2</sup> + y \u2212 1) + 2y<sup>2</sup> \u2212 y = 0 (y = a<sub>3</sub>, x = a<sub>4</sub>, the site chart) uniformized: y = 1 \u2212 1/(\u2118(u) + 5/4), \u2118 for g<sub>2</sub> = 11/4, g<sub>3</sub> = \u22123/8, periods 3.0942 and 2.7457i (dashed seams). The plane of u covers the torus: the picture repeats.",
    "about": "Polynomial centres (white): the parameters where the map is conjugate to a quadratic polynomial z<sup>2</sup> + c with c a period-n centre (the free critical point is then a superattracting fixed point). Punctures (red): the degenerate points of the compactified curve; a puncture at \u221e is listed but not drawn. Census: E90 (runs/2026-11-06-E90-real-circles), converted to this chart by E96 census_small.py. White segments: G<sub>5</sub> (E91), each edge drawn as the shortest straight segment on the flat torus between its two centres (pairs of multiplicity 2 once): a stand-in for the capture path. The flat coordinate is u = \u222b dy/v, v<sup>2</sup> = \u22124y<sup>4</sup> + 9y<sup>2</sup> \u2212 6y + 1 (E96 torus5.py; checks in log_torus5.txt).",
    "info": {
     "genus": 1,

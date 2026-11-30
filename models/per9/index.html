@@ -23,8 +23,8 @@
   #mini { width:316px; height:316px; display:block; border:1px solid var(--faint); background:#fff; cursor:crosshair; }
   #load { position:absolute; left:20px; top:20px; color:var(--muted); }
 </style>
-<script src="conformal_data.js?v=20261130011049"></script>
-<script src="per9_core.js?v=20261130011049"></script>
+<script src="conformal_data.js?v=20261130024300"></script>
+<script src="per9_core.js?v=20261130024300"></script>
 </head>
 <body>
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div></div>
@@ -640,7 +640,7 @@ document.getElementById('e96mg').addEventListener('keydown',function(e){if(e.key
 window.addEventListener('keydown',function(e){if((e.key==='m'||e.key==='v'||e.key==='A')&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT')parent.postMessage({e96:'key',key:e.key},'*');});
 window.addEventListener('message',function(ev){var d=ev.data;if(!d||d.e96!=='goto')return;var m=T.markers.find(function(q){return q.kind==='centre'&&q.label===String(d.label);});
 if(!m)return;V=Mq(m.p);anim=null;reduceView();dirty=true;inspect(m.p,Infinity);});})();</script>
-<script src="../../js/pern_math.js?v=20261130011049"></script><script src="../../js/bitri.js?v=20261130011049"></script>
+<script src="../../js/pern_math.js?v=20261130024300"></script><script src="../../js/bitri.js?v=20261130024300"></script>
 <script>/* E96 (REGISTRATION addendum 2026-11-11 (n)): Per_7, Per_8: x re-solved on the closing equation f^(n-4)(y) = x; y kept */
 window.E96POL={n:0,small:0,tested:0,accepted:0,rerouted:0,amb:0,noroots:0,raw:0,maxdx:0,maxres:0};
 /* all roots of sum_k c[k] x^k (complex c, low to high) by Aberth; null if not converged */
@@ -661,9 +661,9 @@ if(9>=7&&typeof chartLookup==='function'){(function(){var _cl=chartLookup,n=9,P=
       var w=L.w,yof=function(x){var a=[1-x[0],-x[1]],b=[1-w[0],-w[1]];return[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];},xw=solveW(L.x,yof),aw=1+Math.hypot(L.x[0],L.x[1]);P.n++;L.e96x0=L.x;
       if(xw&&dist(xw,L.x)<=1e-3*aw){var dw=dist(xw,L.x);if(dw>P.maxdx)P.maxdx=dw;L.x=xw;L.y=yof(xw);P.accepted++;}else{L.e96raw=true;P.raw++;}return L;}
     var y=L.y,x0=L.x,xs=solve(x0,y),ax=1+Math.hypot(x0[0],x0[1]);P.n++;L.e96x0=x0;
-    if(n!==7){/* Per_8 stays on the move guard of addendum (n): with the root test 12 polynomial centers could no longer be placed (log.md 2026-11-12; Caroline: option 1) */
+    if(n!==7){/* Per_8 stays on the move guard of addendum (n): with the root test 12 polynomial centers could no longer be placed (log.md 2026-11-12; option 1) */
       if(xs&&dist(xs,x0)<=1e-3*ax){var dq=dist(xs,x0);if(dq>P.maxdx)P.maxdx=dq;L.x=xs;P.accepted++;}else{L.e96raw=true;P.raw++;}return L;}
-    /* 1e-6 -> 1e-5 (2026-11-12, Caroline): where P(., y) is ill-conditioned in double (near y = 0) the root test flagged points whose re-solve barely moved x;
+    /* 1e-6 -> 1e-5 (2026-11-12): where P(., y) is ill-conditioned in double (near y = 0) the root test flagged points whose re-solve barely moved x;
        measured there: sheets about 4e-4 .. 1.6e-3 apart, so a move below 1e-5 cannot change sheet */
     if(xs&&dist(xs,x0)<=1e-5*ax){P.small++;L.x=xs;return L;}
     var R=null;try{R=e96aberth(CORE.coeffs(y)[0]);}catch(e){}
@@ -756,7 +756,7 @@ window.addEventListener('message',function(ev){var d=ev.data;if(!d)return;if(d.e
         g2.setLineDash((pa.dash||[]).map(function(v){return v*dpr;}));g2.strokeStyle='rgba(0,0,0,.75)';g2.lineWidth=((pa.width||2)+2)*dpr;g2.stroke();g2.strokeStyle=pa.color;g2.lineWidth=(pa.width||2)*dpr;g2.stroke();g2.setLineDash([]);});
       w.dots.forEach(function(q){var z=ap(t.W,q.p),sc=1-cabs2(z);if(sc<0.02)return;var s=diskToScreen(z);if(s[0]<-6||s[1]<-6||s[0]>W_+6||s[1]>H_+6)return;var r=Math.max(1.2*dpr,Math.min((q.r||3)*dpr,(q.r||3)*dpr*sc*Math.pow(zoom,0.35)*1.2));
         g2.beginPath();g2.arc(s[0],s[1],r,0,2*Math.PI);if(q.hollow){g2.fillStyle='rgba(0,0,0,.55)';g2.fill();g2.strokeStyle=q.color;g2.lineWidth=1.6*dpr;g2.stroke();}else{g2.fillStyle=q.color;g2.fill();g2.strokeStyle='#141414';g2.lineWidth=0.8*dpr;g2.stroke();}});});}};})();
-/* shortest G_n path chosen in a center's card (Caroline 2026-11-12): its edges in lime, drawn whether or not the G_n toggles are on */
+/* shortest G_n path chosen in a center's card (2026-11-12): its edges in lime, drawn whether or not the G_n toggles are on */
 var E96GL=null,E96GLG=null;function e96glLoad(){if(E96GL)return;fetch('../Gn/GL'+9+'.json').then(function(r){return r.ok?r.json():null;}).then(function(G){if(!G)return;E96GL=G;var CM={};T.markers.forEach(function(m){if(m.kind==='centre')CM[parseInt(m.label,10)]=m.p;});
   E96GLS=[];G.edges.forEach(function(e){var A=CM[G.labels[e.a]],B=CM[G.labels[e.b]];if(!A||!B)return;E96GLS.push(e96geo(A,e96near(A,B)));});e96thruApply();});}
 var E96GLS=null,E96VIA=null,E96BTL=null,E96THJOB=0;
@@ -792,13 +792,13 @@ var E96GP=null;window.addEventListener('message',function(ev){var d=ev.data;if(!
 cv.addEventListener('click',function(e){if(!E96BTON||!E96BT||!E96BT.length)return;var s=screenToDisk(e.clientX,e.clientY);if(cabs2(s)>=1)return;var q=fold(ap(V,s)),best=null,bd=12*dpr*2/((1-cabs2(s))*Rpx*zoom);
   E96BT.forEach(function(b){var d=hdist(q,b.pd);if(d<bd){bd=d;best=b;}});if(best)setTimeout(function(){var tt='';try{tt=e96tri(best);}catch(err){tt='triangles: '+err.message;}parent.postMessage({e96:'param',x:best.x,y:best.y,label:'bitransitive center (ω = a'+best.slot+')',marker:{kind:'bitrans',label:'bt',slot:best.slot,src:best.src,title:'bitransitive center '+best.first+': ω = a'+best.slot,lines:[tt]}},'*');},50);});})();
 </script>
-<script>/* E96: keep the view matrix V in SU(1,1) (orchestrator's fix for the drift Caroline saw after long panning; E98 viewer_drift). On by default (Caroline 2026-11-12: go); E96_SU11=0 builds without it. */
+<script>/* E96: keep the view matrix V in SU(1,1) (orchestrator's fix for the drift seen after long panning; E98 viewer_drift). On by default (2026-11-12: go); E96_SU11=0 builds without it. */
 (function(){var su11=function(m){var a=[(m.a[0]+m.d[0])/2,(m.a[1]-m.d[1])/2],b=[(m.b[0]+m.c[0])/2,(m.b[1]-m.c[1])/2],s=Math.sqrt(cabs2(a)-cabs2(b));if(!(s>0)||!isFinite(s))return m;return M([a[0]/s,a[1]/s],[b[0]/s,b[1]/s],[b[0]/s,-b[1]/s],[a[0]/s,-a[1]/s]);};
 var _rv=reduceView;reduceView=function(){_rv.apply(this,arguments);V=su11(V);};window.E96SU11=su11;})();</script>
-<script>/* E96: Per_9 chart files are gzip-packed; browsers without DecompressionStream cannot unpack them (Caroline 2026-11-12: say so on the page) */
+<script>/* E96: Per_9 chart files are gzip-packed; browsers without DecompressionStream cannot unpack them (2026-11-12: say so on the page) */
 if(typeof DecompressionStream==='undefined'&&/per9/.test(location.pathname)){var e96ob=document.createElement('div');e96ob.id='e96oldbrowser';e96ob.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);max-width:460px;background:#fff;color:#111;border:2px solid #b00;border-radius:8px;padding:16px 18px;font:14px/1.45 system-ui;z-index:99999';
 e96ob.textContent='Per_9 cannot be shown in this browser. Its chart data (76 MB) is stored compressed, and unpacking it needs a browser feature (DecompressionStream) that this browser does not have: Safari before 16.4, Chrome / Edge before 80, Firefox before 113. Per_1 to Per_8 work here. If you need Per_9 in an older browser, please get in touch with the author of this site.';document.body.appendChild(e96ob);}</script>
-<script>/* E96: zoom history (Caroline 2026-11-13). Command (or Ctrl) + click undoes the last zoom or unzoom (wheel, z / x, Shift-drag box, Reset zoom); a run of wheel events is one step. Capture phase: the viewer's own handlers do not see the click. */
+<script>/* E96: zoom history (2026-11-13). Command (or Ctrl) + click undoes the last zoom or unzoom (wheel, z / x, Shift-drag box, Reset zoom); a run of wheel events is one step. Capture phase: the viewer's own handlers do not see the click. */
 (function(){var hist=[],lastCont=0,on=false;
 window.e96pushView=function(cont){var now=Date.now();if(cont&&now-lastCont<600){lastCont=now;return;}if(cont)lastCont=now;hist.push([V,zoom]);if(hist.length>200)hist.shift();};
 window.e96undoZoom=function(){var h=hist.pop();if(!h)return false;V=h[0];zoom=h[1];anim=null;lastCont=0;dirty=true;if(typeof poke==='function')poke();return true;};
@@ -811,7 +811,7 @@ cv.addEventListener('contextmenu',function(e){if(e.ctrlKey)e.preventDefault();})
 /* z / x: zoom in / out about the center of the disk view, as in the plane panes */
 window.addEventListener('keydown',function(e){var t=e.target;if((t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='range')||t.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey||(e.key!=='z'&&e.key!=='x'))return;
   e96pushView(false);zoom=Math.min(2000,Math.max(1,zoom*(e.key==='z'?1.6:1/1.6)));dirty=true;if(typeof poke==='function')poke();});})();</script>
-<script>/* E96: Shift + drag = zoom to the dragged rectangle (Caroline 2026-11-11). Capture phase, so the viewer's own pan / click handlers do not see it. */
+<script>/* E96: Shift + drag = zoom to the dragged rectangle (2026-11-11). Capture phase, so the viewer's own pan / click handlers do not see it. */
 (function(){var r0=null,box=document.createElement('div');box.style.cssText='position:absolute;border:1.5px dashed #fff;outline:1px dashed #000;pointer-events:none;display:none;z-index:8';view.appendChild(box);
 function pos(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
 cv.addEventListener('pointerdown',function(e){if(!e.shiftKey)return;e.stopImmediatePropagation();r0=pos(e).concat([e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);},true);
@@ -819,7 +819,7 @@ cv.addEventListener('pointermove',function(e){if(!r0)return;e.stopImmediatePropa
 cv.addEventListener('pointerup',function(e){if(!r0)return;e.stopImmediatePropagation();var p=pos(e),rw=Math.abs(p[0]-r0[0]),rh=Math.abs(p[1]-r0[1]),a=r0;r0=null;box.style.display='none';if(rw<8&&rh<8&&(e.metaKey||e.ctrlKey)){e96pushView(false);zoom=Math.max(1,zoom/2);dirty=true;if(typeof poke==='function')poke();return;}/* Command + Shift + click: zoom out by 2 */if(rw<8||rh<8)return;
   var s=screenToDisk((a[2]+e.clientX)/2,(a[3]+e.clientY)/2);if(cabs2(s)>=0.98)return;var r=cv.getBoundingClientRect();e96pushView(false);V=comp(V,Mq(s));anim=null;reduceView();zoom=Math.min(2000,zoom/Math.max(rw/r.width,rh/r.height));dirty=true;},true);})();
 </script>
-<script>/* E96 hotkeys (Caroline 2026-11-10): r real circles, g tip capture edges, e violet arrows, p period colors, l labels, k markers, d tile edges, n edge numbers, +/- iterates */
+<script>/* E96 hotkeys (2026-11-10): r real circles, g tip capture edges, e violet arrows, p period colors, l labels, k markers, d tile edges, n edge numbers, +/- iterates */
 (function(){var K={G:'e96gl',r:'ov2',g:'gc',e:'g2',p:'e96pc',l:'ml',k:'mk',d:'ed',n:'lt',j:'e96bt',b:'e96bt'};
 Object.keys(K).forEach(function(k){var el=document.getElementById(K[k]);if(!el)return;var sp=el.previousElementSibling;if(K[k]==='e96bt'){return;}if(K[k]==='e96pc'){el.parentNode.insertBefore(document.createTextNode(' (p)'),el.nextSibling.nextSibling||null);}else if(sp){sp.innerHTML+=' ('+k+')';}});
 var pi=document.getElementById('pit');if(pi&&pi.parentNode.previousElementSibling)pi.parentNode.previousElementSibling.innerHTML+=' (+ / −)';

@@ -2,22 +2,22 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261130011049').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261130024300').then(r => r.json());
   const E = man.models.find(m => m.id === id);
-  const C = await fetch(E.census + '?v=20261130011049').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261130024300').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
   document.title = E.titleText || id;
   $('legend').innerHTML = GLSL.LEGEND(E.n, E.palette).map(([c, t]) => [c, E.preper ? t.replace('captured, phase', 'attracted to the landing cycle, phase') : t]).map(([c, t]) => `<span class="sw" style="background:${c}"></span><span>${t}</span>`).join('');
   if (torus) (E.preper ? ['sml', 'sm'] : ['gnl', 'gn', 'vil', 'vi', 'sml', 'sm']).forEach(k => { $(k).style.display = ''; });
-  const opt = { mk: true, ml: true, sl: false, gn: false, vi: false, sm: true, rc: false };      // sl: labels of the PrePer special points, off by default (Caroline 2026-11-25)      // real circles opt-in (Caroline 2026-11-10)
+  const opt = { mk: true, ml: true, sl: false, gn: false, vi: false, sm: true, rc: false };      // sl: labels of the PrePer special points, off by default (2026-11-25)      // real circles opt-in (2026-11-10)
   if (E.real) ['rcl', 'rc'].forEach(k => { $(k).style.display = ''; });
   ['mk', 'ml', 'gn', 'vi', 'sm', 'rc'].forEach(k => { $(k).onchange = e => { opt[k] = e.target.checked; pv.redraw(); }; });
   $('pcl').innerHTML = GLSL.PERPAL.map((c, i) => `<span style="display:inline-block;min-width:13px;text-align:center;font-size:10px;background:rgb(${c.join(',')})">${i + 2}</span>`).join('');
   $('pc').onchange = e => { pv.perCol = e.target.checked; pv.redraw(); };
-  // hotkeys (Caroline 2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, s seams, +/- iterates; t, i go to the dynamical pane
-  const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt', j: 'bt' };   // b = bitransitive centers (Caroline 2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
+  // hotkeys (2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, s seams, +/- iterates; t, i go to the dynamical pane
+  const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt', j: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
   function paneKey(key) {
     if (E.preper && 'bjgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer pages
     if (PKEY[key]) { const el = $(PKEY[key]); if (!el || el.style.display === 'none') return true; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
@@ -45,12 +45,12 @@
   // bitransitive centers from periodic captures (REGISTRATION addendum 2026-11-10 (h)); key j
   let BT = null, BTON = false;
   const negA = a => { const m = String(a).split('/'); return `−${+m[1] - +m[0]}/${m[1]}`; };
-  const btText = b => `bitransitive center (ω = a${b.slot}): periodic captures ` + b.src.map(s => `${s.f} ^ ${s.angle} = ${s.f} ^ ${negA(s.angle)} [x${s.i}, ${s.side}]`).join(';  ');   // f ^ theta (Caroline 2026-11-12)
+  const btText = b => `bitransitive center (ω = a${b.slot}): periodic captures ` + b.src.map(s => `${s.f} ^ ${s.angle} = ${s.f} ^ ${negA(s.angle)} [x${s.i}, ${s.side}]`).join(';  ');   // f ^ theta (2026-11-12)
   // the three triangles of a bitransitive component (REGISTRATION addendum 2026-11-11 (j)): overlay image for the clicked center
   let TRI = null;
   function triangles(b) {
     const mapOf = p => { try { return PM.mapFrom(E.family, E.n, { p }); } catch (e) { return null; } }, R = BTRI.fill(mapOf, b.p, b.slot, { N: 281 }); if (R.fail) { TRI = null; return 'triangles: ' + R.fail; }
-    const cvs = document.createElement('canvas'); cvs.width = cvs.height = R.N; const g = cvs.getContext('2d'), base = ((E.palette || GLSL.DEFPAL).concat(GLSL.DEFPAL))[(b.slot - 1) % 8], col = [base.map(v => Math.round(v + 0.45*(255 - v))), base, base.map(v => Math.round(0.55*v))];   // three shades of the component's own phase color (Caroline 2026-11-11)
+    const cvs = document.createElement('canvas'); cvs.width = cvs.height = R.N; const g = cvs.getContext('2d'), base = ((E.palette || GLSL.DEFPAL).concat(GLSL.DEFPAL))[(b.slot - 1) % 8], col = [base.map(v => Math.round(v + 0.45*(255 - v))), base, base.map(v => Math.round(0.55*v))];   // three shades of the component's own phase color (2026-11-11)
     // paint(hl): hl(argW in degrees [0, 360)) -> true for the highlighted part (addendum (v)); null = no highlight
     const paint = hl => { const im = g.createImageData(R.N, R.N);
       for (let iy = 0; iy < R.N; iy++) for (let ix = 0; ix < R.N; ix++) { const i = iy*R.N + ix, o = 4*((R.N - 1 - iy)*R.N + ix); if (R.st[i] !== 1) continue; const wx = R.W[2*i], wy = R.W[2*i + 1], m = Math.hypot(wx, wy), [k, t] = BTRI.tri(wx, wy);
@@ -87,7 +87,7 @@
   $('bta').addEventListener('keydown', e => { if (e.key === 'Enter') { internalRay($('bta').value); e.preventDefault(); } else if (e.key === 'Escape') $('bta').blur(); e.stopPropagation(); });
   $('btac').onclick = () => { IRAYS = []; $('btao').textContent = ''; pv.redraw(); };
   $('bt').onchange = async e => { BTON = e.target.checked; if (!BTON) { TRI = null; IRAYS = []; }
-    if (BTON && !BT) { const D = await fetch(`models/bitrans_n${E.n}.json`).then(r => r.ok ? r.json() : []).catch(() => []); { const cnt = {}; D.forEach(b => { const k = cnt[b.slot] = (cnt[b.slot] || 0) + 1; b.name = 'b' + String(b.slot).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) + String(k).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]); }); }   /* b^j_k: j = slot (omega = a_j), k = running index within the slot, no meaning (Caroline 2026-11-12) */ BT = D.filter(b => b.p);   // b_1 .. b_N: the index is the position in the table and means nothing yet (Caroline 2026-11-12)
+    if (BTON && !BT) { const D = await fetch(`models/bitrans_n${E.n}.json`).then(r => r.ok ? r.json() : []).catch(() => []); { const cnt = {}; D.forEach(b => { const k = cnt[b.slot] = (cnt[b.slot] || 0) + 1; b.name = 'b' + String(b.slot).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) + String(k).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]); }); }   /* b^j_k: j = slot (omega = a_j), k = running index within the slot, no meaning (2026-11-12) */ BT = D.filter(b => b.p);   // b_1 .. b_N: the index is the position in the table and means nothing yet (2026-11-12)
       $('btn').textContent = `${BT.length} shown` + (D.length > BT.length ? `, ${D.length - BT.length} at ∞ of this chart` : ''); }
     pv.redraw(); };
   function lattice(W, H) {           // visible lattice translates (torus)
@@ -189,7 +189,7 @@
         if (m.kind === 'special') { shapeMark(g, s, m); continue; }
         g.beginPath(); g.arc(s[0], s[1], 5, 0, 2*Math.PI); g.fillStyle = m.kind === 'centre' ? (E.n >= 5 && m.label === String(2**(E.n - 1)) ? '#b388ff' : '#fff') : '#e8173a'; g.fill();
         g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
-        if (opt.ml && m.kind !== 'puncture') { g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.label, s[0] + 8, s[1]);   // punctures: no number in the picture (Caroline 2026-11-12); the card has the data
+        if (opt.ml && m.kind !== 'puncture') { g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.label, s[0] + 8, s[1]);   // punctures: no number in the picture (2026-11-12); the card has the data
           g.fillStyle = m.kind === 'centre' ? '#fff' : '#ffd0d8'; g.fillText(m.label, s[0] + 8, s[1]); }
       }
     }
@@ -389,7 +389,7 @@
     picked = p; pv.redraw();
     let x = null, y = null;
     if (torus && !E.preper) { const P = PM.torusXY(p); x = P.x; y = P.y; }
-    // Caroline 2026-11-10: no card for plain parameters (the status line below shows the map and the free critical point's fate);
+    // 2026-11-10: no card for plain parameters (the status line below shows the map and the free critical point's fate);
     // a marker shows its census data only
     if (marker) showCard(marker.title, marker.lines); else $('card').style.display = 'none';
     parent.postMessage({ e96: 'param', model: id, p, x, y, label: marker ? marker.title : null,
@@ -469,7 +469,7 @@
       cb.onchange = e => { opt.sl = e.target.checked; pv.redraw(); }; const ml = $('ml'); ml.parentNode.insertBefore(cb, ml.nextSibling); ml.parentNode.insertBefore(lab, cb); }
     $('legend').innerHTML += [['#fff', 'polynomial z² + c (Misiurewicz; ω′ fixed)'], ['#00e5ff', '◆ ρ = 0: center of a landing disc'], ['#ff9d2e', '■ ω′ in the tail of the marked orbit'], ['#c78bff', '▲ the landing cycle collapses (ρ = 1)'], ['#9e9e9e', '● chart degenerates, a map off this curve'], ['#e8173a', 'puncture']].map(([c, t]) => `<span class="sw" style="background:${c}"></span><span>${t}</span>`).join('');
   }
-  $('minb').onclick();                      // panel starts collapsed (Caroline 2026-11-10); + expands
+  $('minb').onclick();                      // panel starts collapsed (2026-11-10); + expands
   if (E.n < 2 && !E.preper) $('matebox').style.display = 'none';
   $('mvl').onchange = () => pv.redraw(); $('mvlab').onchange = () => pv.redraw();
   window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'veinLabels') { $('mvlab').checked = !!d.on; pv.redraw(); } }); window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'veinLines') { $('mvl').checked = !!d.on; pv.redraw(); } });

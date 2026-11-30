@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261130011049').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261130024300').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -14,7 +14,7 @@
       frac = Math.min(0.85, Math.max(0.15, (e.clientX - r.left)/r.width)); layout(); });
     $('split').addEventListener('pointerup', () => { drag = false; $('frame').style.pointerEvents = ''; }); }
   // ---- model menu
-  // PrePer_{k,n}: one menu button opening a (k, n) grid (Caroline 2026-11-25); built cells clickable, the rest show the genus from the table in the manifest
+  // PrePer_{k,n}: one menu button opening a (k, n) grid (2026-11-25); built cells clickable, the rest show the genus from the table in the manifest
   const PPM = man.models.filter(m => m.preper);
   if (PPM.length) { const b = document.createElement('button'); b.innerHTML = 'PrePer<sub>k,n</sub> ▾'; b.id = 'b_ppgrid'; b.title = 'preperiodic curves: choose (k, n)';
     const box = document.createElement('div'); box.id = 'ppgrid'; document.body.appendChild(box); const G = man.preperGenus || {};
@@ -41,19 +41,19 @@
     if ($('b_ppgrid')) { $('b_ppgrid').classList.toggle('on', !!cur.preper); $('b_ppgrid').innerHTML = cur.preper ? `PrePer<sub>${cur.preper.k},${cur.preper.n}</sub> ▾` : 'PrePer<sub>k,n</sub> ▾';
       document.querySelectorAll('#ppgrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261130011049'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261130024300'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} polynomial centers · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261130011049'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261130024300'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
   }
   // ---- dynamical plane
   const opt = { mk: true, ml: true, orb: false, orbN: 60, omode: false, ok: 20, inv: false, tree: true }; let ORB0 = null, TREE = null;
-  // polynomial view (Caroline 2026-11-10): w = T(z), T Moebius with T(a0) = 0, T(omega) = inf, scaled so that T f T^-1 =
+  // polynomial view (2026-11-10): w = T(z), T Moebius with T(a0) = 0, T(omega) = inf, scaled so that T f T^-1 =
   // (w^2 + B)/(C w^2 + 1) (= w^2 + c at a center, where omega is fixed). T = s T0, T0(a0) = 0, T0(a1) = 1, T0(omega) = inf.
   let TV = null;     // { T: z -> w, Ti: w -> z, mat: inverse as 2x2 }
   function polyView() {
@@ -262,9 +262,9 @@
   }
   window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'markDone' && VSEND && d.label === VSEND.label) { clearInterval(VSEND.t); VSEND = null;
     if (!d.ok) $('status').textContent += `\nnot located in the disk (best chart residual ${d.res != null ? d.res.toExponential(1) : '?'})`; } });
-  // hotkeys for the toggles (Caroline 2026-11-10). Dynamical pane (focus here): t tree, i polynomial view, b bands, l labels, k marked cycle, +/- iterates.
+  // hotkeys for the toggles (2026-11-10). Dynamical pane (focus here): t tree, i polynomial view, b bands, l labels, k marked cycle, +/- iterates.
   // Parameter-pane toggles typed here are forwarded to the pane: r real circles, g G_n edges, e violet arrows, p period colors.
-  const DKEY = { t: 'dtree', i: 'dinv', o: 'dorb', w: 'dbands', l: 'dml', k: 'dmk' };   // o = critical orbit, w = escape-time bands (Caroline 2026-11-13; o was bands)
+  const DKEY = { t: 'dtree', i: 'dinv', o: 'dorb', w: 'dbands', l: 'dml', k: 'dmk' };   // o = critical orbit, w = escape-time bands (2026-11-13; o was bands)
   function dynKey(key) {
     if (DKEY[key]) { const el = $(DKEY[key]); el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
     if (key === '+' || key === '=' || key === '-') { const el = $('dit'); el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (key === '-' ? -1 : 1)*100)); el.dispatchEvent(new Event('input')); return true; }
@@ -308,7 +308,7 @@
   $('dorb').onchange = e => { opt.orb = e.target.checked; dv.redraw(); };
   $('dorbn').oninput = e => { opt.orbN = Math.max(1, Math.min(2000, +e.target.value || 1)); dv.redraw(); };
   $('dhome').onclick = fit;
-  // f of a mating: a label (even numerator k), or either characteristic angle p/q of a period-n center (Caroline 2026-11-10)
+  // f of a mating: a label (even numerator k), or either characteristic angle p/q of a period-n center (2026-11-10)
   async function resolveF(text, n) {
     const D = n >= 2 ? await loadPoly(n) : null; if (!D) return null; const t = String(text).trim(), Q = 2**n - 1; let P = null, m;
     if (!/^\d+$/.test(t) && (m = PM.parseAngle(t))) { const kb = m.p*BigInt(Q); if (kb % m.q === 0n) { const k = Number(kb/m.q); P = D.find(q => q.ks.includes(k)); } }   /* p/q or binary */
@@ -356,7 +356,7 @@
     const dl = $('mdlg'); dl.style.display = 'block'; $('mdn').textContent = cur ? cur.n : 'n';
     const cardLab = (document.querySelector('#dct b') || {}).textContent || '', m = cardLab.match(/^cent(?:er|re) (\d+)/);
     $('mdf').value = ''; $('mdg').value = ''; $('mdf').placeholder = m ? m[1] + ' (this card)' : 'angle or label'; $('mdf').dataset.def = m ? m[1] : '';
-    $('mdf').focus();          // always: type f, Tab (or Enter), type g, Enter (Caroline 2026-11-10)
+    $('mdf').focus();          // always: type f, Tab (or Enter), type g, Enter (2026-11-10)
   }
   $('mdf').addEventListener('keydown', e => { if (e.key === 'Enter') { $('mdg').focus(); $('mdg').select(); } });
   $('mdlab').onchange = e => { try { $('frame').contentWindow.postMessage({ e96: 'veinLabels', on: e.target.checked }, '*'); } catch (err) {} };
@@ -415,7 +415,7 @@
   function hideCard() { $('dcard').style.display = 'none'; }
   $('dcx').onclick = hideCard;
   $('dovx').onclick = () => { $('dover').style.display = 'none'; $('dovf').src = 'about:blank'; };
-  // Minimize (Caroline 2026-11-13): hide only the card's text panel and keep its picture (pages with #side, i.e. the polynomial card); other pages shrink to the bar as before
+  // Minimize (2026-11-13): hide only the card's text panel and keep its picture (pages with #side, i.e. the polynomial card); other pages shrink to the bar as before
   let DOVMIN = false;
   const dovApply = () => { let doc = null, w = null; try { w = $('dovf').contentWindow; doc = w.document; } catch (e) {} const side = doc && doc.getElementById('side');
     if (side) { $('dover').classList.remove('min'); doc.body.classList.toggle('noside', DOVMIN); try { w.dispatchEvent(new Event('resize')); } catch (e) {} } else $('dover').classList.toggle('min', DOVMIN);
@@ -638,7 +638,7 @@
   }
   // puncture card (REGISTRATION addendum 2026-11-12 (t)): what happens to the marked cycle near the puncture. Plane / torus models: the maps at the
   // puncture's chart point displaced by 1e-3 and 1e-5; disk models: the map at the census loop point (the marker's own x, y).
-  // addendum (y): active rescaling limit of each center sharing the puncture (Caroline 2026-11-15)
+  // addendum (y): active rescaling limit of each center sharing the puncture (2026-11-15)
   async function rescaleLines(mk, n) {
     let labs = mk.labels || (mk.thetas ? mk.thetas.filter(k => k % 2 === 0) : []); if (!labs.length && mk.thetas) labs = mk.thetas; if (!labs.length || n < 2 || n > 9) return;
     const D = await loadPoly(n); if (!D) return; const out = [], Q = 2**n - 1, key = mk.title;
@@ -668,7 +668,7 @@
     return out;
   }
   // bitransitive card (REGISTRATION addendum 2026-11-12 (v)): the captures f ^ theta of the clicked component; a click highlights the attached part
-  const negA = a => { const m = String(a).split('/'); return `−${+m[1] - +m[0]}/${m[1]}`; };      // theta = -(q - p)/q mod 1 (Caroline 2026-11-12: show both)
+  const negA = a => { const m = String(a).split('/'); return `−${+m[1] - +m[0]}/${m[1]}`; };      // theta = -(q - p)/q mod 1 (2026-11-12: show both)
   function btCard(mk) {
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), src = mk.src || [], n = cur.n;
     $('dct').innerHTML = '<b>' + esc(mk.title) + '</b>\n' + esc(`${src.length} periodic capture${src.length === 1 ? '' : 's'} f ^ θ land here (f = polynomial label, θ = the capture's ray, also written as −(1 − θ); [component, side]):\n` + src.map(s => `  ${s.f} ^ ${s.angle} = ${s.f} ^ ${negA(s.angle)}   [x${s.i}, ${s.side}]`).join('\n') + '\n' + mk.lines.join('\n'));
@@ -741,7 +741,7 @@
         const cf = parseC(mk);
         mrow.querySelector('.mbtn').onclick = () => doMate(cf, n, lab, mrow.querySelector('.mang').value, mrow.querySelector('.mres'));
         mrow.querySelector('.mang').addEventListener('keydown', e => { if (e.key === 'Enter') mrow.querySelector('.mbtn').click(); });
-        if (n >= 3 && n <= 9) {                       // shortest path in G_n from this center to another one (Caroline 2026-11-12); BFS, edges unweighted
+        if (n >= 3 && n <= 9) {                       // shortest path in G_n from this center to another one (2026-11-12); BFS, edges unweighted
           const row = document.createElement('div'); row.style.cssText = 'width:100%;margin-top:4px';
           row.innerHTML = `Shortest path in <select class="gwhich">${n >= 5 ? `<option value="0">G<sub>${n}</sub> (tip captures)</option>` : ''}<option value="1">G^larger_${n} (any shared capture)</option></select> from ${lab} to <input class="gto" size="4" placeholder="label"> <button class="sm gbtn">show</button> <button class="sm gclr">clear</button> <span class="gres"></span>`; B.appendChild(row);
           const run = async () => { const to = parseInt(row.querySelector('.gto').value, 10), res = row.querySelector('.gres'); res.textContent = '';
@@ -770,6 +770,6 @@
   $('dmin').onclick = () => { $('dside').classList.toggle('min'); $('dmin').textContent = $('dside').classList.contains('min') ? '+' : '–'; };
   if ($('right').clientWidth < 900) $('dmin').onclick();
   window.addEventListener('hashchange', () => { const h2 = location.hash.slice(1); if (man.models.some(m => m.id === h2 && !m.placeholder) && (!cur || cur.id !== h2)) choose(h2); });
-  const h = location.hash.slice(1); choose(man.models.some(m => m.id === h && !m.placeholder) ? h : (man.models.some(m => m.id === 'about') ? 'about' : 'per1'));   // no hash: the About page (Caroline 2026-11-25)
+  const h = location.hash.slice(1); choose(man.models.some(m => m.id === h && !m.placeholder) ? h : (man.models.some(m => m.id === 'about') ? 'about' : 'per1'));   // no hash: the About page (2026-11-25)
   document.querySelector('#top h1').style.cursor = 'pointer'; document.querySelector('#top h1').title = 'About this atlas'; document.querySelector('#top h1').onclick = () => choose(man.models.some(m => m.id === 'about') ? 'about' : 'per1');
 })().catch(e => { document.getElementById('status').textContent = 'error: ' + e.message; console.error(e); });

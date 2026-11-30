@@ -34,7 +34,7 @@
   (k′ ≤ k, n′ | n, and ω periodic) are removed. Click near a curve: the point is snapped onto it, with a card and “Open in …”.</div>
   <div id="leg"></div>
   <div style="margin:4px 0">coordinates <select id="coords"><option value="ab">(a, b): the site chart</option><option value="mega">(x, y): megaPer<sub>n</sub></option></select></div>
-  <div class="sub" id="megainfo" style="display:none">megaPer<sub>n</sub> (Caroline's script): f(z) = (z − x)(z − w)/z², w = (x + y − 1)/(x − 1), so ω = 0 → ∞ → 1 → y → …; Per<sub>n</sub> is drawn as a<sub>n−1</sub> = x
+  <div class="sub" id="megainfo" style="display:none">megaPer<sub>n</sub> (the original script): f(z) = (z − x)(z − w)/z², w = (x + y − 1)/(x − 1), so ω = 0 → ∞ → 1 → y → …; Per<sub>n</sub> is drawn as a<sub>n−1</sub> = x
   (the orbit of y reaches the zero x of f). Same maps as the site chart: a = x w, b = −(x + w); the (x, y) plane double-covers the part of the (a, b) plane where z² + bz + a has real roots (x ↔ w).</div>
   <label style="display:block" title="the same relations on the free critical point ω′ = −2a/b (coPer_n: ω′ has exact period n; coPrePer_{k,n}: f^k(ω′) is the first periodic point, period n), dotted; white rings where a curve meets a co-curve: COR points (both critical points satisfy a relation)"><input type="checkbox" id="co"> coPer<sub>n</sub> / coPrePer<sub>k,n</sub> (dotted) and their crossings</label>
   <label style="display:block"><input type="checkbox" id="grey"> other (k, n) with k + n ≤ 10, no page yet (gray)</label>
@@ -43,7 +43,7 @@
   <div class="sub" style="margin-top:4px">Fate background: period of the attracting cycle that captures ω′ (light colors: 1 gray, 2 rose, 3 green, 4 blue, 5 sand, 6 violet …); dark: none found (300 iterates).
   Drag to pan; wheel, pinch, z / x at the cursor, Shift-drag a box, double-click (Shift: out) or the buttons to zoom; ⌘ / Ctrl-click undoes the last zoom or pan. <button id="zin">+</button> <button id="zout">−</button> <button id="home">Reset view</button></div>
 </div>
-<script src="js/pern_math.js?v=20261130011049"></script>
+<script src="js/pern_math.js?v=20261130024300"></script>
 <script>
 'use strict';
 (async function () {
@@ -166,7 +166,7 @@
     if (PICK && PICK.uv) { const p = toPx(...PICK.uv); g.beginPath(); g.arc(p[0], p[1], 6*dpr, 0, 2*Math.PI); g.lineWidth = 2.5*dpr; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 1.2*dpr; g.strokeStyle = '#fff'; g.stroke(); }
   }
   let TIMER = null, PICK = null;
-  let SNAP = null;   // last rendered image and its view, for instant pan / zoom previews (Caroline 2026-11-25: "can you allow zoom in R2 slice?")
+  let SNAP = null;   // last rendered image and its view, for instant pan / zoom previews (2026-11-25)
   function preview() { if (!SNAP) return; const k = SNAP.V.upp/V.upp, ox = W/2 + (SNAP.V.ca - V.ca)/V.upp - k*W/2, oy = H/2 - (SNAP.V.cb - V.cb)/V.upp - k*H/2;
     g.fillStyle = '#ddd'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = k < 4; g.drawImage(SNAP.c, ox, oy, W*k, H*k); }
   function redraw(delay) { clearTimeout(TIMER); $('busy').textContent = 'computing…'; TIMER = setTimeout(() => { const t0 = performance.now(); compute(); paint(); $('busy').textContent = `${W}×${H} px, ${(performance.now() - t0).toFixed(0)} ms`; window.E96SLICE_READY = true; const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(cv, 0, 0); SNAP = { c, V: { ...V } }; }, delay || 30); }

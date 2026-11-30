@@ -31,10 +31,10 @@
   #mlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #mlist div:hover { background:#eef3ff; }
 </style>
-<script src="conformal_data.js?v=20261130011049"></script>
-<script src="pern_math.js?v=20261130011049"></script>
-<script src="pp35_core.js?v=20261130011049"></script>
-<script src="pp35_viewer_core.js?v=20261130011049"></script>
+<script src="conformal_data.js?v=20261130024300"></script>
+<script src="pern_math.js?v=20261130024300"></script>
+<script src="pp35_core.js?v=20261130024300"></script>
+<script src="pp35_viewer_core.js?v=20261130024300"></script>
 </head>
 <body>
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><button id="cardx" title="close">&times;</button><div id="cardt"></div></div></div>
@@ -77,7 +77,7 @@
     side pairings. The tile is the Dirichlet polygon of that group about a base point: faces with the same number
     and color are glued. Corners of the same color are one point of the surface.</p>
     <p><b>Live coloring:</b> each pixel's point is located in one of 233 conformal charts (centers spread over the surface so
-    every point lies well inside the grid of one; chart radii 0.145 .. 1.45, smaller where needed to keep the y gap >= 0.3: 233 charts, Caroline's ruling 2026-11-25), which store y = 1/(s &minus; 3/2) (s = a + b) and x&prime; = 16 s (s + 1)<sup>2</sup> a y<sup>4</sup>; a = x&prime;/(16 s (s + 1)<sup>2</sup> y<sup>4</sup>),
+    every point lies well inside the grid of one; chart radii 0.145 .. 1.45, smaller where needed to keep the y gap >= 0.3: 233 charts, ruling 2026-11-25), which store y = 1/(s &minus; 3/2) (s = a + b) and x&prime; = 16 s (s + 1)<sup>2</sup> a y<sup>4</sup>; a = x&prime;/(16 s (s + 1)<sup>2</sup> y<sup>4</sup>),
     b = s &minus; a, and the free critical point &omega;&prime; = &minus;2a/b of f(z) = 1 + b/z + a/z<sup>2</sup> is iterated in single precision on the GPU
     (captured by the landing 5-cycle w<sub>3</sub> .. w<sub>7</sub>, by phase: colors as the E96 PrePer panes). On a click, x&prime; is recomputed exactly
     (Newton's method in double-double arithmetic on the curve, from the chart value). Pixels near the view center are read from
@@ -604,7 +604,7 @@ mini.addEventListener('click', e => {
   if (cabs2(z) >= 1) return; const f = fold(z); V = Mq(f); anim = null; reduceView(); inspect(f); dirty = true;
 });
 </script>
-<script>/* E96: keep the view matrix V in SU(1,1) (orchestrator's fix for the drift Caroline saw after long panning; E98 viewer_drift). On by default (Caroline 2026-11-12: go); E96_SU11=0 builds without it. */
+<script>/* E96: keep the view matrix V in SU(1,1) (orchestrator's fix for the drift seen after long panning; E98 viewer_drift). On by default (2026-11-12: go); E96_SU11=0 builds without it. */
 (function(){var su11=function(m){var a=[(m.a[0]+m.d[0])/2,(m.a[1]-m.d[1])/2],b=[(m.b[0]+m.c[0])/2,(m.b[1]-m.c[1])/2],s=Math.sqrt(cabs2(a)-cabs2(b));if(!(s>0)||!isFinite(s))return m;return M([a[0]/s,a[1]/s],[b[0]/s,b[1]/s],[b[0]/s,-b[1]/s],[a[0]/s,-a[1]/s]);};
 var _rv=reduceView;reduceView=function(){_rv.apply(this,arguments);V=su11(V);};window.E96SU11=su11;})();</script><style>#e96tog{position:absolute;top:6px;right:346px;z-index:9;font:12px system-ui;padding:1px 7px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}body.e96min #side{display:none} body.e96min #view{right:0 !important} body.e96min #e96tog{right:6px}</style><button id="e96tog" title="hide / show the side panel">panel ▸</button><script>(function(){var b=document.getElementById("e96tog");b.onclick=function(){document.body.classList.toggle("e96min");b.textContent=document.body.classList.contains("e96min")?"◂ panel":"panel ▸";window.dispatchEvent(new Event("resize"));};if(window.innerWidth<900){b.onclick();}})();</script></body>
 </html>

@@ -3,11 +3,11 @@
 // Every map is f(z) = (A z^2 + B z + C)/(D z^2 + E z + F) with complex coefficients; z = null is infinity.
 // Families (normal forms; see REGISTRATION.md):
 //   quad  (n = 1): z^2 + c, parameter c, marked cycle {inf}, free critical point 0.
-//   per2c (n = 2, Caroline 2026-11-09): f(z) = (z^2 - c)/(z^2 - 1), marked inf -> 1 -> inf (inf critical), free critical point 0.
-//   cor3c (n = 3, Caroline): f(z) = (z - 1)(z - c/(2 - c))/z^2, parameter c = the free critical point (x = c/(2 - c)).
-//   cor4c (n = 4, Caroline): y = 0.1/c + (sqrt 5 - 1)/2, f(z) = (z - y)(z - (2y - 1)/(y - 1))/z^2.
+//   per2c (n = 2, 2026-11-09): f(z) = (z^2 - c)/(z^2 - 1), marked inf -> 1 -> inf (inf critical), free critical point 0.
+//   cor3c (n = 3): f(z) = (z - 1)(z - c/(2 - c))/z^2, parameter c = the free critical point (x = c/(2 - c)).
+//   cor4c (n = 4): y = 0.1/c + (sqrt 5 - 1)/2, f(z) = (z - y)(z - (2y - 1)/(y - 1))/z^2.
 //   per2  (n = 2, superseded on the site): f_t(z) = t(2z + 1)/(8 z^2), marked 0 -> inf -> 0, free critical point -1.
-//   cor   (n >= 3): Caroline's chart f(z) = (z - x)(z - w)/z^2, w = (x + y - 1)/(x - 1), marked 0 -> inf -> 1 -> y -> ... -> x.
+//   cor   (n >= 3): the site chart f(z) = (z - x)(z - w)/z^2, w = (x + y - 1)/(x - 1), marked 0 -> inf -> 1 -> y -> ... -> x.
 //         n = 3: parameter x, y = 0, w = 1.  n = 4: parameter y, x = y.  n = 5: torus coordinate u.  n >= 6: (x, y) on the curve.
 'use strict';
 var PM = (function () {
@@ -89,7 +89,7 @@ var PM = (function () {
   function parseAngle(s) {
     s = String(s).trim(); var m;
     if ((m = s.match(/^(\d+)\s*\/\s*(\d+)$/))) { var p = BigInt(m[1]), q = BigInt(m[2]); if (q === 0n) return null; return { p: p % q, q: q, text: s }; }
-    // binary expansions (Caroline 2026-11-13): the repeating block in parentheses, e.g. (011) = .(011) = 0.(011) = 3/7, 01(10) = .01(10) = 5/12;
+    // binary expansions (2026-11-13): the repeating block in parentheses, e.g. (011) = .(011) = 0.(011) = 3/7, 01(10) = .01(10) = 5/12;
     // a finite expansion needs the prefix b, e.g. b0101 = b.0101 = 5/16 (without it .0101 is read as a decimal, as before). text = the reduced fraction.
     if ((m = s.match(/^(?:b\s*)?(?:0?\.)?([01]*)\(([01]+)\)$/i)) || (m = s.match(/^b\s*(?:0?\.)?([01]+)()$/i))) {
       var pre = m[1], per = m[2], l = BigInt(pre.length), k = BigInt(per.length), P2 = per ? 2n**k - 1n : 1n;
@@ -391,7 +391,7 @@ var PM = (function () {
     var n = M.marked.length, ring = new Array(32), th = M.scale.map(function (s) { return delta*s; });
     for (var it = 0; it < maxIt; it++) {
       z = fz(M, z);
-      for (var j = 0; j < n; j++) if (chord(z, M.marked[j]) < th[j]) return { kind: 'capture', j: j, t: it+1, phase: ((j-1-(it+1)) % n + n) % n };   // phase convention (Caroline 2026-11-10): the orbit reaches the critical value a_1 at times = -phase mod n
+      for (var j = 0; j < n; j++) if (chord(z, M.marked[j]) < th[j]) return { kind: 'capture', j: j, t: it+1, phase: ((j-1-(it+1)) % n + n) % n };   // phase convention (2026-11-10): the orbit reaches the critical value a_1 at times = -phase mod n
       ring[it % 32] = z;
     }
     for (var per = 1; per <= 24; per++) {

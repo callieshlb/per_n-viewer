@@ -125,7 +125,7 @@ var MATE = (function () {
   function toChart(m) {
     var n = m.nf, a = m.Zf, om = null;                               // g's critical point (the free one) is at infinity
     if (n === 1) return null;
-    if (n === 2) {                                                   // Caroline's Per_2 form: a0 -> inf, a1 -> 1, omega -> 0; c = f(0)
+    if (n === 2) {                                                   // Per_2 form: a0 -> inf, a1 -> 1, omega -> 0; c = f(0)
       var T2 = PM.moebius3([a[0], a[1], om], [null, [1, 0], [0, 0]]);
       return { n: 2, family: 'per2c', p: T2(m.R(om)) };
     }

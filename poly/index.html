@@ -9,7 +9,7 @@
   html, body { margin:0; height:100%; font:13px/1.4 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow:hidden; }
   #view { position:absolute; inset:0 380px 0 0; cursor:grab; }
   #view.drag { cursor:grabbing; }
-  body.noside #side { display:none; } body.noside #view { inset:0; }   /* shell's Minimize: text panel hidden, picture kept (Caroline 2026-11-13) */
+  body.noside #side { display:none; } body.noside #view { inset:0; }   /* shell's Minimize: text panel hidden, picture kept (2026-11-13) */
   #jc, #ov { position:absolute; inset:0; width:100%; height:100%; }
   #ov { pointer-events:none; }
   #side { position:absolute; top:0; right:0; width:380px; bottom:0; overflow:auto; background:#fafaf8; border-left:1px solid var(--faint); padding:10px 12px; box-sizing:border-box; }
@@ -64,7 +64,7 @@
     <div id="checks" class="mono"></div>
   </details>
 </div>
-<script src="../js/entropy.js?v=20261130011049"></script>
+<script src="../js/entropy.js?v=20261130024300"></script>
 <script>
 'use strict';
 const NN = +((location.hash.match(/n=(\d+)/) || [0, 6])[1]), DD = 2**NN - 1;   // E96: period from the URL (#n=..&label=..)
@@ -108,7 +108,7 @@ function render() {
                          const v = 236 - 26*t; col = [v, v, v - 4]; break; }
         let hit = -1;
         for (let k = 0; k < NN; k++) { const dx = zr - X[k][0], dy = zi - X[k][1]; if (dx*dx + dy*dy < 1e-6) { hit = k; break; } }
-        if (hit >= 0) { const ph = (((hit - m) % NN) + NN) % NN;   /* 2026-11-10 (Caroline): same convention as the parameter pane: the component of x_j is PAL[(j - 1) mod n], x_1 = c is phase 0 */ const base = PALRGB[ph]; const sh = Math.max(0.55, 1 - 0.012*m);
+        if (hit >= 0) { const ph = (((hit - m) % NN) + NN) % NN;   /* 2026-11-10 : same convention as the parameter pane: the component of x_j is PAL[(j - 1) mod n], x_1 = c is phase 0 */ const base = PALRGB[ph]; const sh = Math.max(0.55, 1 - 0.012*m);
                         col = [base[0]*sh, base[1]*sh, base[2]*sh]; break; }
         const t = zr*zr - zi*zi + cr; zi = 2*zr*zi + ci; zr = t;
       }
@@ -193,7 +193,7 @@ function show(lbl) {
 }
 // interaction
 let drag = null;
-// zoom controls as in the atlas panes (Caroline 2026-11-13): z / x at the cursor, Shift-drag = zoom to the box, Command / Ctrl + click = undo the last zoom or unzoom
+// zoom controls as in the atlas panes (2026-11-13): z / x at the cursor, Shift-drag = zoom to the box, Command / Ctrl + click = undo the last zoom or unzoom
 const hist = []; let lastCont = 0, box = null, mouse = null;
 const pushView = cont => { const now = Date.now(); if (cont && now - lastCont < 600) { lastCont = now; return; } if (cont) lastCont = now; hist.push({ ...view }); if (hist.length > 200) hist.shift(); };
 const undoZoom = () => { const h = hist.pop(); if (!h) return; view = h; lastCont = 0; overlay(); render(); };
