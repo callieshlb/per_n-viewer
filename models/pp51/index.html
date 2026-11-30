@@ -31,10 +31,10 @@
   #mlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #mlist div:hover { background:#eef3ff; }
 </style>
-<script src="conformal_data.js?v=20261125230632"></script>
-<script src="pern_math.js?v=20261125230632"></script>
-<script src="pp51_core.js?v=20261125230632"></script>
-<script src="pp51_viewer_core.js?v=20261125230632"></script>
+<script src="conformal_data.js?v=20261130011049"></script>
+<script src="pern_math.js?v=20261130011049"></script>
+<script src="pp51_core.js?v=20261130011049"></script>
+<script src="pp51_viewer_core.js?v=20261130011049"></script>
 </head>
 <body>
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><button id="cardx" title="close">&times;</button><div id="cardt"></div></div></div>
@@ -792,7 +792,7 @@ var _rv=reduceView;reduceView=function(){_rv.apply(this,arguments);V=su11(V);};w
   /* revision (aq''): rho is evaluated in a FIXED chart placement and group element (state st = {G, idx}), held during each Newton solve and re-picked only at
      accepted points: chartLookup switches placement between texels, and the charts agree only to ~1e-8 in rho, which made the composite discontinuous. */
   function foldG(z) { let G = I2; for (let it = 0; it < 500; it++) { const [v, a] = violMax(z); if (v <= 1e-12) return [z, G]; z = ap(FG[a], z); G = comp(FG[a], G); } return [z, G]; }
-  function margin(p, idx) { const P = CH.placements[idx]; if (!P) return -1; const Mp = M([P.M[0], P.M[1]], [P.M[2], P.M[3]], [P.M[4], P.M[5]], [P.M[6], P.M[7]]), u = ap(Mp, p), NS = CH.S, RU = CH.RU;
+  function margin(p, idx) { const P = CH.placements[idx]; if (!P) return -1; const Mp = M([P.M[0], P.M[1]], [P.M[2], P.M[3]], [P.M[4], P.M[5]], [P.M[6], P.M[7]]), u = ap(Mp, p), NS = CH.S, RU = CH.charts[P.chart].RU || CH.RU;
     const fx = (u[0] + RU)/(2*RU)*(NS - 1), fy = (RU - u[1])/(2*RU)*(NS - 1); return Math.min(fx, fy, NS - 1 - fx, NS - 1 - fy); }
   function texel(f) { const S = CH.mapSize, mx_ = Math.min(S - 1, Math.max(0, Math.floor((.5 + .5*f[0])*S))), my_ = Math.min(S - 1, Math.max(0, Math.floor((.5 - .5*f[1])*S))), o = 4*(my_*S + mx_);
     return CHM[o + 3] === 0 ? -1 : CHM[o] + 256*CHM[o + 1]; }
@@ -804,7 +804,7 @@ var _rv=reduceView;reduceView=function(){_rv.apply(this,arguments);V=su11(V);};w
     for (const [c, H] of cand) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const idx = texel([c[0] + 2*dx/S, c[1] + 2*dy/S]); if (idx < 0) continue; const m = margin(c, idx); if (!best || m > best.m) best = { G: H, idx, m }; }   /* placements of nearby texels too: at some edge points the own texel's grid barely covers */
     return best && best.m >= 0 ? best : null; }
   function lookupWith(p, idx) {
-    const P = CH.placements[idx], Mp = M([P.M[0], P.M[1]], [P.M[2], P.M[3]], [P.M[4], P.M[5]], [P.M[6], P.M[7]]), u = ap(Mp, p), k = P.chart, NS = CH.S, RU = CH.RU;
+    const P = CH.placements[idx], Mp = M([P.M[0], P.M[1]], [P.M[2], P.M[3]], [P.M[4], P.M[5]], [P.M[6], P.M[7]]), u = ap(Mp, p), k = P.chart, NS = CH.S, RU = CH.charts[P.chart].RU || CH.RU;   /* per-chart RU (PP61 adaptive charts) */
     const fx = (u[0] + RU)/(2*RU)*(NS - 1), fy = (RU - u[1])/(2*RU)*(NS - 1); if (!(fx >= 0 && fy >= 0 && fx <= NS - 1 && fy <= NS - 1)) return null;   /* inside the grid; the stencil is clamped at its edge, as in chartLookup */
     const ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, cwj = t => { const t2 = t*t, t3 = t2*t; return [-.5*t3 + t2 - .5*t, 1.5*t3 - 2.5*t2 + 1, -1.5*t3 + 2*t2 + .5*t, .5*t3 - .5*t2]; };
     const wx = cwj(tx), wy = cwj(ty), g = [0, 0, 0, 0];
@@ -898,11 +898,63 @@ var _rv=reduceView;reduceView=function(){_rv.apply(this,arguments);V=su11(V);};w
     return out; }
   const parseTh = s => s.split(/[,;\s]+/).filter(Boolean).map(u => { const m = u.match(/^(-?\d+)\/(\d+)$/); return m ? +m[1]/+m[2] : +u; }).filter(isFinite);
   const fmtC = z => z ? `${z[0].toPrecision(10)} ${z[1] < 0 ? '−' : '+'} ${Math.abs(z[1]).toPrecision(10)} i` : '—';
+  function traceOffline(theta, j, w0) {   // addendum (ar)   // revision (aq''): the ray is traced exactly in (a, b) (polishLanding's 2-D Newton at every target); w only for drawing (|rho(w) - target| < 1e-4)
+    const S = SET, eth = [Math.cos(2*Math.PI*theta), Math.sin(2*Math.PI*theta)], zz = u => mob(u, S.p0);
+    if (!w0) return { theta, j, fail: 'no start point on the circle |w| = ' + S.rS };
+    let st = pick(zz(w0)), switches = 0; if (!st) return { theta, j, fail: 'no chart at the start' };
+    let v0 = S.rho(w0, st), ls = Math.log(Math.hypot(v0[0], v0[1])), R = newton(S.rho, w0, cmul(eth, [Math.exp(ls), 0]), st);
+    if (!R || R.err > 1e-6) return { theta, j, fail: 'start not found', startErr: R && R.err };
+    let w = R.w; const WA = []; let P = null, gate = []; const T0 = performance.now(), CAP = (window.E96RAYCAP || 600)*1000; let nit = 0;   /* (ar'') wall-clock cap per ray: a stall becomes a reported failure */
+    { let stp = 0.25; const lsw = Math.log(1e-2), lmax = Math.log(0.5);   /* phase A (aq-4): follow w from the start circle; switch to the exact track at |rho| >= 1e-2 only when */
+      const tryExact = () => { const L0 = lookupWith(ap(st.G, zz(w)), st.idx); if (!L0) return null; const M0 = CORE.mapData(L0.x, L0.y), Q = polishLanding(M0.a, M0.b, cmul(eth, [Math.exp(ls), 0]));   /* the polish moves (a, b) < 1e-5 (aq-5): */
+        const mv = Math.hypot(...csub(Q.a, M0.a)) + Math.hypot(...csub(Q.b, M0.b)), sc = 1 + Math.hypot(...M0.a) + Math.hypot(...M0.b); gate.push([+Math.exp(ls).toPrecision(3), +(mv/sc).toPrecision(2)]);   /* near the puncture all d fibers crowd (a, b) = 0 */
+        return Q.E < 1e-10 && Q.rhoErr < 1e-10 && mv < 1e-5*sc ? Q : null; };
+      while (true) { if (++nit % 50 === 0 && performance.now() - T0 > CAP) return { theta, j, pts: [[0, 0], ...WA, w].map(zz), fail: 'time cap in phase A at |rho| = ' + Math.exp(ls).toPrecision(6) + ', step ' + stp.toPrecision(3) + ', ' + nit + ' iterations', gate };
+        if (ls >= lsw - 1e-12) { P = tryExact(); if (P || ls >= lmax - 1e-12) break; }
+        const l2 = Math.min(ls < lsw ? lsw : lmax, ls + stp), tg = cmul(eth, [Math.exp(l2), 0]); const s2 = pick(zz(w), st); if (s2 && s2 !== st) { st = s2; switches++; }
+        const RA = newton(S.rho, w, tg, st); if (!RA || RA.err > 1e-6*Math.exp(l2) || Math.hypot(RA.w[0] - w[0], RA.w[1] - w[1]) > 0.04) { stp /= 2;
+          if (stp < 1e-6) { if (ls >= Math.log(1e-5)) { P = tryExact(); if (P) break; } return { theta, j, pts: [[0, 0], ...WA, w].map(zz), fail: 'phase A stalled at |rho| = ' + Math.exp(ls).toPrecision(6), gate }; } continue; }
+        WA.push(w); w = RA.w; ls = l2; stp = Math.min(stp*1.5, ls < lsw ? 0.25 : 0.1); } }
+    if (!P) return { theta, j, pts: [[0, 0], ...WA, w].map(zz), fail: 'no consistent switch to the exact track up to |rho| = 0.5', gate };
+    /* addendum (ar): phase B by predictor-corrector in (a, b) with a fiber-jump guard; every exact point located in the disk on BOTH chart coordinates */
+    const yx0 = PPX.abFromYX([1, 0], [1, 0]), s0 = csub(cadd(yx0[0], yx0[1]), [1, 0]);
+    const yxOf = (a, b) => { const yv = cdiv([1, 0], csub(cadd(a, b), s0)); return [yv, cdiv(a, PPX.abFromYX(yv, [1, 0])[0])]; };
+    const chd = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1])/Math.sqrt((1 + u[0]*u[0] + u[1]*u[1])*(1 + v[0]*v[0] + v[1]*v[1]));
+    const locLocal = (p, yv, xv) => {   // least squares on chordal (y, x) via inverted coordinates where large (as e96locate)
+      const by = Math.hypot(...yv) > 1, bx = Math.hypot(...xv) > 1, inv = (v, f) => f ? cdiv([1, 0], v) : v, ty = inv(yv, by), tx = inv(xv, bx);
+      const cost = q => { const L = chartLookup(fold(q)); if (!L || !isFinite(L.x[0] + L.x[1] + L.y[0] + L.y[1])) return null; const v = [inv(L.x, bx), inv(L.y, by)], dx = csub(v[0], tx), dy = csub(v[1], ty); return { v, dx, dy, r: Math.hypot(...dx) + Math.hypot(...dy) }; };
+      let c0 = cost(p); if (!c0) return null;
+      for (let it = 0; it < 40 && c0.r > 1e-13; it++) { const sc = 1 - p[0]*p[0] - p[1]*p[1], h = 1e-5*sc, c1 = cost([p[0] + h, p[1]]); if (!c1) break;
+        const xp = cmul(csub(c1.v[0], c0.v[0]), [1/h, 0]), yp = cmul(csub(c1.v[1], c0.v[1]), [1/h, 0]), den = xp[0]*xp[0] + xp[1]*xp[1] + yp[0]*yp[0] + yp[1]*yp[1]; if (!(den > 0)) break;
+        const num = [xp[0]*c0.dx[0] + xp[1]*c0.dx[1] + yp[0]*c0.dy[0] + yp[1]*c0.dy[1], xp[0]*c0.dx[1] - xp[1]*c0.dx[0] + yp[0]*c0.dy[1] - yp[1]*c0.dy[0]];
+        let st2 = [num[0]/den, num[1]/den]; const sl = Math.hypot(...st2), mx = 0.1*sc; if (sl > mx) st2 = [st2[0]*mx/sl, st2[1]*mx/sl];
+        let ok = false; for (let t = 1, k = 0; k < 12; k++, t /= 2) { const q = [p[0] - t*st2[0], p[1] - t*st2[1]], c2 = cost(q); if (c2 && c2.r < c0.r) { p = q; c0 = c2; ok = true; break; } }
+        if (!ok) break; }
+      const L = chartLookup(fold(p)); return { p, res: chd(L.x, xv) + chd(L.y, yv) }; };
+    const locate = (prev, a, b, pred) => { const [yv, xv] = yxOf(a, b); let L = locLocal(prev, yv, xv); if (L && L.res < 1e-6) return { p: L.p, res: L.res, how: 'local' };
+      if (pred) { const Lp = locLocal(pred, yv, xv); if (Lp && Lp.res < 1e-6) return { p: Lp.p, res: Lp.res, how: 'pred' }; }   /* (ar') from the extrapolated position */
+      const Lc = typeof e96locate === 'function' ? e96locate(xv, yv) : null; if (!Lc || !(Lc.res < 1e-4)) return { p: null, res: L ? L.res : null, res2: Lc && Lc.res };
+      let bq = Lc.p, bd = hdist(prev, bq); for (let i1 = 0; i1 < FG.length; i1++) { const q1 = ap(FG[i1], Lc.p), d1 = hdist(prev, q1); if (d1 < bd) { bd = d1; bq = q1; } for (let i2 = 0; i2 < FG.length; i2++) { const q2 = ap(FG[i2], q1), d2 = hdist(prev, q2); if (d2 < bd) { bd = d2; bq = q2; } } }
+      const L2 = locLocal(e96near(prev, bq), yv, xv); return L2 && L2.res < 1e-6 ? { p: L2.p, res: L2.res, how: 'global' } : { p: null, res: L2 && L2.res }; };
+    const J = (a, b, tg) => { const F = EF(a, b, tg), ha = 1e-7*Math.max(1, Math.hypot(...a)), hb = 1e-7*Math.max(1, Math.hypot(...b)), Fa = EF(cadd(a, [ha, 0]), b, tg), Fb = EF(a, cadd(b, [hb, 0]), tg);
+      return [cmul(csub(Fa[0], F[0]), [1/ha, 0]), cmul(csub(Fb[0], F[0]), [1/hb, 0]), cmul(csub(Fa[1], F[1]), [1/ha, 0]), cmul(csub(Fb[1], F[1]), [1/hb, 0])]; };
+    let bigJumps = 0, lastLoc = false, a = P.a, b = P.b, maxErr = Math.max(P.E, P.rhoErr), step = 0.05, rej = 0, skipped = 0, maxRes = 0, maxGap = 0, global = 0;
+    const pts = [[0, 0], ...WA, w].map(zz); let prev = pts[pts.length - 1];
+    { const L = locate(prev, a, b); if (L.p) { pts.push(L.p); prev = L.p; maxRes = Math.max(maxRes, L.res); } else skipped++; }
+    while (ls < 0) { if (++nit % 20 === 0 && performance.now() - T0 > CAP) return { theta, j, pts, fail: 'time cap in phase B at |rho| = ' + Math.exp(ls).toPrecision(6) + ', step ' + step.toPrecision(3) + ', rejected ' + rej + ', skipped ' + skipped + ', ' + nit + ' iterations', maxErr };
+      const ls2 = Math.min(0, ls + step), tg = cmul(eth, [Math.exp(ls2), 0]), [J11, J12, J21, J22] = J(a, b, cmul(eth, [Math.exp(ls), 0])), det = csub(cmul(J11, J22), cmul(J12, J21));
+      const dr = csub(tg, cmul(eth, [Math.exp(ls), 0])), da = cdiv(cmul(csub([0, 0], J12), dr), det), db = cdiv(cmul(J11, dr), det);   /* J [da db] = [0, d rho] */
+      const ap_ = cadd(a, da), bp_ = cadd(b, db), Q = polishLanding(ap_, bp_, tg), sc = 1 + Math.hypot(...a) + Math.hypot(...b), mv = Math.hypot(...csub(Q.a, ap_)) + Math.hypot(...csub(Q.b, bp_));
+      if (!(Q.E < 1e-10 && Q.rhoErr < 1e-10) || mv > 1e-3*sc) { step /= 2; rej++; if (step < 1e-8) return { theta, j, pts, fail: 'exact track stalled at |rho| = ' + Math.exp(ls).toPrecision(6), maxErr }; continue; }
+      a = Q.a; b = Q.b; ls = ls2; maxErr = Math.max(maxErr, Q.E, Q.rhoErr); step = Math.min(step*1.5, 0.05);
+      const pr = pts.length > 2 ? cadd(prev, csub(prev, pts[pts.length - 2])) : null, L0 = locate(prev, a, b, pr && cabs2(pr) < 0.9999 ? pr : null), L = L0.p && hdist(prev, L0.p) < 0.25 ? L0 : { p: null };   /* (ar') no jumps over 0.25 */ if (L0.p && !L.p) bigJumps++; if (L.p) { const g = hdist(prev, L.p); maxGap = Math.max(maxGap, g); maxRes = Math.max(maxRes, L.res); if (L.how === 'global') global++; pts.push(L.p); prev = L.p; lastLoc = true; } else { skipped++; lastLoc = false; } }
+    const fin = EF(a, b, eth), landE = Math.hypot(...fin[0]), landR = Math.hypot(...fin[1]);
+    return { theta, j, pts, a, b, landE, landR, landed: landE < 1e-12 && landR < 1e-12, landDrawn: lastLoc, bigJumps, maxErr, rej, skipped, global, maxRes, maxGap, gate, nit, secs: (performance.now() - T0)/1000 }; }
   function run(thetaStr, fiberStr) {
     if (!SET) SET = setup(); if (!SET || !SET.d) return { error: 'setup failed', set: SET && { probes: SET.probes } };
     const th = parseTh(thetaStr), js = /^\s*all\s*$/i.test(fiberStr) ? [...Array(SET.d).keys()] : parseTh(fiberStr).map(Math.round).map(j => ((j % SET.d) + SET.d) % SET.d);
     RAYS = []; for (const t of th) { const W0 = starts(t); for (const j of js) RAYS.push(trace(t, j, W0[j])); RAYS.nStart = W0.length; } dirty = true; return RAYS; }
-  window.E96RAYS = { newton: (w, tg) => newton(SET.rho, w, tg), rho: (w, st) => SET.rho(w, st), pick: z => pick(z), lk: (w, st) => lookupWith(ap(st.G, cdiv(cadd(w, SET.p0), cadd([1, 0], cmul([SET.p0[0], -SET.p0[1]], w)))), st.idx), dbgPick: z => { const [f, G] = foldG(z), out = [{ c: f, idx: texel(f), m: margin(f, texel(f)) }]; for (let a = 0; a < FG.length; a++) { const c = ap(FG[a], f); if (c[0]*c[0] + c[1]*c[1] < 0.9999) out.push({ a, c, idx: texel(c), m: texel(c) >= 0 ? margin(c, texel(c)) : null }); } return out; }, setup: () => (SET = SET || setup(), SET && { p0: SET.p0, label: SET.label, d: SET.d, rS: SET.rS, probes: SET.probes }), run, fateCheck, rays: () => RAYS };
+  window.E96RAYS = { offlineOne: (thetaStr, j) => { if (!SET) SET = setup(); const t = parseTh(thetaStr)[0], W0 = starts(t); return W0[j] ? traceOffline(t, j, W0[j]) : { theta: t, j, fail: 'no start' }; }, offline: (thetaStr) => { if (!SET) SET = setup(); const out = []; for (const t of parseTh(thetaStr)) { const W0 = starts(t); for (let j = 0; j < SET.d; j++) out.push(W0[j] ? traceOffline(t, j, W0[j]) : { theta: t, j, fail: 'no start' }); } return out; }, newton: (w, tg) => newton(SET.rho, w, tg), rho: (w, st) => SET.rho(w, st), pick: z => pick(z), lk: (w, st) => lookupWith(ap(st.G, cdiv(cadd(w, SET.p0), cadd([1, 0], cmul([SET.p0[0], -SET.p0[1]], w)))), st.idx), dbgPick: z => { const [f, G] = foldG(z), out = [{ c: f, idx: texel(f), m: margin(f, texel(f)) }]; for (let a = 0; a < FG.length; a++) { const c = ap(FG[a], f); if (c[0]*c[0] + c[1]*c[1] < 0.9999) out.push({ a, c, idx: texel(c), m: texel(c) >= 0 ? margin(c, texel(c)) : null }); } return out; }, setup: () => (SET = SET || setup(), SET && { p0: SET.p0, label: SET.label, d: SET.d, rS: SET.rS, probes: SET.probes }), run, fateCheck, rays: () => RAYS };
   const _dO = drawOverlay;
   drawOverlay = function () { _dO.apply(this, arguments); if (!ON || !RAYS.length) return;
     g2.lineWidth = 1.8*dpr; g2.strokeStyle = '#ffd400'; g2.fillStyle = '#ffd400';

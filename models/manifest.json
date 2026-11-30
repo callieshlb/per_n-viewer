@@ -1,5 +1,5 @@
 {
- "built_from": "ace2c4b9",
+ "built_from": "2f5e364f",
  "preperGenus": {
   "2,1": 0,
   "2,2": 0,
@@ -791,6 +791,81 @@
     "punctures": 19,
     "circles": 3,
     "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 9, area 32\u03c0). Chart: y = 1/(s \u2212 3/2), x = 64 s(s + 1)<sup>2</sup>(s<sup>2</sup> + 4s + 1) a y<sup>6</sup>, s = a + b."
+   }
+  },
+  {
+   "id": "pp26",
+   "n": 6,
+   "preper": {
+    "k": 2,
+    "n": 6
+   },
+   "short": "PrePer<sub>2,6</sub>",
+   "title": "PrePer<sub>2,6</sub>",
+   "titleText": "PrePer_{2,6}",
+   "kind": "hyperbolic",
+   "family": "pp26",
+   "param": "(s, x)",
+   "page": "models/pp26/index.html",
+   "genus": 28,
+   "source": "2026-11-25-PP26-conformal",
+   "info": {
+    "genus": 28,
+    "centers": 54,
+    "centres": 54,
+    "punctures": 31,
+    "circles": 8,
+    "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 28, area 108\u03c0). Chart: y = 1/(s \u2212 3/2), x\u2032 = 256 s(s + 1)<sup>2</sup>(s<sup>2</sup> + 3s + 1)<sup>2</sup> a y<sup>8</sup>, s = a + b."
+   }
+  },
+  {
+   "id": "pp35",
+   "n": 5,
+   "preper": {
+    "k": 3,
+    "n": 5
+   },
+   "short": "PrePer<sub>3,5</sub>",
+   "title": "PrePer<sub>3,5</sub>",
+   "titleText": "PrePer_{3,5}",
+   "kind": "hyperbolic",
+   "family": "pp35",
+   "param": "(s, x)",
+   "page": "models/pp35/index.html",
+   "genus": 29,
+   "source": "2026-11-25-PP35-conformal",
+   "info": {
+    "genus": 29,
+    "centers": 60,
+    "centres": 60,
+    "punctures": 35,
+    "circles": 7,
+    "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 29, area 112\u03c0). Chart: y = 1/(s \u2212 3/2), x\u2032 = 16 s(s + 1)<sup>2</sup> a y<sup>4</sup>, s = a + b."
+   }
+  },
+  {
+   "id": "pp53",
+   "n": 3,
+   "preper": {
+    "k": 5,
+    "n": 3
+   },
+   "short": "PrePer<sub>5,3</sub>",
+   "title": "PrePer<sub>5,3</sub>",
+   "titleText": "PrePer_{5,3}",
+   "kind": "hyperbolic",
+   "family": "pp53",
+   "param": "(s, x)",
+   "page": "models/pp53/index.html",
+   "genus": 16,
+   "source": "2026-11-25-PP53-conformal",
+   "info": {
+    "genus": 16,
+    "centers": 48,
+    "centres": 48,
+    "punctures": 28,
+    "circles": null,
+    "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 16, area 60\u03c0). Chart: y = 1/(s \u2212 3/2), x\u2032 = 64 s(s<sup>2</sup> + 3s + 1)<sup>2</sup> a y<sup>6</sup>, s = a + b."
    }
   },
   {

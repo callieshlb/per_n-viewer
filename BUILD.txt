@@ -1,4 +1,4 @@
-Per_n(0) atlas, built by runs/2026-11-09-E96-pern-site/make_site.py at commit ace2c4b9
+Per_n(0) atlas, built by runs/2026-11-09-E96-pern-site/make_site.py at commit 2f5e364f
 n 3 puncture 0 loop0 x = -10003.0001 + 0i -> inf (distance 1e+04) -> c = 2 + 0i
 n 3 puncture 1 loop0 x = 4.99900005e-05 + 0.009997875474i -> 0 (distance 0.01) -> c = 0 + 0i
 n 4 puncture 0 loop0 y = -40013.00078 + 0i -> inf (distance 4e+04) -> c = 0 + 0i
@@ -53,6 +53,12 @@ pp61: chart_map.png: 10126 empty texels within 3 texels of D filled from the nea
 pp61: conformal hyperbolic model from 2026-11-25-PP61-conformal (31 polynomials, 26 punctures)
 pp62: chart_map.png: 10099 empty texels within 3 texels of D filled from the nearest valid texel
 pp62: conformal hyperbolic model from 2026-11-25-PP62-conformal (32 polynomials, 19 punctures)
-American English applied to 53 files
+pp26: chart_map.png: 10784 empty texels within 3 texels of D filled from the nearest valid texel
+pp26: conformal hyperbolic model from 2026-11-25-PP26-conformal (54 polynomials, 31 punctures)
+pp35: chart_map.png: 10624 empty texels within 3 texels of D filled from the nearest valid texel
+pp35: conformal hyperbolic model from 2026-11-25-PP35-conformal (60 polynomials, 35 punctures)
+pp53: chart_map.png: 10638 empty texels within 3 texels of D filled from the nearest valid texel
+pp53: conformal hyperbolic model from 2026-11-25-PP53-conformal (48 polynomials, 28 punctures)
+American English applied to 59 files
 About page not published (E96_INTRO != 1)
-cache-busting stamp 20261125230632
+cache-busting stamp 20261130011049
