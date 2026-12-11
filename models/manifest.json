@@ -1,5 +1,5 @@
 {
- "built_from": "041c7d35",
+ "built_from": "6f804d58",
  "preperGenus": {
   "2,1": 0,
   "2,2": 0,
@@ -866,6 +866,31 @@
     "punctures": 28,
     "circles": null,
     "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 16, area 60\u03c0). Chart: y = 1/(s \u2212 3/2), x\u2032 = 64 s(s<sup>2</sup> + 3s + 1)<sup>2</sup> a y<sup>6</sup>, s = a + b."
+   }
+  },
+  {
+   "id": "pp44",
+   "n": 4,
+   "preper": {
+    "k": 4,
+    "n": 4
+   },
+   "short": "PrePer<sub>4,4</sub>",
+   "title": "PrePer<sub>4,4</sub>",
+   "titleText": "PrePer_{4,4}",
+   "kind": "hyperbolic",
+   "family": "pp44",
+   "param": "(s, x)",
+   "page": "models/pp44/index.html",
+   "genus": 16,
+   "source": "2026-11-25-PP44-conformal",
+   "info": {
+    "genus": 16,
+    "centers": 48,
+    "centres": 48,
+    "punctures": 30,
+    "circles": 3,
+    "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 16, area 60\u03c0). Chart: y = 1/(s \u2212 2), x\u2032 = s(s + 1)<sup>2</sup>(s<sup>2</sup> + 4s + 2) a y<sup>6</sup>, s = a + b."
    }
   },
   {
