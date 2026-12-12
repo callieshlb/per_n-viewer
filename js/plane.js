@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212211955').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212212531').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212211955').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261212212531').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -19,7 +19,9 @@
   $('pc').onchange = e => { pv.perCol = e.target.checked; pv.redraw(); };
   // hotkeys (2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, s seams, +/- iterates; t, i go to the dynamical pane
   const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt', j: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
+  function sph3d() { const el = $('r3d'); if (!el) return false; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }   // 's' = 3D sphere on/off (owner 2026-12-12); on torus pages (no 3D) 's' stays seams
   function paneKey(key) {
+    if (key === 's') { if (parent !== window) { parent.postMessage({ e96: 'key', key: 's' }, '*'); return true; } if (sph3d()) return true; }   // in the shell, the shell decides which pane (the one under the mouse)
     if ((E.preper || E.mg) && 'bjgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
     if (PKEY[key]) { const el = $(PKEY[key]); if (!el || el.style.display === 'none') return true; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
     if (key === '+' || key === '=' || key === '-') { const el = $('pit'); el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (key === '-' ? -1 : 1)*100)); el.dispatchEvent(new Event('input')); return true; }
@@ -28,7 +30,7 @@
     return false;
   }
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (paneKey(e.key)) e.preventDefault(); });
-  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepjabG'.includes(d.key)) paneKey(d.key); });
+  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepjabG'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d' && !sph3d() && PKEY.s) { const el = $(PKEY.s); if (el && el.style.display !== 'none') { el.checked = !el.checked; el.dispatchEvent(new Event('change')); } } });
   window.E96TEST_btName = nm => { const b = (BT || []).find(q => q.name === nm); return b ? b.p : null; };
   window.E96TEST_bt = pk => { if (!BT || !BT.length) return null; let b = BT[0]; if (pk) b = BT.reduce((u, v) => Math.hypot(v.p[0] - pk[0], v.p[1] - pk[1]) < Math.hypot(u.p[0] - pk[0], u.p[1] - pk[1]) ? v : u); pv.centerOn(b.p); pv.redraw(); return pv.toScreen(b.p); };
   window.E96TEST_view = () => ({ ctr: pv.ctr, upp: pv.upp });
@@ -443,7 +445,7 @@
   $('globe').onclick = () => parent.postMessage({ e96: 'globe', m: id, title: E.short }, '*');
   $('home').onclick = () => { pv.setRot(null); pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };   // also resets the sphere rotation
   if (SPH) { const box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'rotbox';
-    box.innerHTML = '<b>Sphere</b> <label title="draw the plane on the round sphere S² (drag rotates it; the same rotation as the flat view)"><input type="checkbox" id="r3d"> 3D</label> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
+    box.innerHTML = '<b>Sphere</b> <label title="draw the plane on the round sphere S² (drag rotates it; the same rotation as the flat view)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
     $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); $('r3d').onchange = e => { pv.setSphere(e.target.checked); pv.redraw(); }; }
   function buildList() {
