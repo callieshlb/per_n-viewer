@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212212531').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212213252').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212212531').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261212213252').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -18,19 +18,19 @@
   $('pcl').innerHTML = GLSL.PERPAL.map((c, i) => `<span style="display:inline-block;min-width:13px;text-align:center;font-size:10px;background:rgb(${c.join(',')})">${i + 2}</span>`).join('');
   $('pc').onchange = e => { pv.perCol = e.target.checked; pv.redraw(); };
   // hotkeys (2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, s seams, +/- iterates; t, i go to the dynamical pane
-  const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt', j: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
+  const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
   function sph3d() { const el = $('r3d'); if (!el) return false; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }   // 's' = 3D sphere on/off (owner 2026-12-12); on torus pages (no 3D) 's' stays seams
   function paneKey(key) {
     if (key === 's') { if (parent !== window) { parent.postMessage({ e96: 'key', key: 's' }, '*'); return true; } if (sph3d()) return true; }   // in the shell, the shell decides which pane (the one under the mouse)
-    if ((E.preper || E.mg) && 'bjgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
+    if ((E.preper || E.mg) && 'bgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
     if (PKEY[key]) { const el = $(PKEY[key]); if (!el || el.style.display === 'none') return true; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
     if (key === '+' || key === '=' || key === '-') { const el = $('pit'); el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (key === '-' ? -1 : 1)*100)); el.dispatchEvent(new Event('input')); return true; }
     if (key === 'a') { $('side').classList.remove('min'); $('minb').textContent = '–'; window.focus(); $('bta').focus(); $('bta').select(); return true; }
-    if (key === 't' || key === 'i' || key === 'o' || key === 'u' || key === 'c' || key === 'h') { parent.postMessage({ e96: 'key', key }, '*'); return true; }
+    if (key === 't' || key === 'i' || key === 'o' || key === 'u' || key === 'c' || key === 'h' || key === 'j') { parent.postMessage({ e96: 'key', key }, '*'); return true; }
     return false;
   }
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (paneKey(e.key)) e.preventDefault(); });
-  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepjabG'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d' && !sph3d() && PKEY.s) { const el = $(PKEY.s); if (el && el.style.display !== 'none') { el.checked = !el.checked; el.dispatchEvent(new Event('change')); } } });
+  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepabG'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d' && !sph3d() && PKEY.s) { const el = $(PKEY.s); if (el && el.style.display !== 'none') { el.checked = !el.checked; el.dispatchEvent(new Event('change')); } } });
   window.E96TEST_btName = nm => { const b = (BT || []).find(q => q.name === nm); return b ? b.p : null; };
   window.E96TEST_bt = pk => { if (!BT || !BT.length) return null; let b = BT[0]; if (pk) b = BT.reduce((u, v) => Math.hypot(v.p[0] - pk[0], v.p[1] - pk[1]) < Math.hypot(u.p[0] - pk[0], u.p[1] - pk[1]) ? v : u); pv.centerOn(b.p); pv.redraw(); return pv.toScreen(b.p); };
   window.E96TEST_view = () => ({ ctr: pv.ctr, upp: pv.upp });
