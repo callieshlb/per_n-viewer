@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212043400').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212044407').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212043400').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261212044407').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -187,6 +187,7 @@
       g.font = '600 12px system-ui'; g.textBaseline = 'middle';
       for (const o of offs) for (const m of markers) {
         const s = pv.toScreen([m.p[0] + o[0], m.p[1] + o[1]]); if (s[0] < -10 || s[1] < -10 || s[0] > W + 10 || s[1] > H + 10) continue;
+        if (E.mg && m.kind !== 'puncture' && !opt.om) continue;   // Merge pages (owner 2026-12-12): punctures always, other markers opt-in
         if (m.kind === 'special') { shapeMark(g, s, m); continue; }
         g.beginPath(); g.arc(s[0], s[1], 5, 0, 2*Math.PI); g.fillStyle = m.kind === 'centre' ? (E.n >= 5 && m.label === String(2**(E.n - 1)) ? '#b388ff' : '#fff') : '#e8173a'; g.fill();
         g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
@@ -492,8 +493,11 @@
     for (const k of ['bt', 'bta', 'gl', 'gthru']) { const el = $(k); if (!el) continue; const box = el.parentElement.classList.contains('ctrl') ? el : el.parentElement; box.style.display = 'none'; if (box.previousElementSibling) box.previousElementSibling.style.display = 'none'; }
     for (const k of ['webbox', 'btao', 'globe', 'matebox']) if ($(k)) $(k).style.display = 'none';
     pv.perCol = true; $('pc').checked = true;
+    opt.ml = false; $('ml').checked = false; opt.om = false;   // owner 2026-12-12: labels off, only punctures (red) by default
+    { const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'om'; const lab = document.createElement('span'); lab.textContent = 'Centers and PCF points';
+      cb.onchange = e => { opt.om = e.target.checked; pv.redraw(); }; const ml = $('ml'); ml.parentNode.insertBefore(cb, ml.nextSibling); ml.parentNode.insertBefore(lab, cb); }
     const ph = [...document.querySelectorAll('.sub')].find(d => /^Phase k/.test(d.textContent)); if (ph) ph.textContent = 'Coloured by the fate of the critical orbit (both critical orbits merge, so they share it): an attracting cycle tinted by its period; gray: attracting fixed point; dark: bifurcation locus / undecided.';
-    $('legend').innerHTML += [['#fff', '○ center: c₁ periodic (period 3 or 4)'], ['#00e5ff', '◆ M1: the merge point is fixed'], ['#c78bff', '▲ M2: the merge point is on a 2-cycle'], ['#9e9e9e', '● limit point: a map of M₂ outside this chart']].map(([c, t]) => `<span class="sw" style="background:${c}"></span><span>${t}</span>`).join('');
+    $('legend').innerHTML += [['#e8173a', '● puncture: the map degenerates (always shown)'], ['#fff', '○ C3 / C4 (off by default): center of a component where c₁ = 0 has period 3 / 4'], ['#00e5ff', '◆ M1: the merge point is fixed'], ['#c78bff', '▲ M2: the merge point is on a 2-cycle'], ['#9e9e9e', '● limit point: a map of M₂ outside this chart']].map(([c, t]) => `<span class="sw" style="background:${c}"></span><span>${t}</span>`).join('');
     pv.redraw(); }
   window.E96READY = true;
 })().catch(e => { document.body.innerHTML = '<pre style="color:#fff;padding:20px">' + e.stack + '</pre>'; console.error(e); });

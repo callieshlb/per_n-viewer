@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261212043400').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212044407').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -15,13 +15,15 @@
     $('split').addEventListener('pointerup', () => { drag = false; $('frame').style.pointerEvents = ''; }); }
   // ---- model menu
   // PrePer_{k,n}: one menu button opening a (k, n) grid (2026-11-25); built cells clickable, the rest show the genus from the table in the manifest
-  const PPM = man.models.filter(m => m.preper);
+  const PPM = man.models.filter(m => m.preper), PERM = man.models.filter(m => /^per\d+$/.test(m.id));   // owner 2026-12-12: Per_n folded into the grid as k = 0
   if (PPM.length) { const b = document.createElement('button'); b.innerHTML = 'PrePer<sub>k,n</sub> ▾'; b.id = 'b_ppgrid'; b.title = 'preperiodic curves: choose (k, n)';
     const box = document.createElement('div'); box.id = 'ppgrid'; document.body.appendChild(box); const G = man.preperGenus || {};
-    let h = '<div style="margin-bottom:4px"><b>PrePer<sub>k,n</sub></b>: the marked critical point has preperiod k and period n. Click a highlighted cell.</div><table><tr><th>k \\ n</th>';
+    let h = '<div style="margin-bottom:4px"><b>PrePer<sub>k,n</sub></b>: the marked critical point has preperiod k and period n (k = 0: Per<sub>n</sub>(0)). Click a highlighted cell.</div><table><tr><th>k \\ n</th>';
     for (let n = 1; n <= 10; n++) h += `<th>${n}</th>`; h += '</tr>';
-    for (let k = 2; k <= 10; k++) { h += `<tr><th>${k}</th>`; for (let n = 1; n <= 10; n++) { const m = PPM.find(q => q.preper.k === k && q.preper.n === n), g = G[`${k},${n}`];
-        h += m ? `<td class="on" data-id="${m.id}" title="open PrePer_{${k},${n}} (genus ${m.info.genus})">g ${m.info.genus}</td>` : `<td class="off" title="not built yet${g !== undefined ? '; genus ' + g + ' (' + (man.preperGenusSource || '') + ')' : ''}">${g !== undefined ? 'g ' + g : ''}</td>`; }
+    for (let k = 0; k <= 10; k++) { h += `<tr><th>${k}</th>`;
+      if (k === 1) { for (let n = 1; n <= 10; n++) h += '<td class="off" title="empty: preperiod 1 is impossible (the critical point is the only preimage of its value)">∅</td>'; h += '</tr>'; continue; }
+      for (let n = 1; n <= 10; n++) { const m = k === 0 ? PERM.find(q => q.id === 'per' + n) : PPM.find(q => q.preper.k === k && q.preper.n === n), g = G[`${k},${n}`];
+        h += m ? `<td class="on" data-id="${m.id}" title="open ${k === 0 ? 'Per_' + n + '(0)' : 'PrePer_{' + k + ',' + n + '}'} (genus ${m.info.genus})">g ${m.info.genus}</td>` : `<td class="off" title="not built yet${g !== undefined ? '; genus ' + g + ' (' + (man.preperGenusSource || '') + ')' : ''}">${g !== undefined ? 'g ' + g : ''}</td>`; }
       h += '</tr>'; }
     box.innerHTML = h + `</table><div style="margin-top:4px;color:#777">gray: not built yet; genus from ${man.preperGenusSource || '?'}</div>`;
     box.querySelectorAll('td.on').forEach(td => td.onclick = () => { box.style.display = 'none'; choose(td.dataset.id); });
@@ -49,27 +51,27 @@
     document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== b) box.style.display = 'none'; });
     $('models').appendChild(b); }
   for (const m of man.models) {
-    if (m.preper || m.merge || m.kind === 'about') continue;
+    if (m.preper || m.merge || /^per\d+$/.test(m.id) || m.kind === 'about') continue;
     const b = document.createElement('button'); b.innerHTML = m.short; b.id = 'b_' + m.id; b.title = m.titleText || m.id;
     if (m.placeholder) { b.disabled = true; b.title = m.placeholder; } else b.onclick = () => choose(m.id);
     $('models').appendChild(b);
   }
-  if ($('b_ppgrid')) $('models').appendChild($('b_ppgrid'));      // after Per_9
-  if ($('b_mggrid')) $('models').appendChild($('b_mggrid'));
+  if ($('b_mggrid')) $('models').prepend($('b_mggrid'));   // order (owner 2026-12-12): PrePer_{k,n}, Merge_{a,b}, Sym, R^2
+  if ($('b_ppgrid')) $('models').prepend($('b_ppgrid'));
   function choose(id) {
     cur = man.models.find(m => m.id === id); if (!cur) return;
     for (const m of man.models) { const el = $('b_' + m.id); if (el) el.classList.toggle('on', m.id === id); }
-    if ($('b_ppgrid')) { $('b_ppgrid').classList.toggle('on', !!cur.preper); $('b_ppgrid').innerHTML = cur.preper ? `PrePer<sub>${cur.preper.k},${cur.preper.n}</sub> ▾` : 'PrePer<sub>k,n</sub> ▾';
+    if ($('b_ppgrid')) { const isPer = /^per\d+$/.test(cur.id); $('b_ppgrid').classList.toggle('on', !!cur.preper || isPer); $('b_ppgrid').innerHTML = cur.preper ? `PrePer<sub>${cur.preper.k},${cur.preper.n}</sub> ▾` : isPer ? `PrePer<sub>0,${cur.n}</sub> ▾` : 'PrePer<sub>k,n</sub> ▾';
       document.querySelectorAll('#ppgrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212043400'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212044407'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212043400'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212044407'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
