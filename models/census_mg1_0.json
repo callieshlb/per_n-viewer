@@ -1,0 +1,108 @@
+{
+ "centres": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    -1.0,
+    0.0
+   ],
+   "lines": [
+    "t = -1",
+    "a = -1   b = 0",
+    "check: orbit relation (chordal) 0.0e+00, merge (chordal) 0.0e+00"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -2.618033988749895,
+    0.0
+   ],
+   "lines": [
+    "t = -2.618033989",
+    "a = -2.618033989   b = 0",
+    "check: orbit relation (chordal) 5.5e-40, merge (chordal) 0.0e+00"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -0.38196601125010515,
+    0.0
+   ],
+   "lines": [
+    "t = -0.3819660113",
+    "a = -0.3819660113   b = 0",
+    "check: orbit relation (chordal) 9.2e-41, merge (chordal) 0.0e+00"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  }
+ ],
+ "punctures": [
+  {
+   "label": "p0",
+   "title": "puncture t = 0",
+   "p": [
+    0.0,
+    0.0
+   ],
+   "lines": [
+    "t = 0: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = 0"
+  }
+ ],
+ "special": [],
+ "notes": [
+  "t = ∞ is a limit point (not a puncture): σ₁, σ₂ → -6, 12 (bounded: a map of M₂ outside this chart)"
+ ],
+ "centers": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    -1.0,
+    0.0
+   ],
+   "lines": [
+    "t = -1",
+    "a = -1   b = 0",
+    "check: orbit relation (chordal) 0.0e+00, merge (chordal) 0.0e+00"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -2.618033988749895,
+    0.0
+   ],
+   "lines": [
+    "t = -2.618033989",
+    "a = -2.618033989   b = 0",
+    "check: orbit relation (chordal) 5.5e-40, merge (chordal) 0.0e+00"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -0.38196601125010515,
+    0.0
+   ],
+   "lines": [
+    "t = -0.3819660113",
+    "a = -0.3819660113   b = 0",
+    "check: orbit relation (chordal) 9.2e-41, merge (chordal) 0.0e+00"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261211082855').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212043400').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -28,27 +28,50 @@
     b.onclick = e => { const r = b.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.display = box.style.display === 'block' ? 'none' : 'block'; e.stopPropagation(); };
     document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== b) box.style.display = 'none'; });
     $('models').appendChild(b); }
+  // Merge_{a,b} (runs/2026-12-12-MERGE/pages): one menu button opening an (a, b) grid; built cells clickable, the rest show genus and tier
+  for (const m of man.models) if (m.mg) PM.mergeRegister(m.family, m.mg);
+  const MGM = man.models.filter(m => m.merge);
+  if (MGM.length) { const b = document.createElement('button'); b.innerHTML = 'Merge<sub>a,b</sub> ▾'; b.id = 'b_mggrid'; b.title = 'merge curves: f^a(c₁) = f^b(c₂), first merge; choose (a, b)';
+    const box = document.createElement('div'); box.id = 'mggrid'; box.className = 'ppgridlike'; document.body.appendChild(box); const G = man.mergeGenus || {};
+    let h = '<div style="margin-bottom:4px"><b>Merge<sub>a,b</sub></b>: the critical orbits first meet at f<sup>a</sup>(c₁) = f<sup>b</sup>(c₂) (c₁ = 0 marked, c₂ = −2a/b). Click a highlighted cell.</div><table><tr><th>a \\ b</th>';
+    for (let bb = 0; bb <= 8; bb++) h += `<th>${bb}</th>`; h += '</tr>';
+    for (let aa = 0; aa <= 8; aa++) { h += `<tr><th>${aa}</th>`; for (let bb = 0; bb <= 8; bb++) { const m = MGM.find(q => q.merge.a === aa && q.merge.b === bb), g = G[`${aa},${bb}`];
+        if (aa + bb > 8) { h += '<td class="off"></td>'; continue; }
+        if (aa === 0 && bb === 0) { h += '<td class="off" title="c₁ = c₂: empty">∅</td>'; continue; }
+        if (aa === 1 && bb === 1) { h += '<td class="off" title="(1,1) is empty">∅</td>'; continue; }
+        if (aa === 1 && bb >= 2) { h += `<td class="off" title="(1,${bb}) = (0,${bb - 1}): f(c₁) = f^${bb}(c₂) forces f^${bb - 1}(c₂) = c₁">=(0,${bb - 1})</td>`; continue; }
+        if (bb === 1 && aa >= 2) { h += `<td class="off" title="(${aa},1) = (${aa - 1},0)">=(${aa - 1},0)</td>`; continue; }
+        h += m ? `<td class="on" data-id="${m.id}" title="open Merge_{${aa},${bb}} (genus ${m.info.genus})">g ${m.info.genus}</td>` : `<td class="off" title="not built yet${g ? '; genus ' + g.genus + ' (' + g.tier + ')' : ''}">${g ? 'g ' + g.genus : ''}</td>`; }
+      h += '</tr>'; }
+    box.innerHTML = h + `</table><div style="margin-top:4px;color:#777">gray: not built yet; genus from ${man.mergeGenusSource || '?'}</div>`;
+    box.querySelectorAll('td.on').forEach(td => td.onclick = () => { box.style.display = 'none'; choose(td.dataset.id); });
+    b.onclick = e => { const r = b.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.display = box.style.display === 'block' ? 'none' : 'block'; e.stopPropagation(); };
+    document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== b) box.style.display = 'none'; });
+    $('models').appendChild(b); }
   for (const m of man.models) {
-    if (m.preper || m.kind === 'about') continue;
+    if (m.preper || m.merge || m.kind === 'about') continue;
     const b = document.createElement('button'); b.innerHTML = m.short; b.id = 'b_' + m.id; b.title = m.titleText || m.id;
     if (m.placeholder) { b.disabled = true; b.title = m.placeholder; } else b.onclick = () => choose(m.id);
     $('models').appendChild(b);
   }
   if ($('b_ppgrid')) $('models').appendChild($('b_ppgrid'));      // after Per_9
+  if ($('b_mggrid')) $('models').appendChild($('b_mggrid'));
   function choose(id) {
     cur = man.models.find(m => m.id === id); if (!cur) return;
     for (const m of man.models) { const el = $('b_' + m.id); if (el) el.classList.toggle('on', m.id === id); }
     if ($('b_ppgrid')) { $('b_ppgrid').classList.toggle('on', !!cur.preper); $('b_ppgrid').innerHTML = cur.preper ? `PrePer<sub>${cur.preper.k},${cur.preper.n}</sub> ▾` : 'PrePer<sub>k,n</sub> ▾';
       document.querySelectorAll('#ppgrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
+    if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
+      document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261211082855'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212043400'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
-      ` · genus ${I.genus} · ${I.centers} polynomial centers · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
+      ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261211082855'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212043400'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
-    FACTS = (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
+    FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
   }
   // ---- dynamical plane

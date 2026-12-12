@@ -20,6 +20,23 @@ float chF(vec2 a, vec2 b){ float A = dot(a, a), B = dot(b, b);
 float chI(vec2 a){ return 1./sqrt(1. + dot(a, a)); }
 float chN(vec2 a, bool ai, vec2 b, bool bi){ if (ai && bi) return 0.; if (ai) return chI(b); if (bi) return chI(a); return chF(a, b); }
 vec2 A_, B_, C_, D_, E_, F_; vec2 mk[12]; bool mi[12]; int nm;
+// Merge_{a,b} pages (runs/2026-12-12-MERGE/pages): generic families. mgN[0..3] = lengths of the four coefficient blocks in mgC
+// (mrat: PA, QA, PB, QB ascending; mell: NA, DA, NB, DB as triples i, j, c of c X^i Y^j); mgL = W1, W2.x, W2.y, tau.x, tau.y, e1; mgT = t3 t4.
+uniform float mgC[512]; uniform int mgN[4]; uniform float mgL[6]; uniform vec2 mgT;
+vec2 mgPoly(int off, int len, vec2 z){ vec2 r = vec2(0.); for (int k = 0; k < 64; k++) { if (k >= len) break; r = cm(r, z) + vec2(mgC[off + len - 1 - k], 0.); } return r; }
+vec2 mgPoly2(int off, int len, vec2 x, vec2 y){ vec2 r = vec2(0.); for (int k = 0; k < 170; k++) { if (k >= len) break; int i = int(mgC[off + 3*k]), j = int(mgC[off + 3*k + 1]);
+    vec2 t = vec2(mgC[off + 3*k + 2], 0.); for (int a = 0; a < 16; a++) { if (a >= i) break; t = cm(t, x); } for (int b = 0; b < 16; b++) { if (b >= j) break; t = cm(t, y); } r += t; } return r; }
+vec2 mgQp(float x){ float m = exp(-3.14159265358979*mgL[4]*x), ph = 3.14159265358979*mgL[3]*x; return m*vec2(cos(ph), sin(ph)); }
+vec2 csinG(vec2 z){ return vec2(sin(z.x)*cosh(z.y), cos(z.x)*sinh(z.y)); }
+vec2 ccosG(vec2 z){ return vec2(cos(z.x)*cosh(z.y), -sin(z.x)*sinh(z.y)); }
+vec2 mgWp(vec2 u, out bool pole){
+  float ry = floor(u.y/mgL[2] + .5); u -= ry*vec2(mgL[1], mgL[2]); u.x -= mgL[0]*floor(u.x/mgL[0] + .5);
+  pole = dot(u, u) < 1e-12; vec2 v = 3.14159265358979*u/mgL[0], t1 = vec2(0.), t2 = vec2(0.);
+  for (int n = 0; n < 12; n++) { float fn = float(n); vec2 qq = mgQp((fn + .5)*(fn + .5)), arg = (2.*fn + 1.)*v;
+    t1 += cm(qq, csinG(arg))*2.*((n & 1) == 1 ? -1. : 1.); t2 += cm(qq, ccosG(arg))*2.; }
+  vec2 R = cm(cd(t2, t1), mgT); float k = 3.14159265358979/mgL[0]; return vec2(mgL[5], 0.) + cm(R, R)*k*k;
+}
+
 // z' = f(z); infinity as a flag
 void fz(inout vec2 z, inout bool zi){
   vec2 num, den;
@@ -120,6 +137,18 @@ void main(){
     else if (fam == 3) corMap(cd(p, vec2(2., 0.) - p), vec2(0.), 3, om);                 // x = c/(2 - c); om = c
     else if (fam == 4) { vec2 y4 = cd(vec2(.1, 0.), p) + vec2(.6180339887498949, 0.); corMap(y4, y4, 4, om); }
     else if (fam == 5) { vec2 x, y; ok = torusXY(p, x, y); if (ok) corMap(x, y, 5, om); }
+    else if (fam == 40 || fam == 41) {         // Merge_{a,b} (genus 0: rational in t; genus 1: rational in wp, wp'); no marked cycle (nm = 0)
+      vec2 a, b, one = vec2(1., 0.);
+      if (fam == 40) { int o1 = mgN[0], o2 = o1 + mgN[1], o3 = o2 + mgN[2]; vec2 qa = mgPoly(o1, mgN[1], p), qb = mgPoly(o3, mgN[3], p);
+        if (dot(qa, qa) == 0. || dot(qb, qb) == 0.) ok = false; else { a = cd(mgPoly(0, mgN[0], p), qa); b = cd(mgPoly(o2, mgN[2], p), qb); } }
+      else { bool pole; vec2 Xw = mgWp(p, pole), h = vec2(1e-3*(1. + length(p)), 0.); bool p1, p2; vec2 Xp = mgWp(p + h, p1), Xm = mgWp(p - h, p2);
+        vec2 Yw = (Xp - Xm)/(2.*h.x);                               // wp' by a central difference (sign-safe; the JS uses the same choice)
+        if (pole || p1 || p2) ok = false;
+        else { int o1 = 3*mgN[0], o2 = o1 + 3*mgN[1], o3 = o2 + 3*mgN[2]; vec2 da = mgPoly2(o1, mgN[1], Xw, Yw), db = mgPoly2(o3, mgN[3], Xw, Yw);
+          if (dot(da, da) == 0. || dot(db, db) == 0.) ok = false; else { a = cd(mgPoly2(0, mgN[0], Xw, Yw), da); b = cd(mgPoly2(o2, mgN[2], Xw, Yw), db); } } }
+      if (ok) { A_ = one; B_ = b; C_ = a; D_ = one; E_ = vec2(0.); F_ = vec2(0.); nm = 0;
+        if (dot(a, a) < 1e-30) ok = false; else if (dot(b, b) < 1e-30) om = one; else om = cd(-2.*a, b); }   // b = 0: c2 = inf, start at f(inf) = 1 (same fate)
+    }
     else if (fam == 12) {                      // PrePer_{5,2} on its own (rhombic) torus (addendum (ae))
       vec2 one = vec2(1., 0.); bool pole, p1, p2; vec2 P = wpL(p, pole); if (pole) ok = false;
       vec2 r = csq(4.*cm(P, cm(P, P)) - (4./3.)*P + vec2(35./27., 0.)); float h = 2e-3; vec2 fd = (wpL(p + vec2(h, 0.), p1) - wpL(p - vec2(h, 0.), p2))/(2.*h);

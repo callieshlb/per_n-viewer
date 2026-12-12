@@ -1,0 +1,131 @@
+{
+ "centres": [
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -5.23606797749979,
+    0.0
+   ],
+   "lines": [
+    "t = -5.236067977",
+    "a = 6.854101966   b = -5.236067977",
+    "check: orbit relation (chordal) 2.8e-40, merge (chordal) 3.5e-41"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -0.7639320225002103,
+    0.0
+   ],
+   "lines": [
+    "t = -0.7639320225",
+    "a = 0.1458980338   b = -0.7639320225",
+    "check: orbit relation (chordal) 2.3e-40, merge (chordal) 9.0e-41"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  }
+ ],
+ "punctures": [
+  {
+   "label": "p0",
+   "title": "puncture t = -1",
+   "p": [
+    -1.0,
+    0.0
+   ],
+   "lines": [
+    "t = -1: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = -1"
+  },
+  {
+   "label": "p1",
+   "title": "puncture t = 0",
+   "p": [
+    0.0,
+    0.0
+   ],
+   "lines": [
+    "t = 0: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = 0"
+  },
+  {
+   "label": "p∞",
+   "title": "puncture t = ∞",
+   "p": null,
+   "lines": [
+    "t = ∞: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = ∞"
+  }
+ ],
+ "special": [
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    -0.6666666666666666,
+    0.0
+   ],
+   "lines": [
+    "t = -0.6666666667",
+    "a = 0.1666666667   b = -0.6666666667",
+    "cycle multiplier -4.4408921e-16; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 8.3e-41, merge (chordal) 1.2e-40"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "kind": "special",
+   "shape": "x",
+   "label": "lim",
+   "title": "limit point: chart degenerates, multipliers bounded",
+   "p": [
+    -2.0,
+    0.0
+   ],
+   "lines": [
+    "t = -2",
+    "σ₁, σ₂ → (-6+0j), (12+0j) (bounded: a map of M₂ outside this chart)"
+   ],
+   "summary": "limit point"
+  }
+ ],
+ "centers": [
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -5.23606797749979,
+    0.0
+   ],
+   "lines": [
+    "t = -5.236067977",
+    "a = 6.854101966   b = -5.236067977",
+    "check: orbit relation (chordal) 2.8e-40, merge (chordal) 3.5e-41"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -0.7639320225002103,
+    0.0
+   ],
+   "lines": [
+    "t = -0.7639320225",
+    "a = 0.1458980338   b = -0.7639320225",
+    "check: orbit relation (chordal) 2.3e-40, merge (chordal) 9.0e-41"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  }
+ ]
+}

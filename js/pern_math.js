@@ -355,6 +355,33 @@ var PM = (function () {
     M.tail = w.slice(0, k); M.marked = w.slice(k, k + n);
     return M;
   }
+  // ---- Merge_{a,b} pages (runs/2026-12-12-MERGE/pages, REGISTRATION_PHASE1.md): generic families registered from the manifest.
+  // genus 0 ('mrat'): A = PA(t)/QA(t), B = PB(t)/QB(t) (ascending real coefficients); genus 1 ('mell'): u on the lattice (W1 real, W2),
+  // X = wp(u), Y = wp'(u) (latWp), A, B = N(X, Y)/D(X, Y), each a list of terms [i, j, c] (c X^i Y^j).
+  var MERGE = {};
+  function mergeRegister(family, D) { if (D.genus === 1) D.L = latInit({ W1: D.lat.W1, W2: D.lat.W2, e1: D.lat.e1, g2: D.lat.g2, g3: D.lat.g3 }); MERGE[family] = D; return D; }
+  function mpoly(c, z) { var r = [0, 0]; for (var i = c.length - 1; i >= 0; i--) r = cadd(cmul(r, z), [c[i], 0]); return r; }
+  function mpoly2(T, x, y) { var r = [0, 0], xp = [[1, 0]], yp = [[1, 0]];
+    for (var k = 0; k < T.length; k++) { var i = T[k][0], j = T[k][1]; while (xp.length <= i) xp.push(cmul(xp[xp.length - 1], x)); while (yp.length <= j) yp.push(cmul(yp[yp.length - 1], y));
+      r = cadd(r, cscale(cmul(xp[i], yp[j]), T[k][2])); } return r; }
+  function mergeAB(family, p) {
+    var D = MERGE[family]; if (!D || !p) return null;
+    if (D.genus === 0) { var qa = mpoly(D.QA, p), qb = mpoly(D.QB, p); if (cabs(qa) === 0 || cabs(qb) === 0) return null;
+      return [cdiv(mpoly(D.PA, p), qa), cdiv(mpoly(D.PB, p), qb)]; }
+    var W = latWp(D.L, p); if (!W) return null;
+    var da = mpoly2(D.DA, W[0], W[1]), db = mpoly2(D.DB, W[0], W[1]); if (cabs(da) === 0 || cabs(db) === 0) return null;
+    return [cdiv(mpoly2(D.NA, W[0], W[1]), da), cdiv(mpoly2(D.NB, W[0], W[1]), db)];
+  }
+  function mergeMap(family, p, abIn) {
+    var D = MERGE[family]; if (!D) return null; var ab = abIn || mergeAB(family, p); if (!ab) return null; var a = ab[0], b = ab[1];
+    if (!isFinite(a[0] + a[1] + b[0] + b[1]) || cabs(a) === 0) return null;
+    var M = { n: 0, k: 0, A: [1, 0], B: b, C: a, D: [1, 0], E: [0, 0], F: [0, 0], a: a, b: b, merge: { a: D.a, b: D.b } };
+    M.omega = cabs(b) === 0 ? null : cdiv(cscale(a, -2), b);
+    var o1 = [[0, 0]]; for (var i = 0; i < D.a; i++) o1.push(fz(M, o1[i]));
+    var o2 = [M.omega]; for (var j = 0; j < D.b; j++) o2.push(o2[j] === null ? [1, 0] : fz(M, o2[j]));
+    M.tail = []; M.marked = []; M.c1orbit = o1; M.c2orbit = o2;
+    return M;
+  }
   // from a parameter message: family, n, and p (plane / torus coordinate) or x, y (curve point)
   function mapFrom(family, n, q) {
     var M;
@@ -368,6 +395,7 @@ var PM = (function () {
     else if (family === 'torus5') { var P = torusXY(q.p); if (!P.x || !P.y) return null; M = corMap(P.x, P.y, 5); }
     else if (family === 'cor') M = corMap(q.x, q.y, n);
     else if (/^pp\d\d$/.test(family)) M = ppMap(family, q.p, q.ab);
+    else if (/^mg\d+_\d+$/.test(family)) M = mergeMap(family, q.p, q.ab);
     else if (family === 'sym') {   // symmetry locus f(z) = k(z + 1/z): its quotient w = z^2 is PrePer_{2,1} at t = k^2; marked = the fixed point inf (landing point of +-i -> 0 -> inf)
       var kk = q.p; M = { n: 1, k: 0, A: kk, B: [0, 0], C: kk, D: [0, 0], E: [1, 0], F: [0, 0], a: kk, b: [0, 0], omega: [1, 0], tail: [[0, 1], [0, 0]], marked: [null] }; }
     else if (family === 'slice') {   // addendum (ak): a real point (a, b) of the slice; marking from the curve that was clicked
@@ -615,6 +643,6 @@ var PM = (function () {
     return { pts: pts, land: land, landErr: le, maxErr: maxErr, kappa: kap, c: c, theta: theta, j: j, d: d };
   }
   return { lrRho: lrRho, lrRay: lrRay, lrSolve: lrSolve, cscale: cscale, cmul: cmul, cdiv: cdiv, cadd: cadd, csub: csub, cabs: cabs, chord: chord, T5: T5, wp: wp, torusXY: torusXY, torusLocate: torusLocate,
-           corMap: corMap, mapFrom: mapFrom, captureCentre: captureCentre, bitransFactors: bitransFactors, bitransPhiFrom: bitransPhiFrom, bitransDiff: bitransDiff, punctureInfo: punctureInfo, ppParam: ppParam, L52: L52, latWp: latWp, latReduce: latReduce, pp52SV: pp52SV, pp52AB: pp52AB, pp52Locate: pp52Locate, remarkAB: remarkAB, pp33AB: pp33AB, pp33Locate: pp33Locate, wpLocate: wpLocate, cycleCentre: cycleCentre, transfer: transfer, iterN: iterN, parseAngle: parseAngle, traceRay: traceRay, rayWithLanding: rayWithLanding, hubbardTree: hubbardTree, moebius3: moebius3, anglePeriod: anglePeriod, fz: fz, fate: fate, orbit: orbit, closure: closure, fmt: fmt, fateText: fateText };
+           corMap: corMap, mapFrom: mapFrom, captureCentre: captureCentre, bitransFactors: bitransFactors, bitransPhiFrom: bitransPhiFrom, bitransDiff: bitransDiff, punctureInfo: punctureInfo, ppParam: ppParam, mergeRegister: mergeRegister, mergeAB: mergeAB, mergeMap: mergeMap, MERGE: MERGE, L52: L52, latWp: latWp, latReduce: latReduce, pp52SV: pp52SV, pp52AB: pp52AB, pp52Locate: pp52Locate, remarkAB: remarkAB, pp33AB: pp33AB, pp33Locate: pp33Locate, wpLocate: wpLocate, cycleCentre: cycleCentre, transfer: transfer, iterN: iterN, parseAngle: parseAngle, traceRay: traceRay, rayWithLanding: rayWithLanding, hubbardTree: hubbardTree, moebius3: moebius3, anglePeriod: anglePeriod, fz: fz, fate: fate, orbit: orbit, closure: closure, fmt: fmt, fateText: fateText };
 })();
 if (typeof module !== 'undefined') module.exports = PM;

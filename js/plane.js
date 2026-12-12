@@ -2,9 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261211082855').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212043400').then(r => r.json());
   const E = man.models.find(m => m.id === id);
-  const C = await fetch(E.census + '?v=20261211082855').then(r => r.json());
+  if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
+  const C = await fetch(E.census + '?v=20261212043400').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -19,7 +20,7 @@
   // hotkeys (2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, s seams, +/- iterates; t, i go to the dynamical pane
   const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt', j: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
   function paneKey(key) {
-    if (E.preper && 'bjgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer pages
+    if ((E.preper || E.mg) && 'bjgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
     if (PKEY[key]) { const el = $(PKEY[key]); if (!el || el.style.display === 'none') return true; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
     if (key === '+' || key === '=' || key === '-') { const el = $('pit'); el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (key === '-' ? -1 : 1)*100)); el.dispatchEvent(new Event('input')); return true; }
     if (key === 'a') { $('side').classList.remove('min'); $('minb').textContent = '–'; window.focus(); $('bta').focus(); $('bta').select(); return true; }
@@ -399,7 +400,12 @@
   const pv = new PlaneView($('view'), {
     ctr: E.view.ctr, upp: E.view.upp, maxIt: 600, delta: 1e-3,
     setUniforms: (gl, U) => { gl.uniform1i(U('fam'), E.famId); gl.uniform1i(U('sqp'), E.sqp ? 1 : 0); GLSL.setPalette(gl, U, E.palette, E.flat);
-      gl.uniform1f(U('W1'), T5.W1); gl.uniform1f(U('W2'), T5.W2); gl.uniform1f(U('qn'), Math.exp(-Math.PI*T5.W2/T5.W1)); gl.uniform1f(U('e1'), 0.75); },
+      gl.uniform1f(U('W1'), T5.W1); gl.uniform1f(U('W2'), T5.W2); gl.uniform1f(U('qn'), Math.exp(-Math.PI*T5.W2/T5.W1)); gl.uniform1f(U('e1'), 0.75);
+      if (E.mg) { const G = E.mg, D = PM.MERGE[E.family], arr = new Float32Array(512), lens = [];
+        if (G.genus === 0) { let o = 0; for (const c of [G.PA, G.QA, G.PB, G.QB]) { arr.set(c, o); o += c.length; lens.push(c.length); } }
+        else { let o = 0; for (const T of [G.NA, G.DA, G.NB, G.DB]) { for (const t of T) { arr.set(t, o); o += 3; } lens.push(T.length); }
+          gl.uniform1fv(U('mgL'), new Float32Array([D.L.W1, D.L.W2[0], D.L.W2[1], D.L.tau[0], D.L.tau[1], D.L.e1])); gl.uniform2f(U('mgT'), D.L.t34[0], D.L.t34[1]); }
+        gl.uniform1fv(U('mgC'), arr); gl.uniform1iv(U('mgN'), new Int32Array(lens)); } },
     drawOverlay,
     onPick: (p, s) => {
       if (BTON && BT) { const [W0, H0] = pv.size(); for (const o of torus ? lattice(W0, H0) : [[0, 0]]) for (const b of BT) { const q = pv.toScreen([b.p[0] + o[0], b.p[1] + o[1]]);
@@ -482,5 +488,12 @@
   $('mdlgb').onclick = () => parent.postMessage({ e96: 'key', key: 'm' }, '*'); $('cdlgb').onclick = () => parent.postMessage({ e96: 'key', key: 'c' }, '*');
   $('mg').addEventListener('keydown', e => { if (e.key === 'Enter') $('mgo').click(); });
   window.addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'v' || e.key === 'A') && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') parent.postMessage({ e96: 'key', key: e.key }, '*'); });
+  if (E.mg) {                               // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages): no marked cycle; components colored by period
+    for (const k of ['bt', 'bta', 'gl', 'gthru']) { const el = $(k); if (!el) continue; const box = el.parentElement.classList.contains('ctrl') ? el : el.parentElement; box.style.display = 'none'; if (box.previousElementSibling) box.previousElementSibling.style.display = 'none'; }
+    for (const k of ['webbox', 'btao', 'globe', 'matebox']) if ($(k)) $(k).style.display = 'none';
+    pv.perCol = true; $('pc').checked = true;
+    const ph = [...document.querySelectorAll('.sub')].find(d => /^Phase k/.test(d.textContent)); if (ph) ph.textContent = 'Coloured by the fate of the critical orbit (both critical orbits merge, so they share it): an attracting cycle tinted by its period; gray: attracting fixed point; dark: bifurcation locus / undecided.';
+    $('legend').innerHTML += [['#fff', '○ center: c₁ periodic (period 3 or 4)'], ['#00e5ff', '◆ M1: the merge point is fixed'], ['#c78bff', '▲ M2: the merge point is on a 2-cycle'], ['#9e9e9e', '● limit point: a map of M₂ outside this chart']].map(([c, t]) => `<span class="sw" style="background:${c}"></span><span>${t}</span>`).join('');
+    pv.redraw(); }
   window.E96READY = true;
 })().catch(e => { document.body.innerHTML = '<pre style="color:#fff;padding:20px">' + e.stack + '</pre>'; console.error(e); });

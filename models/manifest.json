@@ -1,5 +1,5 @@
 {
- "built_from": "6f804d58",
+ "built_from": "47677384",
  "preperGenus": {
   "2,1": 0,
   "2,2": 0,
@@ -33,6 +33,105 @@
   "6,6": 954
  },
  "preperGenusSource": "the punctures sessions' numerical table (not verifier-checked)",
+ "mergeGenus": {
+  "0,1": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "1,0": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "0,2": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "2,0": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "0,3": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "3,0": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "0,4": {
+   "genus": 1,
+   "tier": "two methods incl. via Phi"
+  },
+  "2,2": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "4,0": {
+   "genus": 1,
+   "tier": "two methods (own cell)"
+  },
+  "0,5": {
+   "genus": 5,
+   "tier": "two methods incl. via Phi"
+  },
+  "2,3": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "3,2": {
+   "genus": 0,
+   "tier": "two methods (own cell)"
+  },
+  "5,0": {
+   "genus": 5,
+   "tier": "two methods (own cell)"
+  },
+  "0,6": {
+   "genus": 15,
+   "tier": "two methods incl. via Phi"
+  },
+  "2,4": {
+   "genus": 2,
+   "tier": "two methods (own cell)"
+  },
+  "3,3": {
+   "genus": 1,
+   "tier": "two methods (own cell)"
+  },
+  "4,2": {
+   "genus": 2,
+   "tier": "two methods (own cell)"
+  },
+  "6,0": {
+   "genus": 15,
+   "tier": "two methods (own cell)"
+  },
+  "0,7": {
+   "genus": 44,
+   "tier": "one method incl. via Phi"
+  },
+  "2,5": {
+   "genus": 5,
+   "tier": "two methods incl. via Phi"
+  },
+  "3,4": {
+   "genus": 4,
+   "tier": "two methods (own cell)"
+  },
+  "4,3": {
+   "genus": 4,
+   "tier": "two methods (own cell)"
+  },
+  "5,2": {
+   "genus": 5,
+   "tier": "two methods (own cell)"
+  },
+  "7,0": {
+   "genus": 44,
+   "tier": "one method"
+  }
+ },
+ "mergeGenusSource": "runs/2026-12-12-MERGE census (Singular / monodromy / via \u03a6)",
  "models": [
   {
    "id": "per1",
@@ -942,6 +1041,558 @@
     "punctures": "\u2014",
     "circles": "\u2014",
     "tiling": "Every curve with a page drawn on the real plane of the site chart (addendum (ak))."
+   }
+  },
+  {
+   "id": "mg0_1",
+   "n": 0,
+   "merge": {
+    "a": 0,
+    "b": 1
+   },
+   "mg": {
+    "genus": 0,
+    "a": 0,
+    "b": 1,
+    "PA": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "QA": [
+     1.0
+    ],
+    "PB": [
+     0.0,
+     2.0
+    ],
+    "QB": [
+     1.0
+    ]
+   },
+   "short": "Merge<sub>0,1</sub>",
+   "title": "Merge<sub>0,1</sub>",
+   "titleText": "Merge_{0,1}",
+   "kind": "plane",
+   "family": "mg0_1",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg0_1",
+   "census": "models/census_mg0_1.json",
+   "view": {
+    "ctr": [
+     -1.3090169943749475,
+     0.0
+    ],
+    "upp": 0.005984077688571189
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = t**2, b = 2*t; marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^0(c\u2081) = f^1(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 3,
+    "centres": 3,
+    "punctures": 1,
+    "mis": 0,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg1_0",
+   "n": 0,
+   "merge": {
+    "a": 1,
+    "b": 0
+   },
+   "mg": {
+    "genus": 0,
+    "a": 1,
+    "b": 0,
+    "PA": [
+     0.0,
+     1.0
+    ],
+    "QA": [
+     1.0
+    ],
+    "PB": [
+     0.0
+    ],
+    "QB": [
+     1.0
+    ]
+   },
+   "short": "Merge<sub>1,0</sub>",
+   "title": "Merge<sub>1,0</sub>",
+   "titleText": "Merge_{1,0}",
+   "kind": "plane",
+   "family": "mg1_0",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg1_0",
+   "census": "models/census_mg1_0.json",
+   "view": {
+    "ctr": [
+     -1.3090169943749475,
+     0.0
+    ],
+    "upp": 0.005984077688571189
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = t, b = 0; marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^1(c\u2081) = f^0(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 3,
+    "centres": 3,
+    "punctures": 1,
+    "mis": 0,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg0_2",
+   "n": 0,
+   "merge": {
+    "a": 0,
+    "b": 2
+   },
+   "mg": {
+    "genus": 0,
+    "a": 0,
+    "b": 2,
+    "PA": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "QA": [
+     -1.0,
+     6.0,
+     -12.0,
+     8.0
+    ],
+    "PB": [
+     0.0,
+     0.0,
+     2.0,
+     -2.0
+    ],
+    "QB": [
+     1.0,
+     -4.0,
+     4.0
+    ]
+   },
+   "short": "Merge<sub>0,2</sub>",
+   "title": "Merge<sub>0,2</sub>",
+   "titleText": "Merge_{0,2}",
+   "kind": "plane",
+   "family": "mg0_2",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg0_2",
+   "census": "models/census_mg0_2.json",
+   "view": {
+    "ctr": [
+     0.9751495165417207,
+     0.0
+    ],
+    "upp": 0.00445782636133358
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = -t**4/(8*t**3 - 12*t**2 + 6*t - 1), b = (-2*t**3 + 2*t**2)/(4*t**2 - 4*t + 1); marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^0(c\u2081) = f^2(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 9,
+    "centres": 9,
+    "punctures": 2,
+    "mis": 0,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg2_0",
+   "n": 0,
+   "merge": {
+    "a": 2,
+    "b": 0
+   },
+   "mg": {
+    "genus": 0,
+    "a": 2,
+    "b": 0,
+    "PA": [
+     0.0,
+     1.0
+    ],
+    "QA": [
+     1.0
+    ],
+    "PB": [
+     0.0,
+     -2.0
+    ],
+    "QB": [
+     1.0
+    ]
+   },
+   "short": "Merge<sub>2,0</sub>",
+   "title": "Merge<sub>2,0</sub>",
+   "titleText": "Merge_{2,0}",
+   "kind": "plane",
+   "family": "mg2_0",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg2_0",
+   "census": "models/census_mg2_0.json",
+   "view": {
+    "ctr": [
+     0.5,
+     0.0
+    ],
+    "upp": 0.002285714285714286
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = t, b = -2*t; marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^2(c\u2081) = f^0(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 3,
+    "centres": 3,
+    "punctures": 2,
+    "mis": 1,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg0_3",
+   "n": 0,
+   "merge": {
+    "a": 0,
+    "b": 3
+   },
+   "mg": {
+    "genus": 0,
+    "a": 0,
+    "b": 3,
+    "PA": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "QA": [
+     256.0,
+     1792.0,
+     5248.0,
+     8384.0,
+     8000.0,
+     4688.0,
+     1656.0,
+     324.0,
+     27.0
+    ],
+    "PB": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     4.0,
+     6.0,
+     1.0
+    ],
+    "QB": [
+     32.0,
+     144.0,
+     240.0,
+     184.0,
+     66.0,
+     9.0
+    ]
+   },
+   "short": "Merge<sub>0,3</sub>",
+   "title": "Merge<sub>0,3</sub>",
+   "titleText": "Merge_{0,3}",
+   "kind": "plane",
+   "family": "mg0_3",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg0_3",
+   "census": "models/census_mg0_3.json",
+   "view": {
+    "ctr": [
+     -2.618033988749895,
+     0.0
+    ],
+    "upp": 0.01624661993132401
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = (t**9 + t**8)/(27*t**8 + 324*t**7 + 1656*t**6 + 4688*t**5 + 8000*t**4 + 8384*t**3 + 5248*t**2 + 1792*t + 256), b = (t**6 + 6*t**5 + 4*t**4)/(9*t**5 + 66*t**4 + 184*t**3 + 240*t**2 + 144*t + 32); marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^0(c\u2081) = f^3(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 23,
+    "centres": 23,
+    "punctures": 3,
+    "mis": 0,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg3_0",
+   "n": 0,
+   "merge": {
+    "a": 3,
+    "b": 0
+   },
+   "mg": {
+    "genus": 0,
+    "a": 3,
+    "b": 0,
+    "PA": [
+     0.0,
+     -1.0,
+     -1.0
+    ],
+    "QA": [
+     2.0,
+     1.0
+    ],
+    "PB": [
+     0.0,
+     1.0
+    ],
+    "QB": [
+     1.0
+    ]
+   },
+   "short": "Merge<sub>3,0</sub>",
+   "title": "Merge<sub>3,0</sub>",
+   "titleText": "Merge_{3,0}",
+   "kind": "plane",
+   "family": "mg3_0",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg3_0",
+   "census": "models/census_mg3_0.json",
+   "view": {
+    "ctr": [
+     -2.618033988749895,
+     0.0
+    ],
+    "upp": 0.011968155377142378
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = (-t**2 - t)/(t + 2), b = t; marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^3(c\u2081) = f^0(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 2,
+    "centres": 2,
+    "punctures": 3,
+    "mis": 1,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg2_2",
+   "n": 0,
+   "merge": {
+    "a": 2,
+    "b": 2
+   },
+   "mg": {
+    "genus": 0,
+    "a": 2,
+    "b": 2,
+    "PA": [
+     4.0,
+     4.0
+    ],
+    "QA": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "PB": [
+     4.0,
+     4.0
+    ],
+    "QB": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "short": "Merge<sub>2,2</sub>",
+   "title": "Merge<sub>2,2</sub>",
+   "titleText": "Merge_{2,2}",
+   "kind": "plane",
+   "family": "mg2_2",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg2_2",
+   "census": "models/census_mg2_2.json",
+   "view": {
+    "ctr": [
+     -2.0579698017417383,
+     0.0
+    ],
+    "upp": 0.009407861950819375
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = (4*t + 4)/t**3, b = (4*t + 4)/t**2; marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^2(c\u2081) = f^2(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 9,
+    "centres": 9,
+    "punctures": 2,
+    "mis": 1,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg2_3",
+   "n": 0,
+   "merge": {
+    "a": 2,
+    "b": 3
+   },
+   "mg": {
+    "genus": 0,
+    "a": 2,
+    "b": 3,
+    "PA": [
+     1.0,
+     -3.0,
+     2.0,
+     2.0,
+     -3.0,
+     1.0
+    ],
+    "QA": [
+     0.0,
+     -4.0,
+     12.0
+    ],
+    "PB": [
+     1.0,
+     -1.0,
+     -1.0,
+     1.0
+    ],
+    "QB": [
+     -1.0,
+     3.0
+    ]
+   },
+   "short": "Merge<sub>2,3</sub>",
+   "title": "Merge<sub>2,3</sub>",
+   "titleText": "Merge_{2,3}",
+   "kind": "plane",
+   "family": "mg2_3",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg2_3",
+   "census": "models/census_mg2_3.json",
+   "view": {
+    "ctr": [
+     -2.8026045842973426,
+     0.0
+    ],
+    "upp": 0.01738333524250214
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = (t**5 - 3*t**4 + 2*t**3 + 2*t**2 - 3*t + 1)/(12*t**2 - 4*t), b = (t**3 - t**2 - t + 1)/(3*t - 1); marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^2(c\u2081) = f^3(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 15,
+    "centres": 15,
+    "punctures": 3,
+    "mis": 2,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg3_2",
+   "n": 0,
+   "merge": {
+    "a": 3,
+    "b": 2
+   },
+   "mg": {
+    "genus": 0,
+    "a": 3,
+    "b": 2,
+    "PA": [
+     8.0,
+     4.0
+    ],
+    "QA": [
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "PB": [
+     8.0,
+     4.0
+    ],
+    "QB": [
+     0.0,
+     1.0,
+     1.0
+    ]
+   },
+   "short": "Merge<sub>3,2</sub>",
+   "title": "Merge<sub>3,2</sub>",
+   "titleText": "Merge_{3,2}",
+   "kind": "plane",
+   "family": "mg3_2",
+   "famId": 40,
+   "param": "t",
+   "page": "plane.html?m=mg3_2",
+   "census": "models/census_mg3_2.json",
+   "view": {
+    "ctr": [
+     -2.0603419558364306,
+     0.0
+    ],
+    "upp": 0.009418706083823683
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, a = (4*t + 8)/(t**3 + t**2), b = (4*t + 8)/(t**2 + t); marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^3(c\u2081) = f^2(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 0, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 0,
+    "centers": 7,
+    "centres": 7,
+    "punctures": 3,
+    "mis": 3,
+    "circles": null,
+    "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
    }
   }
  ]

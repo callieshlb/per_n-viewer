@@ -1,0 +1,305 @@
+{
+ "centres": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    -2.0,
+    -2.0
+   ],
+   "lines": [
+    "t = -2 − 2i",
+    "a = 0.2 − 0.4i   b = -1.2 + 0.4i",
+    "check: orbit relation (chordal) 1.7e-41, merge (chordal) 1.2e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    -2.0,
+    2.0
+   ],
+   "lines": [
+    "t = -2 + 2i",
+    "a = 0.2 + 0.4i   b = -1.2 − 0.4i",
+    "check: orbit relation (chordal) 1.7e-41, merge (chordal) 1.2e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -0.5345900217688424,
+    0.0
+   ],
+   "lines": [
+    "t = -0.5345900218",
+    "a = 44.06986792   b = -23.55931165",
+    "check: orbit relation (chordal) 5.0e-40, merge (chordal) 3.6e-41"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -4.120683911672861,
+    -1.9433126780502712
+   ],
+   "lines": [
+    "t = -4.120683912 − 1.943312678i",
+    "a = 0.1156614432 − 0.09673371146i   b = -0.6645880962 + 0.1738426996i",
+    "check: orbit relation (chordal) 7.7e-40, merge (chordal) 2.7e-39"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -4.120683911672861,
+    1.9433126780502712
+   ],
+   "lines": [
+    "t = -4.120683912 + 1.943312678i",
+    "a = 0.1156614432 + 0.09673371146i   b = -0.6645880962 − 0.1738426996i",
+    "check: orbit relation (chordal) 7.7e-40, merge (chordal) 2.7e-39"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -2.112021077442718,
+    -1.1432838722287384
+   ],
+   "lines": [
+    "t = -2.112021077 − 1.143283872i",
+    "a = 0.4744045946 − 0.1563947315i   b = -1.180756077 − 0.2120701525i",
+    "check: orbit relation (chordal) 2.9e-39, merge (chordal) 6.7e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -2.112021077442718,
+    1.1432838722287384
+   ],
+   "lines": [
+    "t = -2.112021077 + 1.143283872i",
+    "a = 0.4744045946 + 0.1563947315i   b = -1.180756077 + 0.2120701525i",
+    "check: orbit relation (chordal) 2.9e-39, merge (chordal) 6.7e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  }
+ ],
+ "punctures": [
+  {
+   "label": "p0",
+   "title": "puncture t = -1",
+   "p": [
+    -1.0,
+    0.0
+   ],
+   "lines": [
+    "t = -1: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = -1"
+  },
+  {
+   "label": "p1",
+   "title": "puncture t = -2",
+   "p": [
+    -2.0,
+    0.0
+   ],
+   "lines": [
+    "t = -2: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = -2"
+  },
+  {
+   "label": "p∞",
+   "title": "puncture t = ∞",
+   "p": null,
+   "lines": [
+    "t = ∞: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "t = ∞"
+  }
+ ],
+ "special": [
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    -4.0,
+    0.0
+   ],
+   "lines": [
+    "t = -4",
+    "a = 0.1666666667   b = -0.6666666667",
+    "cycle multiplier -4.4408921e-16; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 8.3e-41, merge (chordal) 4.6e-41"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    -2.5,
+    -1.3228756555322954
+   ],
+   "lines": [
+    "t = -2.5 − 1.322875656i",
+    "a = 0.3125 − 0.1653594569i   b = -1",
+    "cycle multiplier 0.5 − 3.968627i; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 4.0e-41, merge (chordal) 2.6e-41"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    -2.5,
+    1.3228756555322954
+   ],
+   "lines": [
+    "t = -2.5 + 1.322875656i",
+    "a = 0.3125 + 0.1653594569i   b = -1",
+    "cycle multiplier 0.5 + 3.968627i; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 4.0e-41, merge (chordal) 2.6e-41"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "kind": "special",
+   "shape": "x",
+   "label": "lim",
+   "title": "limit point: chart degenerates, multipliers bounded",
+   "p": [
+    0.0,
+    0.0
+   ],
+   "lines": [
+    "t = 0",
+    "σ₁, σ₂ → (-6+0j), (12+0j) (bounded: a map of M₂ outside this chart)"
+   ],
+   "summary": "limit point"
+  }
+ ],
+ "centers": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    -2.0,
+    -2.0
+   ],
+   "lines": [
+    "t = -2 − 2i",
+    "a = 0.2 − 0.4i   b = -1.2 + 0.4i",
+    "check: orbit relation (chordal) 1.7e-41, merge (chordal) 1.2e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    -2.0,
+    2.0
+   ],
+   "lines": [
+    "t = -2 + 2i",
+    "a = 0.2 + 0.4i   b = -1.2 − 0.4i",
+    "check: orbit relation (chordal) 1.7e-41, merge (chordal) 1.2e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -0.5345900217688424,
+    0.0
+   ],
+   "lines": [
+    "t = -0.5345900218",
+    "a = 44.06986792   b = -23.55931165",
+    "check: orbit relation (chordal) 5.0e-40, merge (chordal) 3.6e-41"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -4.120683911672861,
+    -1.9433126780502712
+   ],
+   "lines": [
+    "t = -4.120683912 − 1.943312678i",
+    "a = 0.1156614432 − 0.09673371146i   b = -0.6645880962 + 0.1738426996i",
+    "check: orbit relation (chordal) 7.7e-40, merge (chordal) 2.7e-39"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -4.120683911672861,
+    1.9433126780502712
+   ],
+   "lines": [
+    "t = -4.120683912 + 1.943312678i",
+    "a = 0.1156614432 + 0.09673371146i   b = -0.6645880962 − 0.1738426996i",
+    "check: orbit relation (chordal) 7.7e-40, merge (chordal) 2.7e-39"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -2.112021077442718,
+    -1.1432838722287384
+   ],
+   "lines": [
+    "t = -2.112021077 − 1.143283872i",
+    "a = 0.4744045946 − 0.1563947315i   b = -1.180756077 − 0.2120701525i",
+    "check: orbit relation (chordal) 2.9e-39, merge (chordal) 6.7e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    -2.112021077442718,
+    1.1432838722287384
+   ],
+   "lines": [
+    "t = -2.112021077 + 1.143283872i",
+    "a = 0.4744045946 + 0.1563947315i   b = -1.180756077 + 0.2120701525i",
+    "check: orbit relation (chordal) 2.9e-39, merge (chordal) 6.7e-40"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4"
+  }
+ ]
+}
