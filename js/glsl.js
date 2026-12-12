@@ -9,10 +9,13 @@ precision highp float;
 uniform vec2 res; uniform vec2 ctr; uniform float upp;           // view: center, units per pixel
 uniform int maxIt; uniform float delta; uniform float tolP; uniform int fam; uniform int nM; uniform int sqp;
 uniform vec2 uA, uB, uC, uD, uE, uF; uniform vec2 uMk[12]; uniform int uMkI[12];   // dynamical-plane map (mode 0)
-uniform float W1, W2, qn, e1; uniform int invz; uniform vec2 mA, mB, mC, mD;   // invz: pixel w -> z = (mA w + mB)/(mC w + mD)                                    // Per_5 torus
+uniform float W1, W2, qn, e1; uniform int invz; uniform vec2 mA, mB, mC, mD;
+uniform int rotOn; uniform vec2 rA, rB, rC, rD;                 // sphere rotation (log.md "Sphere rotation and g=0 fixes"): pixel w -> chart t = (rA w + rB)/(rC w + rD)
+uniform vec2 uCy[32]; uniform int uCyI[32]; uniform int nCy; uniform float thCy; uniform int jHL;   // dynamical pane: the attracting cycle of the free critical orbit (if not the marked one); J highlight   // invz: pixel w -> z = (mA w + mB)/(mC w + mD)                                    // Per_5 torus
 out vec4 o;
 vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
-vec2 cd(vec2 a, vec2 b){ return vec2(a.x*b.x + a.y*b.y, a.y*b.x - a.x*b.y)/dot(b, b); }
+vec2 cd(vec2 a, vec2 b){ float q = dot(b, b); if (q > 1e38 || (q < 1e-30 && q > 0.)) { float s = max(abs(b.x), abs(b.y)); a /= s; b /= s; q = dot(b, b); }   // rescaled only where |b|^2 overflows float32 (or is subnormal-small); unchanged otherwise
+  return vec2(a.x*b.x + a.y*b.y, a.y*b.x - a.x*b.y)/q; }
 vec2 cinv(vec2 z){ return vec2(z.x, -z.y)/dot(z, z); }
 float chF(vec2 a, vec2 b){ float A = dot(a, a), B = dot(b, b);
   if (A > 1. && B > 1.) { vec2 ia = cinv(a), ib = cinv(b); return length(ia - ib)/sqrt((1. + dot(ia, ia))*(1. + dot(ib, ib))); }
@@ -24,6 +27,12 @@ vec2 A_, B_, C_, D_, E_, F_; vec2 mk[12]; bool mi[12]; int nm;
 // (mrat: PA, QA, PB, QB ascending; mell: NA, DA, NB, DB as triples i, j, c of c X^i Y^j); mgL = W1, W2.x, W2.y, tau.x, tau.y, e1; mgT = t3 t4.
 uniform float mgC[512]; uniform int mgN[4]; uniform float mgL[6]; uniform vec2 mgT;
 vec2 mgPoly(int off, int len, vec2 z){ vec2 r = vec2(0.); for (int k = 0; k < 64; k++) { if (k >= len) break; r = cm(r, z) + vec2(mgC[off + len - 1 - k], 0.); } return r; }
+vec2 mgPolyR(int off, int len, vec2 s){ vec2 r = vec2(0.); for (int k = 0; k < 64; k++) { if (k >= len) break; r = cm(r, s) + vec2(mgC[off + k], 0.); } return r; }   // s^(len-1) P(1/s)
+vec2 cpowi(vec2 z, int e){ vec2 r = vec2(1., 0.); bool neg = e < 0; int m = neg ? -e : e; for (int k = 0; k < 64; k++) { if (k >= m) break; r = cm(r, z); } return neg ? cinv(r) : r; }
+// P(t)/Q(t) with P at off1 (len1), Q at off2 (len2); |t| > 32: in s = 1/t (no float32 overflow at any |t|); |t| <= 32: as before (bit-identical)
+bool mgRat(int off1, int len1, int off2, int len2, vec2 t, out vec2 r){
+  if (dot(t, t) <= 1024.) { vec2 q = mgPoly(off2, len2, t); if (dot(q, q) == 0.) return false; r = cd(mgPoly(off1, len1, t), q); return true; }
+  vec2 s = cinv(t), q = mgPolyR(off2, len2, s); if (dot(q, q) == 0.) return false; r = cm(cd(mgPolyR(off1, len1, s), q), cpowi(t, len1 - len2)); return true; }
 vec2 mgPoly2(int off, int len, vec2 x, vec2 y){ vec2 r = vec2(0.); for (int k = 0; k < 170; k++) { if (k >= len) break; int i = int(mgC[off + 3*k]), j = int(mgC[off + 3*k + 1]);
     vec2 t = vec2(mgC[off + 3*k + 2], 0.); for (int a = 0; a < 16; a++) { if (a >= i) break; t = cm(t, x); } for (int b = 0; b < 16; b++) { if (b >= j) break; t = cm(t, y); } r += t; } return r; }
 vec2 mgQp(float x){ float m = exp(-3.14159265358979*mgL[4]*x), ph = 3.14159265358979*mgL[3]*x; return m*vec2(cos(ph), sin(ph)); }
@@ -98,17 +107,30 @@ vec3 shadeT(vec3 c, float t){
   return (c*s + 20.*(1. - s))/255.; }
 vec3 perColor(int per){ if (per == 2) return vec3(214.,170.,170.)/255.; if (per == 3) return vec3(170.,205.,175.)/255.; if (per == 4) return vec3(170.,185.,225.)/255.; if (per == 5) return vec3(225.,212.,160.)/255.; if (per == 6) return vec3(200.,172.,220.)/255.; if (per == 7) return vec3(160.,210.,212.)/255.; if (per == 8) return vec3(228.,190.,150.)/255.; if (per == 9) return vec3(190.,200.,140.)/255.; return vec3(163.)/255.; }
 vec3 greyT(float base, float t){ float v = base; if (bands == 1) v = base*(.78 + .22*cos(.5*t)) + 12.*(1. - exp(-.02*t)); return vec3(v)/255.; }
+float PIXC = 0.;                                                // chordal size of a pixel at the start point (J highlight)
+float lsd(vec2 z, bool zi){                                      // log of the spherical derivative of f at z (overflow-safe)
+  vec2 w = z, N, D, Np, Dp; bool inv = zi || dot(z, z) > 1.; if (inv) w = zi ? vec2(0.) : cinv(z);
+  if (inv) { N = A_ + cm(B_, w) + cm(C_, cm(w, w)); D = D_ + cm(E_, w) + cm(F_, cm(w, w)); Np = B_ + 2.*cm(C_, w); Dp = E_ + 2.*cm(F_, w); }
+  else { N = cm(A_, cm(w, w)) + cm(B_, w) + C_; D = cm(D_, cm(w, w)) + cm(E_, w) + F_; Np = 2.*cm(A_, w) + B_; Dp = 2.*cm(D_, w) + E_; }
+  float s = max(max(length(N), length(D)), 1e-30); N /= s; D /= s; Np /= s; Dp /= s;
+  return log(max(length(cm(Np, D) - cm(N, Dp)), 1e-30)) + log(1. + dot(w, w)) - log(max(dot(N, N) + dot(D, D), 1e-30)); }
+vec3 jMark(vec3 c, float L, float th){ if (jHL == 1 && th*exp(-min(L, 80.)) < 1.5*PIXC) return vec3(1.); return c; }   // distance estimate th / |(f^T)^#| below 1.5 pixels: on J
 vec3 fateColour(vec2 z, bool zi){
-  float th[12];
+  float th[12]; float LD = 0.;
   for (int j = 0; j < 12; j++) { if (j >= nm) break; float m = 1.; for (int i = 0; i < 12; i++) { if (i >= nm) break; if (i != j) m = min(m, chN(mk[j], mi[j], mk[i], mi[i])); } th[j] = delta*m; }
   vec2 ring[32]; bool ringI[32]; float tconv = -1.;
   for (int it = 0; it < 20000; it++) {
     if (it >= maxIt) break;
+    if (jHL == 1) LD += lsd(z, zi);
     fz(z, zi);
     for (int j = 0; j < 12; j++) { if (j >= nm) break;
       float dj = chN(z, zi, mk[j], mi[j]);
       if (dj < th[j]) { int ph = ((j - 1 - (it + 1)) % nm + nm) % nm;   // critical-value convention     // smooth capture time (superattracting cycle: distances square)
-        float ts = float(it + 1) - log2(max(1., log(max(dj, 1e-30))/log(th[j]))); return shadeT(CAP[ph % 9], max(ts, 0.)); } }
+        float ts = float(it + 1) - log2(max(1., log(max(dj, 1e-30))/log(th[j]))); return jMark(shadeT(CAP[ph % 9], max(ts, 0.)), LD, th[j]); } }
+    for (int j = 0; j < 32; j++) { if (j >= nCy) break;               // the attracting cycle of the free critical orbit (dynamical pane): phase (j - t) mod p, lighter palette
+      float dj = chN(z, zi, uCy[j], uCyI[j] == 1);
+      if (dj < thCy) { int ph = ((j - (it + 1)) % nCy + nCy) % nCy; float ts = float(it + 1) - log2(max(1., log(max(dj, 1e-30))/log(thCy)));
+        vec3 c0 = nCy == 1 ? vec3(150.) : mix(CAP[ph % 9], vec3(225.), .28); return jMark(shadeT(c0, max(ts, 0.)), LD, thCy); } }
     if (tconv < 0. && it > 0 && chN(z, zi, ring[(it - 1) & 31], ringI[(it - 1) & 31]) < 1e-3) tconv = float(it);
     if (tconv >= 0. && it > 0 && chN(z, zi, ring[(it - 1) & 31], ringI[(it - 1) & 31]) > 1e-2) tconv = -1.;
     ring[it & 31] = z; ringI[it & 31] = zi;
@@ -122,15 +144,20 @@ vec3 fateColour(vec2 z, bool zi){
 `;
   var MAIN = `
 void main(){
-  vec2 p = ctr + (gl_FragCoord.xy - .5*res)*upp;
+  vec2 p = ctr + (gl_FragCoord.xy - .5*res)*upp; bool pinf = false;
+  if (rotOn == 1) { vec2 nu = cm(rA, p) + rB, de = cm(rC, p) + rD; if (dot(de, de) <= 1e-30*max(dot(nu, nu), 1e-30)) pinf = true; else p = cd(nu, de); }
   if (sqp == 1) p = vec2(p.x*p.x - p.y*p.y, 2.*p.x*p.y);   // symmetry locus: t = k^2 (PrePer_{2,1} chart)
   if (plain == 1) { o = vec4(.94, .93, .90, 1.); return; }        // plain surface: the curve alone, no dynamics
   vec2 om; bool ok = true; vec2 z0; bool z0i = false;
   if (fam == 0) {                          // dynamical plane: the pixel is the starting point
     A_ = uA; B_ = uB; C_ = uC; D_ = uD; E_ = uE; F_ = uF; nm = nM;
     for (int j = 0; j < 12; j++) { mk[j] = uMk[j]; mi[j] = uMkI[j] == 1; }
-    z0 = p; if (invz == 1) { vec2 nu = cm(mA, p) + mB, de = cm(mC, p) + mD; if (dot(de, de) < 1e-30*max(dot(nu, nu), 1e-30)) z0i = true; else z0 = cd(nu, de); }
+    z0 = p; if (pinf) { if (invz == 1 && dot(mC, mC) > 0.) z0 = cd(mA, mC); else z0i = true; }
+    else if (invz == 1) { vec2 nu = cm(mA, p) + mB, de = cm(mC, p) + mD; if (dot(de, de) < 1e-30*max(dot(nu, nu), 1e-30)) z0i = true; else z0 = cd(nu, de); }
+    if (jHL == 1) { vec2 zv = cinv(z0), g1 = vec2(length(dFdx(z0)), length(dFdy(z0))), g2 = vec2(length(dFdx(zv)), length(dFdy(zv)));   // both charts differentiated over the whole quad (no switch inside dFdx)
+      PIXC = (z0i || dot(z0, z0) > 1.) ? max(g2.x, g2.y)/(1. + dot(zv, zv)) : max(g1.x, g1.y)/(1. + dot(z0, z0)); }
   } else {
+    if (pinf) { o = vec4(85., 20., 20., 255.)/255.; return; }     // the chart point at infinity (a puncture on these pages)
     if (fam == 1) { A_ = vec2(1., 0.); B_ = vec2(0.); C_ = p; D_ = vec2(0.); E_ = vec2(0.); F_ = vec2(1., 0.); nm = 1; mk[0] = vec2(0.); mi[0] = true; om = vec2(0.); }
     else if (fam == 2) { A_ = vec2(1., 0.); B_ = vec2(0.); C_ = -p; D_ = vec2(1., 0.); E_ = vec2(0.); F_ = vec2(-1., 0.); nm = 2;   // (z^2 - c)/(z^2 - 1)
       mk[0] = vec2(0.); mi[0] = true; mk[1] = vec2(1., 0.); mi[1] = false; om = vec2(0.); }
@@ -139,8 +166,8 @@ void main(){
     else if (fam == 5) { vec2 x, y; ok = torusXY(p, x, y); if (ok) corMap(x, y, 5, om); }
     else if (fam == 40 || fam == 41) {         // Merge_{a,b} (genus 0: rational in t; genus 1: rational in wp, wp'); no marked cycle (nm = 0)
       vec2 a, b, one = vec2(1., 0.);
-      if (fam == 40) { int o1 = mgN[0], o2 = o1 + mgN[1], o3 = o2 + mgN[2]; vec2 qa = mgPoly(o1, mgN[1], p), qb = mgPoly(o3, mgN[3], p);
-        if (dot(qa, qa) == 0. || dot(qb, qb) == 0.) ok = false; else { a = cd(mgPoly(0, mgN[0], p), qa); b = cd(mgPoly(o2, mgN[2], p), qb); } }
+      if (fam == 40) { int o1 = mgN[0], o2 = o1 + mgN[1], o3 = o2 + mgN[2];
+        if (!mgRat(0, mgN[0], o1, mgN[1], p, a) || !mgRat(o2, mgN[2], o3, mgN[3], p, b)) ok = false; }
       else { bool pole; vec2 Xw = mgWp(p, pole), h = vec2(1e-3*(1. + length(p)), 0.); bool p1, p2; vec2 Xp = mgWp(p + h, p1), Xm = mgWp(p - h, p2);
         vec2 Yw = (Xp - Xm)/(2.*h.x);                               // wp' by a central difference (sign-safe; the JS uses the same choice)
         if (pole || p1 || p2) ok = false;

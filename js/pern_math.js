@@ -361,13 +361,17 @@ var PM = (function () {
   var MERGE = {};
   function mergeRegister(family, D) { if (D.genus === 1) D.L = latInit({ W1: D.lat.W1, W2: D.lat.W2, e1: D.lat.e1, g2: D.lat.g2, g3: D.lat.g3 }); MERGE[family] = D; return D; }
   function mpoly(c, z) { var r = [0, 0]; for (var i = c.length - 1; i >= 0; i--) r = cadd(cmul(r, z), [c[i], 0]); return r; }
+  function mpolyR(c, s) { var r = [0, 0]; for (var i = 0; i < c.length; i++) r = cadd(cmul(r, s), [c[i], 0]); return r; }   // s^(deg) P(1/s)
+  function cpowi(z, e) { var r = [1, 0], m = Math.abs(e); for (var k = 0; k < m; k++) r = cmul(r, z); return e < 0 ? cdiv([1, 0], r) : r; }
+  // P(t)/Q(t); |t| > 32 in s = 1/t (log.md "Sphere rotation and g=0 fixes": no overflow near t = inf; |t| <= 32 unchanged)
+  function mrat(P, Q, t) { if (cabs(t) <= 32) { var q = mpoly(Q, t); return cabs(q) === 0 ? null : cdiv(mpoly(P, t), q); }
+    var s = cdiv([1, 0], t), qr = mpolyR(Q, s); if (cabs(qr) === 0) return null; return cmul(cdiv(mpolyR(P, s), qr), cpowi(t, P.length - Q.length)); }
   function mpoly2(T, x, y) { var r = [0, 0], xp = [[1, 0]], yp = [[1, 0]];
     for (var k = 0; k < T.length; k++) { var i = T[k][0], j = T[k][1]; while (xp.length <= i) xp.push(cmul(xp[xp.length - 1], x)); while (yp.length <= j) yp.push(cmul(yp[yp.length - 1], y));
       r = cadd(r, cscale(cmul(xp[i], yp[j]), T[k][2])); } return r; }
   function mergeAB(family, p) {
     var D = MERGE[family]; if (!D || !p) return null;
-    if (D.genus === 0) { var qa = mpoly(D.QA, p), qb = mpoly(D.QB, p); if (cabs(qa) === 0 || cabs(qb) === 0) return null;
-      return [cdiv(mpoly(D.PA, p), qa), cdiv(mpoly(D.PB, p), qb)]; }
+    if (D.genus === 0) { if (!isFinite(p[0]) || !isFinite(p[1])) return null; var ra = mrat(D.PA, D.QA, p), rb = mrat(D.PB, D.QB, p); if (!ra || !rb) return null; return [ra, rb]; }
     var W = latWp(D.L, p); if (!W) return null;
     var da = mpoly2(D.DA, W[0], W[1]), db = mpoly2(D.DB, W[0], W[1]); if (cabs(da) === 0 || cabs(db) === 0) return null;
     return [cdiv(mpoly2(D.NA, W[0], W[1]), da), cdiv(mpoly2(D.NB, W[0], W[1]), db)];
@@ -603,7 +607,23 @@ var PM = (function () {
     return out;
   }
   function orbit(M, z, N) { var out = [z]; for (var i = 0; i < N; i++) { z = fz(M, z); out.push(z); } return out; }
-  function closure(M) { var a = M.marked[0], z = a; for (var i = 0; i < M.n; i++) z = fz(M, z); return chord(z, a); }
+  function closure(M) { if (!M.marked.length) return 0; var a = M.marked[0], z = a; for (var i = 0; i < M.n; i++) z = fz(M, z); return chord(z, a); }   // Merge maps: no marked cycle (was a TypeError)
+  // log.md "Sphere rotation and g=0 fixes": the attracting cycle of the orbit of z0 (double precision). Iterates N times, then looks for the
+  // smallest period p <= PMAX with chordal closure < 1e-9; |multiplier| = product of spherical derivatives over the cycle (chart-free).
+  // Returns {cycle: [points, null = inf], period, mult, lyap, N} or {cycle: null, lyap, N} (lyap = mean log spherical derivative, second half of the orbit).
+  function sphD(M, z) {               // spherical derivative of f at z (z null = inf)
+    var inv = z === null || cabs(z) > 1, w = z === null ? [0, 0] : (inv ? cdiv([1, 0], z) : z), w2 = cmul(w, w), N, D, Np, Dp;
+    if (inv) { N = cadd(cadd(M.A, cmul(M.B, w)), cmul(M.C, w2)); D = cadd(cadd(M.D, cmul(M.E, w)), cmul(M.F, w2)); Np = cadd(M.B, cscale(cmul(M.C, w), 2)); Dp = cadd(M.E, cscale(cmul(M.F, w), 2)); }
+    else { N = cadd(cadd(cmul(M.A, w2), cmul(M.B, w)), M.C); D = cadd(cadd(cmul(M.D, w2), cmul(M.E, w)), M.F); Np = cadd(cscale(cmul(M.A, w), 2), M.B); Dp = cadd(cscale(cmul(M.D, w), 2), M.E); }
+    var nn = N[0]*N[0] + N[1]*N[1] + D[0]*D[0] + D[1]*D[1]; if (!(nn > 0)) return Infinity;
+    return cabs(csub(cmul(Np, D), cmul(N, Dp)))*(1 + w[0]*w[0] + w[1]*w[1])/nn; }
+  function attractingCycle(M, z0, N, PMAX) {
+    N = N || 20000; PMAX = PMAX || 64; var z = z0, L = 0, cnt = 0;
+    for (var i = 0; i < N; i++) { if (i >= N/2) { var d = sphD(M, z); if (d > 0 && isFinite(d)) { L += Math.log(d); cnt++; } else if (d === 0) { L += -700; cnt++; } } z = fz(M, z); }
+    var lyap = cnt ? L/cnt : NaN;
+    for (var p = 1; p <= PMAX; p++) { var w = z, pts = [z], m = 1; for (var j = 0; j < p; j++) { m *= sphD(M, w); w = fz(M, w); if (j < p - 1) pts.push(w); }
+      if (chord(w, z) < 1e-9) { if (!(m < 1)) return { cycle: null, lyap: lyap, N: N, repelling: { period: p, mult: m } }; return { cycle: pts, period: p, mult: m, lyap: lyap, N: N }; } }
+    return { cycle: null, lyap: lyap, N: N }; }
   function fmt(z, d) { d = d || 6; if (z === null) return '∞'; var f = function (v) { return (Math.abs(v) < 1e-12 ? 0 : v).toPrecision(d); };
     return f(z[0]) + (z[1] < 0 ? ' − ' : ' + ') + f(Math.abs(z[1])) + 'i'; }
   function fateText(f) { return f.kind === 'capture' ? 'captured by the marked cycle, phase ' + f.phase + ', time ' + f.t
@@ -643,6 +663,6 @@ var PM = (function () {
     return { pts: pts, land: land, landErr: le, maxErr: maxErr, kappa: kap, c: c, theta: theta, j: j, d: d };
   }
   return { lrRho: lrRho, lrRay: lrRay, lrSolve: lrSolve, cscale: cscale, cmul: cmul, cdiv: cdiv, cadd: cadd, csub: csub, cabs: cabs, chord: chord, T5: T5, wp: wp, torusXY: torusXY, torusLocate: torusLocate,
-           corMap: corMap, mapFrom: mapFrom, captureCentre: captureCentre, bitransFactors: bitransFactors, bitransPhiFrom: bitransPhiFrom, bitransDiff: bitransDiff, punctureInfo: punctureInfo, ppParam: ppParam, mergeRegister: mergeRegister, mergeAB: mergeAB, mergeMap: mergeMap, MERGE: MERGE, L52: L52, latWp: latWp, latReduce: latReduce, pp52SV: pp52SV, pp52AB: pp52AB, pp52Locate: pp52Locate, remarkAB: remarkAB, pp33AB: pp33AB, pp33Locate: pp33Locate, wpLocate: wpLocate, cycleCentre: cycleCentre, transfer: transfer, iterN: iterN, parseAngle: parseAngle, traceRay: traceRay, rayWithLanding: rayWithLanding, hubbardTree: hubbardTree, moebius3: moebius3, anglePeriod: anglePeriod, fz: fz, fate: fate, orbit: orbit, closure: closure, fmt: fmt, fateText: fateText };
+           corMap: corMap, mapFrom: mapFrom, captureCentre: captureCentre, bitransFactors: bitransFactors, bitransPhiFrom: bitransPhiFrom, bitransDiff: bitransDiff, punctureInfo: punctureInfo, ppParam: ppParam, mergeRegister: mergeRegister, mergeAB: mergeAB, mergeMap: mergeMap, MERGE: MERGE, L52: L52, latWp: latWp, latReduce: latReduce, pp52SV: pp52SV, pp52AB: pp52AB, pp52Locate: pp52Locate, remarkAB: remarkAB, pp33AB: pp33AB, pp33Locate: pp33Locate, wpLocate: wpLocate, cycleCentre: cycleCentre, transfer: transfer, iterN: iterN, parseAngle: parseAngle, traceRay: traceRay, rayWithLanding: rayWithLanding, hubbardTree: hubbardTree, moebius3: moebius3, anglePeriod: anglePeriod, fz: fz, fate: fate, orbit: orbit, closure: closure, attractingCycle: attractingCycle, sphD: sphD, mrat: mrat, fmt: fmt, fateText: fateText };
 })();
 if (typeof module !== 'undefined') module.exports = PM;

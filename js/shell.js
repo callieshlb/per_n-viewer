@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261212044407').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212061744').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -66,25 +66,43 @@
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212044407'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212061744'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212044407'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212061744'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
   }
   // ---- dynamical plane
-  const opt = { mk: true, ml: true, orb: false, orbN: 60, omode: false, ok: 20, inv: false, tree: true }; let ORB0 = null, TREE = null;
+  const opt = { mk: true, ml: true, orb: false, orbN: 60, omode: false, ok: 20, inv: false, tree: true, jhl: false, cloud: true }; let ORB0 = null, TREE = null;
+  // log.md "Sphere rotation and g=0 fixes" (J2, J3): the attracting cycle of the free critical orbit, in double precision (20000 iterates, period <= 64).
+  // If it is not the marked cycle, the pane colors its basin by phase (which cycle point is reached, at times = j - t mod p) with convergence-time
+  // bands, so J is the boundary of the phase regions (before: one flat gray for period >= 2, J invisible). No cycle: the orbit cloud and a status note.
+  let CYC = null;
+  function findCycle(M) {
+    let r; try { r = PM.attractingCycle(M, M.omega, 20000, 64); } catch (e) { return null; }
+    if (r.cycle) { r.isMarked = M.marked.length > 0 && r.cycle.some(c => M.marked.some(a => PM.chord(c, a) < 1e-6)); let sep = 1;
+      for (let i = 0; i < r.cycle.length; i++) for (let j = i + 1; j < r.cycle.length; j++) sep = Math.min(sep, PM.chord(r.cycle[i], r.cycle[j]));
+      r.th = 1e-2*sep; r.shade = !r.isMarked && r.period <= 32; }
+    else { r.cloud = PM.orbit(M, M.omega, 20000).slice(2000).filter(z => z !== null); }
+    return r; }
+  function cycText() {
+    if (!CYC) return '';
+    if (CYC.cycle) return CYC.isMarked ? '' : `\nattracting cycle of the critical orbit: period ${CYC.period}, |multiplier| ${CYC.mult.toExponential(2)} (double precision, ${CYC.N} iterates)` +
+      (CYC.shade ? `; its basin is colored by phase (light shades; period 1: one gray with time bands), so J is the boundary of the colored regions` : '; period > 32: not colored');
+    return `\nno attracting cycle found after ${CYC.N} iterates of the critical orbit (period <= 64); Lyapunov exponent of the orbit λ ≈ ${CYC.lyap.toFixed(3)}` +
+      (CYC.lyap > 0.02 ? `: the Julia set is probably the whole sphere` + (cur.merge ? ` (both critical orbits merge, so this orbit decides: an attracting or parabolic cycle would attract it)` : ` (no attracting or parabolic cycle attracts this critical orbit)`) + `; black = undecided; the yellow dots are the critical orbit (${CYC.cloud ? CYC.cloud.length : 0} points)`
+        : `: λ ≈ 0, possibly a parabolic cycle or very slow convergence (raise the iterates)`) + (CYC.repelling ? `; the orbit sits on a repelling ${CYC.repelling.period}-cycle` : ''); }
   // polynomial view (2026-11-10): w = T(z), T Moebius with T(a0) = 0, T(omega) = inf, scaled so that T f T^-1 =
   // (w^2 + B)/(C w^2 + 1) (= w^2 + c at a center, where omega is fixed). T = s T0, T0(a0) = 0, T0(a1) = 1, T0(omega) = inf.
   let TV = null;     // { T: z -> w, Ti: w -> z, mat: inverse as 2x2 }
   function polyView() {
     TV = null; if (!M) return;
     if (SVIEW) { TV = makeTV(SVIEW.T, SVIEW.Ti, [1, 0]); return; }
-    if (!opt.inv || cur.preper) return;
+    if (!opt.inv || cur.preper || M.marked.length < 2) return;   // Merge maps: no marked cycle
     const T0 = PM.moebius3([M.marked[0], M.marked[1], M.omega], [[0, 0], [1, 0], null]), T0i = PM.moebius3([[0, 0], [1, 0], null], [M.marked[0], M.marked[1], M.omega]);
     const g0 = w => T0(PM.fz(M, T0i(w))), b0 = g0([0, 0]), aI = g0(null), g1 = g0([1, 0]);
     let A; if (aI === null) A = PM.csub(g1, b0); else { const C = PM.cdiv(PM.csub(g1, b0), PM.csub(aI, g1)); A = PM.cmul(aI, C); }
@@ -102,7 +120,7 @@
     return { T, Ti, s, m: [PM.cmul(P[0], a), PM.cmul(Q[0], b), PM.cmul(P[1], a), PM.cmul(Q[1], b)] };
   }
   const J = z => !TV ? z : TV.T(z);                                                       // plane point of z
-  const SC = z => { const w = J(z); return w === null ? null : dv.toScreen(w); };
+  const SC = z => { const w = z === null ? (TV ? TV.T(null) : null) : J(z); return w === null ? (dv.rot ? dv.toScreen(null) : null) : dv.toScreen(w); };   // infinity is visible once the sphere is rotated
   const dv = new PlaneView($('dyn'), {
     ctr: [0, 0], upp: 0.01, maxIt: 500, delta: 1e-3,
     setUniforms: (gl, U) => {
@@ -112,9 +130,14 @@
       const mk = new Float32Array(24), mi = new Int32Array(12);
       M.marked.forEach((a, j) => { if (a === null) mi[j] = 1; else { mk[2*j] = a[0]; mk[2*j + 1] = a[1]; } });
       gl.uniform2fv(U('uMk'), mk); gl.uniform1iv(U('uMkI'), mi); gl.uniform1i(U('nM'), M.marked.length);
+      const cy = new Float32Array(64), ci = new Int32Array(32), C = CYC && CYC.shade ? CYC.cycle : [];   // log.md "Sphere rotation and g=0 fixes" (J2): the attracting cycle of the free critical orbit
+      C.forEach((a, j) => { if (a === null) ci[j] = 1; else { cy[2*j] = a[0]; cy[2*j + 1] = a[1]; } });
+      gl.uniform2fv(U('uCy'), cy); gl.uniform1iv(U('uCyI'), ci); gl.uniform1i(U('nCy'), C.length); gl.uniform1f(U('thCy'), CYC && CYC.shade ? CYC.th*dv.delta/1e-3 : 0); gl.uniform1i(U('jHL'), opt.jhl ? 1 : 0);
     },
     drawOverlay: (g, W, H) => {
       if (!M) { g.fillStyle = '#111'; g.fillRect(0, 0, W, H); return; }
+      if (CYC && !CYC.cycle && opt.cloud && CYC.cloud) { g.fillStyle = 'rgba(255,214,90,.55)';   // J3: no attracting cycle: the critical orbit (its points spread over J)
+        for (const z of CYC.cloud) { const s = SC(z); if (s && s[0] >= 0 && s[1] >= 0 && s[0] <= W && s[1] <= H) g.fillRect(s[0] - .5, s[1] - .5, 1.2, 1.2); } }
       if (opt.orb) {
         const o = PM.orbit(M, M.omega, opt.orbN); g.strokeStyle = 'rgba(255,230,80,.75)'; g.lineWidth = 1; g.beginPath(); let on = false;
         for (const z of o) { if (z === null) { on = false; continue; } const s = SC(z); if (!s) { on = false; continue; } if (on) g.lineTo(...s); else g.moveTo(...s); on = true; }
@@ -150,13 +173,13 @@
       dot(M.omega, '#ffe650', cur.preper ? 'ω′' : 'ω');
     },
     onPick: p => {
-      if (!M) return; p = TV ? (TV.Ti(p) || [1e300, 0]) : p; if (opt.omode) { ORB0 = p; dv.redraw(); }
+      if (!M) return; if (!isFinite(p[0]) || !isFinite(p[1])) p = null; p = TV ? (TV.Ti(p) || [1e300, 0]) : (p || [1e300, 0]); if (opt.omode) { ORB0 = p; dv.redraw(); }
       const f = PM.fate(M, p, dv.maxIt, dv.delta, 1e-7);
       $('status').textContent = statusText() + `\nclicked z = ${PM.fmt(p)}: ${cur.preper ? PM.fateText(f).replace('captured by the marked cycle', 'attracted to the landing cycle') : PM.fateText(f)}`;
     } });
   function fit() {
     if (!M) return; if (SVIEW) { const [W0, H0] = dv.size(); dv.ctr = [0, 0]; dv.upp = 7/Math.max(50, Math.min(W0, H0)); dv.redraw(); return; }
-    if (!M) return; const pts = M.marked.concat([M.omega, [0, 0]]).map(J).filter(a => a && PM.cabs(a) < 1e3);
+    if (!M) return; const pts = M.marked.concat([M.omega, [0, 0]], M.marked.length ? [] : [[1, 0]], CYC && CYC.cycle ? CYC.cycle : []).map(J).map(a => a && dv.rot ? dv.toW(a) : a).filter(a => a && PM.cabs(a) < 1e3);   // Merge: no marked cycle, so 0, 1 and the attracting cycle set the window
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const z of pts) { x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); y0 = Math.min(y0, z[1]); y1 = Math.max(y1, z[1]); }
     const [W, H] = dv.size(), span = Math.max(x1 - x0, y1 - y0, 1.5)*1.8;
@@ -178,8 +201,10 @@
     else if (f.kind === 'capture' && !cur.preper) comp = `captured by the marked cycle (phase ${f.phase})`;
     if (f.kind === 'capture' && cur.family === 'quad') comp = 'escapes to ∞ (outside the Mandelbrot set)';
     else if (f.kind === 'cycle') comp = f.period === 1 ? 'hyperbolic component with an attracting fixed point (polynomial-like: the free critical point is attracted to a fixed point)' : `hyperbolic component of period ${f.period} (the free critical point is attracted to a ${f.period}-cycle)`;
-    else if (f.kind !== 'capture') comp = 'undecided: bifurcation locus (or beyond the iteration count)';   // (captures keep their text above: this else used to overwrite them)
-    VIEWM = (cur.family === 'sym' || cur.family === 'slice') ? 0 : cur.preper ? (f.kind === 'cycle' && f.period <= 9 ? f.period : f.kind === 'capture' && cur.n <= 9 ? cur.n : 0) : (f.kind === 'cycle' && f.period <= 9 ? f.period : 0);   // addendum (ab) (2)   // 9: Per_9 wired in 2026-11-12
+    else if (f.kind !== 'capture') comp = 'undecided: bifurcation locus (or beyond the iteration count)';
+    if (cur.merge) comp = CYC && CYC.cycle ? `the merged critical orbit (c₁ = 0 and c₂ = −2a/b) is attracted to a ${CYC.period}-cycle` : 'the merged critical orbit is not attracted to any cycle found (see below)';   // (captures keep their text above: this else used to overwrite them)
+    if (cur.merge) PREP = null;
+    VIEWM = cur.merge ? 0 : (cur.family === 'sym' || cur.family === 'slice') ? 0 : cur.preper ? (f.kind === 'cycle' && f.period <= 9 ? f.period : f.kind === 'capture' && cur.n <= 9 ? cur.n : 0) : (f.kind === 'cycle' && f.period <= 9 ? f.period : 0);   // addendum (ab) (2)   // 9: Per_9 wired in 2026-11-12
     $('vin').style.display = VIEWM || PREP ? '' : 'none';
     if (PREP) $('vin').textContent = `View this center in PrePer_{${PREP.k},${PREP.n}} (the other critical point marked)  (v)`;
     else if (VIEWM && cur.preper) $('vin').textContent = `View this component's center in Per_${VIEWM} (the other critical point marked)  (v)`;
@@ -188,10 +213,10 @@
       `f(z) = ((${PM.fmt(M.A, 5)}) z² + (${PM.fmt(M.B, 5)}) z + (${PM.fmt(M.C, 5)})) / ((${PM.fmt(M.D, 5)}) z² + (${PM.fmt(M.E, 5)}) z + (${PM.fmt(M.F, 5)}))\n` +
       (cur.preper ? `landing cycle: ${M.marked.map((a, j) => 'w' + (cur.preper.k + j) + ' = ' + PM.fmt(a, 5)).join(',  ')}   (closes to ${PM.closure(M).toExponential(1)});  ρ = ${PM.fmt(ppRho(M), 5)}`
         + `\ntail: ${M.tail.map((a, j) => 'w' + j + ' = ' + PM.fmt(a, 5)).join(',  ')}\n`
-      : `marked cycle: ${M.marked.map((a, j) => 'a' + j + ' = ' + PM.fmt(a, 5)).join(',  ')}   (closes to ${PM.closure(M).toExponential(1)})\n`) +
+      : cur.merge ? `marked cycle: none (Merge_{${cur.merge.a},${cur.merge.b}}: no critical point is marked periodic)\n` : `marked cycle: ${M.marked.map((a, j) => 'a' + j + ' = ' + PM.fmt(a, 5)).join(',  ')}   (closes to ${PM.closure(M).toExponential(1)})\n`) +
       (sel.amb ? `NOTE: two sheets of the curve are close here (nearest / second-nearest root distance from the chart value = ${sel.amb.toFixed(2)}); the sheet shown is the nearest one and may not be the one of the picture.\n` : '') +
       (sel.raw ? `NOTE: x here is the disk viewer's own chart value, not re-solved on the curve (the re-solve did not converge, or moved x by more than the guard allows); the map may not be on the curve at all: check "closes to" above.\n` : '') +
-      `free critical point ${cur.preper ? 'ω′' : 'ω'} = ${PM.fmt(M.omega, 6)}: ${comp}   |   iterates ${dv.maxIt}, δ ${dv.delta.toExponential(0)}`;
+      `free critical point ${cur.preper ? 'ω′' : 'ω'} = ${PM.fmt(M.omega, 6)}: ${comp}   |   iterates ${dv.maxIt}, δ ${dv.delta.toExponential(0)}` + cycText();
   }
   // ---- Per_1: the clicked hyperbolic component (REGISTRATION addendum 2026-11-12 (s)): its center, the two parameter rays landing at its root, and a
   // button to its center with Hubbard tree and polynomial card. Angles: poly_info (period <= 9) or the tables poly/centres_p{10..14}.json.
@@ -312,12 +337,12 @@
   function handleParam(d) {
     const q = { p: d.p, x: d.x, y: d.y, ab: d.ab, slice: d.slice };
     const fam = cur.kind === 'hyperbolic' && !cur.preper ? 'cor' : cur.family;
-    const m = PM.mapFrom(fam, cur.n, q);
-    const finite = m && [m.A, m.B, m.C, m.D, m.E, m.F, m.omega].every(z => isFinite(z[0]) && isFinite(z[1]));
+    let m = null; try { m = PM.mapFrom(fam, cur.n, q); } catch (e) { m = null; }   // e.g. the puncture at inf of a rotated chart
+    const finite = m && [m.A, m.B, m.C, m.D, m.E, m.F].concat(m.omega === null && cur.merge ? [] : [m.omega]).every(z => z && isFinite(z[0]) && isFinite(z[1]));   // Merge: b = 0 puts c2 = -2a/b at inf (a real map; was a TypeError)
     if (!finite) { $('status').textContent = `${cur.titleText}: the map degenerates at this point (puncture); the dynamical plane keeps the previous map`;
       const mk0 = parseMarker(d); if (mk0) showMarker(mk0); TREE = null; dv.redraw(); return; }
     SVIEW = null; if (SPHR) { SPHR = null; $('sphl').textContent = 'new map: press find (u) again'; }
-    M = m; sel = { slice: d.slice || null, p: d.p || null, x: d.x || (m.x || null), y: d.y || (m.y || null), label: d.label, raw: !!d.raw, amb: d.amb || 0 };
+    M = m; CYC = findCycle(M); sel = { slice: d.slice || null, p: d.p || null, x: d.x || (m.x || null), y: d.y || (m.y || null), label: d.label, raw: !!d.raw, amb: d.amb || 0 };
     if (cur.family === 'quad' || cur.family === 'per2') { sel.x = null; sel.y = null; }
     $('dhint').style.display = 'none'; dynRays(); polyView(); fit(); $('status').textContent = statusText(); ORB0 = null;
     TREE = null; const mk = parseMarker(d); if (mk) { showMarker(mk); if (mk.kind === 'centre') showTree(mk); } else if (!d.keepCard) hideCard();
@@ -333,6 +358,8 @@
   $('dorb').onchange = e => { opt.orb = e.target.checked; dv.redraw(); };
   $('dorbn').oninput = e => { opt.orbN = Math.max(1, Math.min(2000, +e.target.value || 1)); dv.redraw(); };
   $('dhome').onclick = fit;
+  $('djhl').onchange = e => { opt.jhl = e.target.checked; dv.redraw(); }; $('dcloud').onchange = e => { opt.cloud = e.target.checked; dv.redraw(); };
+  $('drinf').onclick = () => { dv.rotCentre(null); }; $('drrst').onclick = () => { dv.rotReset(); fit(); };
   // f of a mating: a label (even numerator k), or either characteristic angle p/q of a period-n center (2026-11-10)
   async function resolveF(text, n) {
     const D = n >= 2 ? await loadPoly(n) : null; if (!D) return null; const t = String(text).trim(), Q = 2**n - 1; let P = null, m;

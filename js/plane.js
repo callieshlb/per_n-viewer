@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212044407').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212061744').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212044407').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261212061744').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -30,7 +30,7 @@
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (paneKey(e.key)) e.preventDefault(); });
   window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepjabG'.includes(d.key)) paneKey(d.key); });
   window.E96TEST_btName = nm => { const b = (BT || []).find(q => q.name === nm); return b ? b.p : null; };
-  window.E96TEST_bt = pk => { if (!BT || !BT.length) return null; let b = BT[0]; if (pk) b = BT.reduce((u, v) => Math.hypot(v.p[0] - pk[0], v.p[1] - pk[1]) < Math.hypot(u.p[0] - pk[0], u.p[1] - pk[1]) ? v : u); pv.ctr = b.p.slice(); pv.redraw(); return pv.toScreen(b.p); };
+  window.E96TEST_bt = pk => { if (!BT || !BT.length) return null; let b = BT[0]; if (pk) b = BT.reduce((u, v) => Math.hypot(v.p[0] - pk[0], v.p[1] - pk[1]) < Math.hypot(u.p[0] - pk[0], u.p[1] - pk[1]) ? v : u); pv.centerOn(b.p); pv.redraw(); return pv.toScreen(b.p); };
   window.E96TEST_view = () => ({ ctr: pv.ctr, upp: pv.upp });
   window.E96TEST_marks = () => MARKS.filter(m => m.vein).length;
   window.E96TEST_star = () => MARKS.filter(m => !m.vein).map(m => ({ label: m.label, p: m.p }));
@@ -101,7 +101,9 @@
     for (let m = m0; m <= m1; m++) for (let l = l0; l <= l1; l++) out.push([m*T5.W1, l*T5.W2]);
     return out;
   }
-  const markers = C.centers.map(c => ({ ...c, kind: 'centre' })).concat(C.punctures.filter(p => p.p).map(p => ({ ...p, kind: 'puncture' }))).concat((C.special || []).map(s => ({ ...s, kind: 'special' })));
+  const SPH = E.kind === 'plane';   // genus-0 chart pages: sphere rotation (log.md "Sphere rotation and g=0 fixes"); the puncture at inf is a marker at t = inf, visible once rotated
+  const INF = [Infinity, Infinity], isInfP = q => !q || !isFinite(q[0]) || !isFinite(q[1]);
+  const markers = C.centers.map(c => ({ ...c, kind: 'centre' })).concat(C.punctures.filter(p => p.p || SPH).map(p => ({ ...p, p: p.p || INF, inf: !p.p, kind: 'puncture' }))).concat((C.special || []).map(s => ({ ...s, kind: 'special' })));
   const SHAPE = { sq: '#ff9d2e', di: '#00e5ff', tri: '#c78bff', x: '#9e9e9e' };      // PrePer special points (addendum (z))
   function shapeMark(g, s, m) { const c = SHAPE[m.shape] || '#ccc', r = 5.5;
     if (m.shape === 'gr') { g.beginPath(); g.arc(s[0], s[1], r + 1.5, 0, 2*Math.PI); g.lineWidth = 4.5; g.strokeStyle = 'rgba(0,0,0,.8)'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#39e75f'; g.stroke();   // addendum (an): good reduction
@@ -126,6 +128,10 @@
       if (torus && E.lat) { const a = pv.toPlane(0, H), b = pv.toPlane(0, 0), h1 = E.lat.W2[1]; for (let k = Math.floor(a[1]/h1) - 1; k <= Math.ceil(b[1]/h1) + 1; k++) lines.push(k*h1); }   // one real circle: Im u in h Z
       else if (torus) { const a = pv.toPlane(0, H), b = pv.toPlane(0, 0), h2 = T5.W2/2;
         for (let k = Math.floor(a[1]/h2) - 1; k <= Math.ceil(b[1]/h2) + 1; k++) lines.push(k*h2); }
+      else if (pv.rot) {                      // rotated sphere: the image of the real line is a circle; sampled densely in the angle of t = tan(θ/2)
+        g.beginPath(); let prev = null; for (let k = 0; k <= 720; k++) { const th = -Math.PI + 2*Math.PI*k/720, s = pv.toScreen(k === 0 || k === 720 ? INF : [Math.tan(th/2), 0]);
+          if (!isFinite(s[0]) || (prev && Math.hypot(s[0] - prev[0], s[1] - prev[1]) > W + H)) { prev = null; continue; } if (prev) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); prev = s; }
+        g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = '#00e5ff'; g.lineWidth = 2.2; g.stroke(); }
       else lines.push(0);
       for (const im of lines) { const y = pv.toScreen([0, im])[1]; if (y < -5 || y > H + 5) continue;
         const comp = torus && !E.lat ? ((Math.round(im/(T5.W2/2)) % 2) + 2) % 2 : 0;           // torus: Im u = 0 and Im u = W2/2 are the two real circles
@@ -195,7 +201,9 @@
           g.fillStyle = m.kind === 'centre' ? '#fff' : '#ffd0d8'; g.fillText(m.label, s[0] + 8, s[1]); }
       }
     }
-    if (BTON && TRI) { for (const o of offs) { const a = pv.toScreen([TRI.x0 + o[0], TRI.y0 + TRI.size + o[1]]), q = pv.toScreen([TRI.x0 + TRI.size + o[0], TRI.y0 + o[1]]); if (q[0] < 0 || a[0] > W || q[1] < 0 || a[1] > H) continue; g.imageSmoothingEnabled = true; g.drawImage(TRI.cvs, a[0], a[1], q[0] - a[0], q[1] - a[1]); } }
+    if (BTON && TRI && pv.rot) { const a = pv.toScreen([TRI.x0, TRI.y0 + TRI.size]), b = pv.toScreen([TRI.x0 + TRI.size, TRI.y0 + TRI.size]), c = pv.toScreen([TRI.x0, TRI.y0]), N = TRI.cvs.width;   // rotated: affine image of the (small) square
+      if ([a, b, c].every(q => isFinite(q[0]))) { g.save(); g.transform((b[0] - a[0])/N, (b[1] - a[1])/N, (c[0] - a[0])/N, (c[1] - a[1])/N, a[0], a[1]); g.imageSmoothingEnabled = true; g.drawImage(TRI.cvs, 0, 0); g.restore(); } }
+    else if (BTON && TRI) { for (const o of offs) { const a = pv.toScreen([TRI.x0 + o[0], TRI.y0 + TRI.size + o[1]]), q = pv.toScreen([TRI.x0 + TRI.size + o[0], TRI.y0 + o[1]]); if (q[0] < 0 || a[0] > W || q[1] < 0 || a[1] > H) continue; g.imageSmoothingEnabled = true; g.drawImage(TRI.cvs, a[0], a[1], q[0] - a[0], q[1] - a[1]); } }
     if (BTON && BT) { for (const o of offs) for (const b of BT) { const s = pv.toScreen([b.p[0] + o[0], b.p[1] + o[1]]); if (s[0] < -10 || s[1] < -10 || s[0] > W + 10 || s[1] > H + 10) continue;
         g.beginPath(); g.moveTo(s[0], s[1] - 5); g.lineTo(s[0] + 5, s[1]); g.lineTo(s[0], s[1] + 5); g.lineTo(s[0] - 5, s[1]); g.closePath(); g.fillStyle = '#00e5ff'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1; g.stroke();
         if (opt.ml) { const t = b.name; g.font = '500 10px system-ui'; g.textBaseline = 'middle'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, s[0] + 7, s[1]); g.fillStyle = '#9ff3ff'; g.fillText(t, s[0] + 7, s[1]); } } }
@@ -351,9 +359,10 @@
       const s = pv.toScreen(R.land); g.beginPath(); g.arc(s[0], s[1], 4, 0, 2*Math.PI); g.fillStyle = R.puncture ? '#e8173a' : R.col; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1; g.stroke();
       if (opt.ml) { g.font = '600 12px system-ui'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(R.label, s[0] + 6, s[1] - 8); g.fillStyle = R.col; g.fillText(R.label, s[0] + 6, s[1] - 8); } }
   }
-  function showCard(title, lines) {
+  function showCard(title, lines, at) {
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    $('cardt').innerHTML = '<b>' + esc(title) + '</b>\n' + esc(lines.join('\n')); $('card').style.display = 'block';
+    $('cardt').innerHTML = '<b>' + esc(title) + '</b>\n' + esc(lines.join('\n')) + (SPH && at ? '\n<button id="cardc" title="rotate the sphere so that this point is at the center of the view (local scale kept)">put at center</button>' : ''); $('card').style.display = 'block';
+    if (SPH && at) $('cardc').onclick = () => { pv.rotCentre(isInfP(at) ? null : at); };
   }
   $('cardx').onclick = () => { $('card').style.display = 'none'; };
   // addendum (ah): the component of p (same fate type: capture phase, or attracting-cycle period), flood-filled on a screen grid in double precision
@@ -378,7 +387,7 @@
       cells.length = 0; for (const id2 of fin) { const i = Math.floor(id2/100003 + 1e-9); cells.push(at(i, id2 - i*100003)); }
       for (const id2 of fin) { const i = Math.floor(id2/100003 + 1e-9), j = id2 - i*100003; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, w]) => !fin.has((i + u)*100003 + j + w))) edge.push(at(i, j)); } }
     else for (const [id, v] of seen) if (v) { const i = Math.floor(id/100003 + 1e-9), j = id - i*100003; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen.get((i + a)*100003 + j + b) === false)) edge.push(at(i, j)); }
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const c of cells) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const c0 of cells) { const c = pv.rot ? (pv.toW(c0) || [NaN, NaN]) : c0; if (!isFinite(c[0])) continue; x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
     const span = Math.max(x1 - x0, y1 - y0)/pv.upp;
     if (!again && cells.length && span < 60) { pv.ctr = [(x0 + x1)/2, (y0 + y1)/2]; pv.upp = Math.max(x1 - x0, y1 - y0, 4*up)/(0.4*Math.min(W, H)); return compHighlight(p0, true); }   // small: zoom in and redo once
     HL = { cells, edge, step, key: k0 }; pv.redraw();
@@ -393,7 +402,7 @@
     if (torus && !E.preper) { const P = PM.torusXY(p); x = P.x; y = P.y; }
     // 2026-11-10: no card for plain parameters (the status line below shows the map and the free critical point's fate);
     // a marker shows its census data only
-    if (marker) showCard(marker.title, marker.lines); else $('card').style.display = 'none';
+    if (marker) showCard(marker.title, marker.lines, marker.p || p); else $('card').style.display = 'none';
     parent.postMessage({ e96: 'param', model: id, p, x, y, label: marker ? marker.title : null,
       marker: marker ? { kind: E.preper && marker.kind === 'centre' ? 'poly' : marker.kind, k: marker.k, mn: marker.kind === 'mis' ? marker.n : undefined, c: marker.c || (marker.kind === 'mis' ? marker.p : undefined), label: marker.label, n: marker.n, title: marker.title, lines: marker.lines,
                          ks: marker.ks || null, thetas: marker.thetas || null, pc: marker.pc || null } : null }, '*');
@@ -421,20 +430,29 @@
       PERSEL = best && PERN.includes(best.m) ? best.m : null;
       if (best) pick([best.m.p[0] + best.o[0], best.m.p[1] + best.o[1]], best.m); else pick(p, null);
     } });
-  window.PV = pv;
+  window.PV = pv; pv.canRotate = SPH;
+  pv.onRot = () => { if ($('rstat')) $('rstat').textContent = pv.rot ? 'rotated' : ''; };
+  window.E96TEST_rot = R => { pv.setRot(R); pv.redraw(); }; window.E96TEST_rotCentre = t => { pv.rotCentre(t); pv.redraw(); };
+  window.E96TEST_markers = () => markers.map(m => ({ label: m.label, kind: m.kind, inf: !!m.inf, p: isInfP(m.p) ? null : m.p, s: pv.toScreen(m.p) }));
+  window.E96TEST_picked = () => picked; window.E96TEST_card = () => $('card').style.display === 'block' ? $('cardt').textContent : null;
+  window.E96TEST_pick = (sx, sy) => { pv.onPick(pv.toPlane(sx, sy), [sx, sy]); return picked; };
   $('plain').onchange = e => { pv.plain = e.target.value === '1'; pv.redraw(); };
   $('bands').onchange = e => { pv.bands = e.target.checked; pv.redraw(); };
   $('pit').oninput = e => { pv.maxIt = +e.target.value; $('pitv').textContent = pv.maxIt; pv.redraw(); };
   $('del').oninput = e => { pv.delta = Math.pow(10, +e.target.value); $('delv').textContent = pv.delta.toExponential(0); pv.redraw(); };
   $('globe').onclick = () => parent.postMessage({ e96: 'globe', m: id, title: E.short }, '*');
-  $('home').onclick = () => { pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };
+  $('home').onclick = () => { pv.setRot(null); pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };   // also resets the sphere rotation
+  if (SPH) { const box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'rotbox';
+    box.innerHTML = '<b>Sphere</b> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
+    $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
+    $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); }
   function buildList() {
     const q = $('mfilter').value.trim().toLowerCase(), box = $('mlist'); box.innerHTML = '';
     const all = C.centers.map(c => ({ ...c, kind: 'centre' })).concat(C.punctures.map(p => ({ ...p, kind: 'puncture' }))).concat((C.special || []).map(s => ({ ...s, kind: 'special' })));
     for (const it of all) {
       const text = E.preper ? `${it.kind === 'centre' ? 'polynomial' : it.kind === 'special' ? it.label : 'puncture'}: ${it.summary || ''}` : `${it.kind === 'centre' ? 'center' : it.kind} ${it.label}: ${it.summary || ''}`; if (q && !text.toLowerCase().includes(q)) continue;
       const d = document.createElement('div'); d.textContent = text; d.title = it.lines.join('\n');
-      d.onclick = () => { if (it.p) { pv.ctr = it.p.slice(); pv.redraw(); pick(it.p, it); } else showCard(it.title, it.lines); };
+      d.onclick = () => { if (it.p) { pv.centerOn(it.p); pv.redraw(); pick(it.p, it); } else if (SPH && it.kind === 'puncture') { const m = markers.find(q => q.inf && q.label === it.label) || { ...it, p: INF, kind: 'puncture' }; pv.rotCentre(null); pick(INF, m); } else showCard(it.title, it.lines); };   // puncture at inf: rotate it to the center
       box.appendChild(d);
     }
   }
@@ -459,10 +477,10 @@
     if (d && d.e96 === 'mark' && d.model && d.model !== id) return;                                       // addressed to the page that replaces this one
     if (d && d.e96 === 'mark' && d.p) { const k = MARKS.findIndex(q => q.label === d.label && !q.vein && !d.vein); if (k >= 0) MARKS.splice(k, 1);
       if (d.vg) { const k2 = MARKS.findIndex(q => q.vg === d.vg && q.vi === d.vi); if (k2 >= 0) MARKS.splice(k2, 1); }
-      MARKS.push({ p: d.p, label: d.label, vein: !!d.vein, vg: d.vg, vi: d.vi }); if (d.go) pv.ctr = d.p.slice(); pv.redraw();
+      MARKS.push({ p: d.p, label: d.label, vein: !!d.vein, vg: d.vg, vi: d.vi }); if (d.go) pv.centerOn(d.p); pv.redraw();
       if (d.go) parent.postMessage({ e96: 'markDone', label: d.label, ok: true, res: 0, tag: d.tag }, '*'); return; }
-    if (d && d.e96 === 'goto' && d.label !== undefined) { const m = markers.find(q => q.kind === 'centre' && q.label === String(d.label)); if (m) { pv.ctr = m.p.slice(); pv.redraw(); pick(m.p, m); } return; }
-    if (d && d.e96 === 'goto' && d.p) { pv.ctr = d.p.slice(); pv.redraw(); pick(d.p, null); } });
+    if (d && d.e96 === 'goto' && d.label !== undefined) { const m = markers.find(q => q.kind === 'centre' && q.label === String(d.label)); if (m) { pv.centerOn(m.p); pv.redraw(); pick(m.p, m); } return; }
+    if (d && d.e96 === 'goto' && d.p) { pv.centerOn(d.p); pv.redraw(); pick(d.p, null); } });
   if (E.rays) { $('misk').onchange = setMis; $('misn').onchange = setMis; $('perbox').style.display = ''; $('pern').onchange = e => setPerN(+e.target.value); $('perang').onchange = () => pv.redraw(); $('perrays').onchange = () => pv.redraw(); $('pertun').onchange = () => pv.redraw();
     $('raybox').style.display = ''; $('raygo').onclick = () => setRays($('rayin').value);
     $('rayin').addEventListener('keydown', e => { if (e.key === 'Enter') setRays(e.target.value); });

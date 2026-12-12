@@ -34,8 +34,42 @@ function PlaneView(host, opts) {
   resize();
   function poke() { interacting = true; clearTimeout(idleT); idleT = setTimeout(function () { interacting = false; dirty = true; }, 220); }
   this.redraw = function () { dirty = true; };
-  this.toScreen = function (p) { return [W/2 + (p[0] - self.ctr[0])/self.upp, H/2 - (p[1] - self.ctr[1])/self.upp]; };
-  this.toPlane = function (sx, sy) { return [self.ctr[0] + (sx - W/2)*self.upp, self.ctr[1] - (sy - H/2)*self.upp]; };
+  // ---- sphere rotation (log.md "Sphere rotation and g=0 fixes"): the view draws w = R(t), R a Möbius map in PSU(2) of the chart coordinate t
+  // (the round sphere with |t| = 1 as its equator); pan / zoom stay affine in w. R = [a, b, c, d] (complex), w = (a t + b)/(c t + d), det 1.
+  // Infinity: null or a point with an infinite coordinate. rot === null means the identity (the old code path, bit-identical).
+  self.rot = null; self.canRotate = opts.canRotate !== false;
+  var C = { mul: function (a, b) { return [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]]; }, add: function (a, b) { return [a[0] + b[0], a[1] + b[1]]; }, sub: function (a, b) { return [a[0] - b[0], a[1] - b[1]]; },
+    div: function (a, b) { var s = Math.abs(b[0]) >= Math.abs(b[1]) ? b[0] : b[1], br = [b[0]/s, b[1]/s], an = [a[0]/s, a[1]/s], d = br[0]*br[0] + br[1]*br[1]; return [(an[0]*br[0] + an[1]*br[1])/d, (an[1]*br[0] - an[0]*br[1])/d]; },
+    abs: function (a) { return Math.hypot(a[0], a[1]); }, conj: function (a) { return [a[0], -a[1]]; }, neg: function (a) { return [-a[0], -a[1]]; } };
+  var isInf = function (p) { return p === null || p === undefined || p[0] === Infinity || p[0] === -Infinity || p[1] === Infinity || p[1] === -Infinity; };
+  function mob(R, p) {                       // R(p); null = infinity
+    if (isInf(p)) return C.abs(R[2]) === 0 ? null : C.div(R[0], R[2]);
+    var nu = C.add(C.mul(R[0], p), R[1]), de = C.add(C.mul(R[2], p), R[3]);
+    if (C.abs(de) === 0 || C.abs(de) < 1e-300*C.abs(nu)) return null; return C.div(nu, de); }
+  function minv(R) { return [R[3], C.neg(R[1]), C.neg(R[2]), R[0]]; }
+  function mcomp(A, B) { return [C.add(C.mul(A[0], B[0]), C.mul(A[1], B[2])), C.add(C.mul(A[0], B[1]), C.mul(A[1], B[3])), C.add(C.mul(A[2], B[0]), C.mul(A[3], B[2])), C.add(C.mul(A[2], B[1]), C.mul(A[3], B[3]))]; }
+  function mnorm(R) { var det = C.sub(C.mul(R[0], R[3]), C.mul(R[1], R[2])), r = Math.sqrt(C.abs(det)), h = Math.atan2(det[1], det[0])/2, s = [Math.cos(-h)/r, Math.sin(-h)/r]; return R.map(function (z) { return C.mul(z, s); }); }
+  function Tp(p) { return p === null ? [[0, 0], [1, 0], [1, 0], [0, 0]] : mnorm([[1, 0], C.neg(p), C.conj(p), [1, 0]]); }   // PSU(2): p -> 0 along the great circle (p = inf: w -> 1/w)
+  self.mob = mob; self.minv = minv; self.mcomp = mcomp;
+  self.toW = function (t) { return self.rot ? mob(self.rot, t) : (isInf(t) ? null : t); };            // chart -> view plane (null = inf)
+  self.fromW = function (w) { return self.rot ? mob(minv(self.rot), w) : w; };                       // view plane -> chart (null = inf)
+  self.setRot = function (R) { if (!R) { self.rot = null; dirty = true; return; } R = mnorm(R); var I = Math.abs(R[0][0] - 1) + Math.abs(R[0][1]) + C.abs(R[1]) + C.abs(R[2]) + Math.abs(R[3][0] - 1) + Math.abs(R[3][1]);
+    self.rot = I === 0 ? null : R; dirty = true; if (self.onRot) self.onRot(); };
+  self.rotReset = function () { var c = self.fromW(self.ctr); self.setRot(null); if (c && isFinite(c[0])) self.ctr = c.slice(); else self.ctr = [0, 0]; dirty = true; };   // keeps the chart point at the center when it is finite
+  // put chart point t (null / inf allowed) at the center: R' = T_{R(t)} o R; the local scale at t is kept (upp / (1 + |R(t)|^2)); inf keeps upp
+  self.rotCentre = function (t) { var w = self.toW(t), R = self.rot || [[1, 0], [0, 0], [0, 0], [1, 0]];
+    var r0 = null; if (w === null && !self.rot) { var c0 = self.ctr; r0 = Math.hypot(c0[0], c0[1]) + self.upp*Math.hypot(W, H)/2; }   // inf of an unrotated view: frame the outside of the current view (|t| >= r0)
+    self.setRot(mcomp(Tp(w), R)); if (w !== null) self.upp = self.upp/(1 + w[0]*w[0] + w[1]*w[1]); else if (r0) self.upp = 2/(r0*Math.max(50, Math.min(W, H))); self.ctr = [0, 0]; dirty = true; };
+  self.centerOn = function (t) { var w = self.toW(t); if (w === null) { self.rotCentre(null); return; } self.ctr = w.slice(); dirty = true; };   // the view moves (no rotation) unless t is at inf of the view
+  self.rotDrag = function (s1, s2) {         // the sphere point under screen point s1 moves to s2: R' = T_{w2}^-1 T_{w1} R
+    var w1 = [self.ctr[0] + (s1[0] - W/2)*self.upp, self.ctr[1] - (s1[1] - H/2)*self.upp], w2 = [self.ctr[0] + (s2[0] - W/2)*self.upp, self.ctr[1] - (s2[1] - H/2)*self.upp];
+    var R = self.rot || [[1, 0], [0, 0], [0, 0], [1, 0]]; self.setRot(mcomp(minv(Tp(w2)), mcomp(Tp(w1), R))); };
+  this.toScreen = function (p) {
+    if (self.rot || isInf(p)) { var w = self.toW(p); if (w === null) return p === null ? null : [Infinity, Infinity]; return [W/2 + (w[0] - self.ctr[0])/self.upp, H/2 - (w[1] - self.ctr[1])/self.upp]; }
+    return [W/2 + (p[0] - self.ctr[0])/self.upp, H/2 - (p[1] - self.ctr[1])/self.upp]; };
+  this.toPlane = function (sx, sy) { var w = [self.ctr[0] + (sx - W/2)*self.upp, self.ctr[1] - (sy - H/2)*self.upp]; if (!self.rot) return w; var t = mob(minv(self.rot), w); return t === null ? [Infinity, Infinity] : t; };
+  // Rinv for the shader (pixel w -> chart t); identity -> rotOn 0
+  self.rotUniforms = function (gl, U) { gl.uniform1i(U('rotOn'), self.rot ? 1 : 0); if (self.rot) { var Q = minv(self.rot); gl.uniform2f(U('rA'), Q[0][0], Q[0][1]); gl.uniform2f(U('rB'), Q[1][0], Q[1][1]); gl.uniform2f(U('rC'), Q[2][0], Q[2][1]); gl.uniform2f(U('rD'), Q[3][0], Q[3][1]); } };
   this.size = function () { return [W, H, dpr]; };
   function render() {
     var q = interacting ? 0.4 : 1, GW = Math.max(1, Math.round(W*dpr*q)), GH = Math.max(1, Math.round(H*dpr*q));
@@ -44,6 +78,7 @@ function PlaneView(host, opts) {
     gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), self.ctr[0], self.ctr[1]); gl.uniform1f(U('upp'), self.upp*W/Math.max(1, GW)*1);
     gl.uniform1i(U('maxIt'), interacting ? Math.min(self.maxIt, 150) : self.maxIt); gl.uniform1f(U('delta'), self.delta); gl.uniform1f(U('tolP'), self.tolP);
     gl.uniform1i(U('bands'), self.bands ? 1 : 0); gl.uniform1i(U('plain'), self.plain ? 1 : 0); gl.uniform1i(U('perCol'), self.perCol ? 1 : 0);
+    self.rotUniforms(gl, U);
     self.setUniforms(gl, U);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     var g = self.overlay; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -55,9 +90,9 @@ function PlaneView(host, opts) {
   function loop() { if (dirty && W > 0 && H > 0) { dirty = false; render(); } requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
   var down = null, last = null, moved = 0, pts = new Map(), pinch0 = null;
-  var rect = null;                // Shift + drag: zoom to the dragged rectangle (2026-11-11)
+  var rect = null, rotating = false;                // Shift + drag: zoom to the dragged rectangle (2026-11-11)
   gc.addEventListener('pointerdown', function (e) { pts.set(e.pointerId, [e.clientX, e.clientY]); gc.setPointerCapture(e.pointerId);
-    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; if (e.shiftKey) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
+    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
   gc.addEventListener('pointermove', function (e) {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
@@ -65,6 +100,7 @@ function PlaneView(host, opts) {
     if (!down) return;
     if (rect) { var r1 = gc.getBoundingClientRect(); rect[2] = e.clientX - r1.left; rect[3] = e.clientY - r1.top; moved = 99; dirty = true; return; }
     moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
+    if (rotating) { if (moved > 4) { var rr = gc.getBoundingClientRect(); self.rotDrag([last[0] - rr.left, last[1] - rr.top], [e.clientX - rr.left, e.clientY - rr.top]); last = [e.clientX, e.clientY]; dirty = true; poke(); } return; }   // Cmd / Ctrl + drag: rotate the sphere
     self.ctr[0] -= (e.clientX - last[0])*self.upp; self.ctr[1] += (e.clientY - last[1])*self.upp; last = [e.clientX, e.clientY];
     dirty = true; poke(); });
   // zoom history (2026-11-13): Command / Ctrl + click undoes the last zoom or unzoom (z / x, wheel, pinch, Shift-drag box); a run of wheel / pinch events is one step
