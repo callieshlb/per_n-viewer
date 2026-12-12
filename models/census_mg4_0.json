@@ -1,0 +1,178 @@
+{
+ "centres": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    1.9813419560668832,
+    1.3254912396824867
+   ],
+   "lines": [
+    "u = 1.981341956 + 1.32549124i",
+    "a = -1   b = 6.335442276e-51",
+    "check: orbit relation (chordal) 1.1e-50, merge (chordal) 6.3e-51"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  }
+ ],
+ "punctures": [
+  {
+   "label": "p0",
+   "title": "puncture u = 2.84081e-31",
+   "p": [
+    2.840805322058607e-31,
+    4.618037018254388e-31
+   ],
+   "lines": [
+    "u = 2.840805322e-31: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 2.84081e-31"
+  },
+  {
+   "label": "p1",
+   "title": "puncture u = 3.96268",
+   "p": [
+    3.9626839121337665,
+    7.5556388789097685e-31
+   ],
+   "lines": [
+    "u = 3.962683912: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 3.96268"
+  },
+  {
+   "label": "p2",
+   "title": "puncture u = 1.98134",
+   "p": [
+    1.9813419560671035,
+    2.843706220702876e-13
+   ],
+   "lines": [
+    "u = 1.981341956: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 1.98134"
+  },
+  {
+   "label": "p3",
+   "title": "puncture u = 0.990671",
+   "p": [
+    0.9906709780334416,
+    7.843021805882593e-52
+   ],
+   "lines": [
+    "u = 0.990670978: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 0.990671"
+  },
+  {
+   "label": "p4",
+   "title": "puncture u = 1.48601 + 0.662746i",
+   "p": [
+    1.4860064670501625,
+    0.6627456198412434
+   ],
+   "lines": [
+    "u = 1.486006467 + 0.6627456198i: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 1.48601 + 0.662746i"
+  },
+  {
+   "label": "p5",
+   "title": "puncture u = 4.45802 + 0.662746i",
+   "p": [
+    4.458019401150487,
+    0.6627456198412434
+   ],
+   "lines": [
+    "u = 4.458019401 + 0.6627456198i: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 4.45802 + 0.662746i"
+  }
+ ],
+ "special": [
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    0.24681878119979117,
+    1.1498130460655075e-52
+   ],
+   "lines": [
+    "u = 0.2468187812",
+    "a = 0.09580129281   b = -0.5306035754",
+    "cycle multiplier 1.9594443e-15; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 1.2e-50, merge (chordal) 5.9e-51"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    5.94402586820065,
+    1.3254912396824867
+   ],
+   "lines": [
+    "u = 5.944025868 + 1.32549124i",
+    "a = 0.5   b = -1",
+    "cycle multiplier -1.4651245e-94; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 4.6e-65, merge (chordal) 5.9e-90"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    4.334610010550592,
+    0.404703295790852
+   ],
+   "lines": [
+    "u = 4.334610011 + 0.4047032958i",
+    "a = -0.3812339797 − 1.262684733i   b = -1.401364879 + 0.7409710153i",
+    "cycle multiplier -4.3342185e-16; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 1.3e-49, merge (chordal) 1.5e-50"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    1.3625970764502668,
+    0.9207879438916347
+   ],
+   "lines": [
+    "u = 1.362597076 + 0.9207879439i",
+    "a = -0.3812339797 + 1.262684733i   b = -1.401364879 − 0.7409710153i",
+    "cycle multiplier -4.3342185e-16; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 5.0e-50, merge (chordal) 8.5e-51"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "kind": "special",
+   "shape": "tri"
+  }
+ ],
+ "centers": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    1.9813419560668832,
+    1.3254912396824867
+   ],
+   "lines": [
+    "u = 1.981341956 + 1.32549124i",
+    "a = -1   b = 6.335442276e-51",
+    "check: orbit relation (chordal) 1.1e-50, merge (chordal) 6.3e-51"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+  }
+ ]
+}

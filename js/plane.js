@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212082404').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212211955').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212082404').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261212211955').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';

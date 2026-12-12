@@ -1,5 +1,5 @@
 {
- "built_from": "8439329e",
+ "built_from": "9ddf1160",
  "preperGenus": {
   "2,1": 0,
   "2,2": 0,
@@ -993,6 +993,68 @@
    }
   },
   {
+   "id": "mg4_2",
+   "n": 0,
+   "merge": {
+    "a": 4,
+    "b": 2
+   },
+   "mg": {
+    "genus": 2,
+    "a": 4,
+    "b": 2
+   },
+   "short": "Merge<sub>4,2</sub>",
+   "title": "Merge<sub>4,2</sub>",
+   "titleText": "Merge_{4,2}",
+   "kind": "hyperbolic",
+   "family": "mg4_2",
+   "param": "(y\u2032, x\u2032)",
+   "page": "models/mg4_2/index.html",
+   "genus": 2,
+   "source": "2026-12-12-MERGE/hyp/M42",
+   "info": {
+    "genus": 2,
+    "centers": 5,
+    "centres": 5,
+    "punctures": 4,
+    "mis": 7,
+    "circles": 1,
+    "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 2, area 4\u03c0). Chart: y\u2032 = 1/(b \u2212 3/2), x\u2032 = a y\u2032\u00b2."
+   }
+  },
+  {
+   "id": "mg5_0",
+   "n": 0,
+   "merge": {
+    "a": 5,
+    "b": 0
+   },
+   "mg": {
+    "genus": 5,
+    "a": 5,
+    "b": 0
+   },
+   "short": "Merge<sub>5,0</sub>",
+   "title": "Merge<sub>5,0</sub>",
+   "titleText": "Merge_{5,0}",
+   "kind": "hyperbolic",
+   "family": "mg5_0",
+   "param": "(y\u2032, x\u2032)",
+   "page": "models/mg5_0/index.html",
+   "genus": 5,
+   "source": "2026-12-12-MERGE/hyp/M50",
+   "info": {
+    "genus": 5,
+    "centers": 3,
+    "centres": 3,
+    "punctures": 11,
+    "mis": 6,
+    "circles": 1,
+    "tiling": "Tiling: the universal cover (Poincar\u00e9 disk) tiled by copies of one Dirichlet polygon for the Fuchsian group (genus 5, area 16\u03c0). Chart: s = a + b, y\u2032 = 1/(s \u2212 3/2), x\u2032 = 16 s(s\u00b2 + s + 1) a y\u2032\u2074."
+   }
+  },
+  {
    "id": "sym",
    "n": 1,
    "short": "Sym",
@@ -1469,6 +1531,285 @@
     "mis": 1,
     "circles": null,
     "tiling": "No tiling: the curve is a sphere and this chart covers it once (punctures at \u221e are listed, not drawn)."
+   }
+  },
+  {
+   "id": "mg4_0",
+   "n": 0,
+   "merge": {
+    "a": 4,
+    "b": 0
+   },
+   "mg": {
+    "genus": 1,
+    "a": 4,
+    "b": 0,
+    "NA": [
+     [
+      4,
+      0,
+      -20736.0
+     ],
+     [
+      3,
+      0,
+      6912.0
+     ],
+     [
+      2,
+      1,
+      -10368.0
+     ],
+     [
+      2,
+      0,
+      -11232.0
+     ],
+     [
+      1,
+      2,
+      10368.0
+     ],
+     [
+      1,
+      1,
+      22464.0
+     ],
+     [
+      1,
+      0,
+      12144.0
+     ],
+     [
+      0,
+      2,
+      -864.0
+     ],
+     [
+      0,
+      1,
+      -1800.0
+     ],
+     [
+      0,
+      0,
+      -937.0
+     ]
+    ],
+    "DA": [
+     [
+      3,
+      0,
+      20736.0
+     ],
+     [
+      2,
+      1,
+      -36288.0
+     ],
+     [
+      2,
+      0,
+      -41472.0
+     ],
+     [
+      1,
+      2,
+      20736.0
+     ],
+     [
+      1,
+      1,
+      47520.0
+     ],
+     [
+      1,
+      0,
+      27216.0
+     ],
+     [
+      0,
+      3,
+      -5184.0
+     ],
+     [
+      0,
+      2,
+      -17280.0
+     ],
+     [
+      0,
+      1,
+      -19260.0
+     ],
+     [
+      0,
+      0,
+      -7176.0
+     ]
+    ],
+    "NB": [
+     [
+      4,
+      0,
+      20736.0
+     ],
+     [
+      3,
+      1,
+      -6912.0
+     ],
+     [
+      3,
+      0,
+      -13824.0
+     ],
+     [
+      2,
+      1,
+      12096.0
+     ],
+     [
+      2,
+      0,
+      12960.0
+     ],
+     [
+      1,
+      2,
+      -13824.0
+     ],
+     [
+      1,
+      1,
+      -29520.0
+     ],
+     [
+      1,
+      0,
+      -15744.0
+     ],
+     [
+      0,
+      3,
+      3456.0
+     ],
+     [
+      0,
+      2,
+      11520.0
+     ],
+     [
+      0,
+      1,
+      12748.0
+     ],
+     [
+      0,
+      0,
+      4685.0
+     ]
+    ],
+    "DB": [
+     [
+      3,
+      0,
+      13824.0
+     ],
+     [
+      2,
+      1,
+      -24192.0
+     ],
+     [
+      2,
+      0,
+      -27648.0
+     ],
+     [
+      1,
+      2,
+      13824.0
+     ],
+     [
+      1,
+      1,
+      31680.0
+     ],
+     [
+      1,
+      0,
+      18144.0
+     ],
+     [
+      0,
+      3,
+      -3456.0
+     ],
+     [
+      0,
+      2,
+      -11520.0
+     ],
+     [
+      0,
+      1,
+      -12840.0
+     ],
+     [
+      0,
+      0,
+      -4784.0
+     ]
+    ],
+    "lat": {
+     "W1": 5.94402586820065,
+     "W2": [
+      2.972012934100325,
+      1.3254912396824867
+     ],
+     "e1": -0.9166666666666666,
+     "g2": 2.0833333333333335,
+     "g3": -1.1712962962962963
+    }
+   },
+   "short": "Merge<sub>4,0</sub>",
+   "title": "Merge<sub>4,0</sub>",
+   "titleText": "Merge_{4,0}",
+   "kind": "torus",
+   "lat": {
+    "W1": 5.94402586820065,
+    "W2": [
+     2.972012934100325,
+     1.3254912396824867
+    ],
+    "e1": -0.9166666666666666,
+    "g2": 2.0833333333333335,
+    "g3": -1.1712962962962963
+   },
+   "family": "mg4_0",
+   "famId": 41,
+   "param": "u",
+   "page": "plane.html?m=mg4_0",
+   "census": "models/census_mg4_0.json",
+   "view": {
+    "ctr": [
+     4.458019401150487,
+     0.6627456198412434
+    ],
+    "upp": 0.012737198289001392
+   },
+   "real": false,
+   "normal": "f(z) = 1 + b/z + a/z\u00b2, (a, b) rational in X = \u2118(u), Y = \u2118\u2032(u) on the lattice of Y\u00b2 = 4X\u00b3 \u2212 (25/12)X \u2212 (-253/216); marked critical point c\u2081 = 0 \u2192 \u221e \u2192 1 \u2192 \u2026, free critical point c\u2082 = \u22122a/b; first merge f^4(c\u2081) = f^0(c\u2082).",
+   "about": "Each pixel is a parameter of this curve, coloured by the fate of the critical orbit (the two critical orbits merge, so they share it): an attracting cycle tinted by its period; grey: attracting fixed point; dark: bifurcation locus. Markers: centres (c\u2081 periodic, period 3, 4), Misiurewicz-type points (merge point fixed / on a 2-cycle), punctures (\u03c3\u2081 or \u03c3\u2082 unbounded), limit points (maps outside the chart). Census: runs/2026-12-12-MERGE (genus 1, tier two methods (own cell)); page checks K1-K7: runs/2026-12-12-MERGE/pages.",
+   "info": {
+    "genus": 1,
+    "centers": 1,
+    "centres": 1,
+    "punctures": 6,
+    "mis": 4,
+    "circles": null,
+    "tiling": "Tiling: the plane of u tiled by the period parallelogram W\u2081 = 5.94403, W\u2082 = 2.97201 + 1.32549i; opposite sides are glued."
    }
   },
   {

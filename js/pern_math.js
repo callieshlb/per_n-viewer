@@ -386,6 +386,56 @@ var PM = (function () {
     M.tail = []; M.marked = []; M.c1orbit = o1; M.c2orbit = o2;
     return M;
   }
+  // ---- MERGE addendum X ("Also on …"): critical points, placement on Merge pages, cross-curve targets of a PCF map
+  function critPts(M) {           // zeros of N'D - N D' = (AE - BD) z^2 + 2(AF - CD) z + (BF - CE); null = inf
+    var q2 = csub(cmul(M.A, M.E), cmul(M.B, M.D)), q1 = cscale(csub(cmul(M.A, M.F), cmul(M.C, M.D)), 2), q0 = csub(cmul(M.B, M.F), cmul(M.C, M.E));
+    if (!(cabs(q2) > 1e-14*(cabs(q1) + cabs(q0)))) return cabs(q1) > 0 ? [null, cdiv(cscale(q0, -1), q1)] : null;
+    var r = csqrt(csub(cmul(q1, q1), cscale(cmul(q2, q0), 4))), d2 = cscale(q2, 2);
+    return [cdiv(cadd(cscale(q1, -1), r), d2), cdiv(csub(cscale(q1, -1), r), d2)]; }
+  function polyRootsC(c) {        // Durand-Kerner, c ascending complex coefficients (trailing ~0 trimmed)
+    var sc = 0; c.forEach(function (x) { sc = Math.max(sc, cabs(x)); }); while (c.length > 1 && cabs(c[c.length - 1]) < 1e-13*sc) c = c.slice(0, -1);
+    var n = c.length - 1; if (n < 1) return []; var lead = c[n], m = c.map(function (x) { return cdiv(x, lead); }), z = [], i, k, it;
+    for (i = 0; i < n; i++) z.push(cscale([Math.cos(2*Math.PI*i/n + 0.4), Math.sin(2*Math.PI*i/n + 0.4)], 1 + 0.3*i/n));
+    for (it = 0; it < 600; it++) { var mv = 0; for (k = 0; k < n; k++) { var x = z[k], pv = [1, 0]; for (i = n - 1; i >= 0; i--) pv = cadd(cmul(pv, x), m[i]);
+        var den = [1, 0]; for (i = 0; i < n; i++) if (i !== k) den = cmul(den, csub(x, z[i])); if (!(cabs(den) > 0)) continue; var st = cdiv(pv, den); z[k] = csub(x, st); mv = Math.max(mv, cabs(st)/(1 + cabs(z[k]))); }
+      if (mv < 1e-15) break; }
+    return z; }
+  // (a, b) site chart (marked critical point = c_1 of the Merge page) -> the page's point. Plane / torus: inverted and checked against the page's own
+  // forward map (chordal 1e-7), so a point of a lower box curve gets no placement. Disk pages: the chart (y', x') of the page (no disk location).
+  function mergePlace(id, kind, a, b) {
+    var D = MERGE[id]; if (!D) return { msg: null, note: 'page data not loaded' };
+    var err = function (ab) { return ab ? chord(ab[0], a) + chord(ab[1], b) : Infinity; }, best = null, be = Infinity, k;
+    if (kind === 'hyperbolic') { var y, x;
+      if (id === 'mg4_2') { y = cdiv([1, 0], csub(b, [1.5, 0])); x = cmul(a, cmul(y, y)); }
+      else if (id === 'mg5_0') { var s = cadd(a, b), y2; y = cdiv([1, 0], csub(s, [1.5, 0])); y2 = cmul(y, y); x = cscale(cmul(cmul(cmul(s, cadd(cadd(cmul(s, s), s), [1, 0])), a), cmul(y2, y2)), 16); }
+      else return { msg: null, note: 'no chart for this disk page' };
+      return { msg: { x: x, y: y, ab: [a, b] }, note: ' (the disk page shows the map; locating it in the disk is not available on these pages yet)' }; }
+    if (D.genus === 0) { var n = Math.max(D.PA.length, D.QA.length), c = [];
+      for (k = 0; k < n; k++) c.push(csub([D.PA[k] || 0, 0], cscale(a, D.QA[k] || 0)));
+      polyRootsC(c).forEach(function (t) { var e = err(mergeAB(id, t)); if (e < be) { be = e; best = t; } });
+      return be < 1e-7 ? { msg: { p: best }, err: be } : { msg: null, err: be, note: 'not on this curve (inverse residual ' + be.toExponential(1) + ')' }; }
+    var L = D.L, NG = 16, i, j;
+    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) { var u = cadd(cscale([L.W1, 0], (i + .5)/NG), cscale(L.W2, (j + .5)/NG));
+      for (var it = 0; it < 50; it++) { var A0 = mergeAB(id, u); if (!A0) break; var h = 1e-6*(1 + cabs(u)), A1 = mergeAB(id, cadd(u, [h, 0])); if (!A1) break;
+        var dA = cscale(csub(A1[0], A0[0]), 1/h), g = csub(A0[0], a); if (cabs(g) > 1e3*(1 + cabs(a))) g = csub(cdiv([1, 0], a), cdiv([1, 0], A0[0])), dA = cscale(csub(cdiv([1, 0], A0[0]), cdiv([1, 0], A1[0])), -1/h);
+        if (!(cabs(dA) > 0)) break; var du = cdiv(g, dA); if (!isFinite(du[0] + du[1])) break; u = csub(u, du); if (cabs(du) < 1e-14*(1 + cabs(u))) break; }
+      var e2 = err(mergeAB(id, u)); if (e2 < be) { be = e2; best = latReduce(L, u); } }
+    if (best) { if (best[0] < 0) best = [best[0] + L.W1, best[1]]; if (best[1] < 0) best = cadd(best, L.W2); }
+    return be < 1e-7 ? { msg: { p: best }, err: be } : { msg: null, err: be, note: 'not on this curve (inverse residual ' + be.toExponential(1) + ')' }; }
+  // every curve page (other than curId) containing the map M: Per_n (n <= 9: one critical point of exact period n), PrePer_{k,n} (k >= 1: exact
+  // preperiod k, period n; site chart (a, b) with that point marked), Merge_{A,B} (f^A(c) = f^B(c'), c as c_1). Both markings. tol: chordal 1e-7.
+  function crossTargets(M, models, curId) {
+    var cps = critPts(M), out = [], tol = 1e-7, have = {}; if (!cps) return out; models.forEach(function (m) { have[m.id] = m; });
+    for (var o = 0; o < 2; o++) { var c = cps[o], c2 = cps[1 - o], x = orbit(M, c, 13), y = orbit(M, c2, 13), i, j, k = -1, n = -1;
+      for (i = 1; i <= 13 && k < 0; i++) for (j = 0; j < i; j++) if (chord(x[i], x[j]) < tol) { k = j; n = i - j; break; }
+      var Mc = Object.assign({}, M, { omega: c, marked: [c2] }), R = null; try { R = remarkAB(Mc); } catch (e) { R = null; }
+      var ab = R && isFinite(R.a[0] + R.a[1] + R.b[0] + R.b[1]) && cabs(R.a) < 1e6 && cabs(R.b) < 1e6 && cabs(R.a) > 1e-12 ? [R.a, R.b] : null;   // near the chart's edge: chordal matching is meaningless
+      if (k === 0 && have['per' + n]) out.push({ id: 'per' + n, kind: 'per', n: n, Mt: Mc, o: o });
+      else if (k > 0 && have['pp' + k + n] && ab) out.push({ id: 'pp' + k + n, kind: 'pp', k: k, n: n, ab: ab, o: o });
+      models.forEach(function (m) { if (!m.merge) return; var A0 = m.merge.a, B0 = m.merge.b; if (!(chord(x[A0], y[B0]) < tol) || !ab) return;
+        var box = false; for (var p = 0; p <= A0; p++) for (var q = 0; q <= B0; q++) if ((p !== A0 || q !== B0) && chord(x[p], y[q]) < tol) box = true;
+        out.push({ id: m.id, kind: 'mg', ab: ab, box: box, o: o }); }); }
+    return out.filter(function (t) { return t.id !== curId; }); }   // both markings kept (e.g. two points of Per_n when both critical points are on the cycle); the shell keeps the first placed one per page
   // from a parameter message: family, n, and p (plane / torus coordinate) or x, y (curve point)
   function mapFrom(family, n, q) {
     var M;
@@ -663,6 +713,6 @@ var PM = (function () {
     return { pts: pts, land: land, landErr: le, maxErr: maxErr, kappa: kap, c: c, theta: theta, j: j, d: d };
   }
   return { lrRho: lrRho, lrRay: lrRay, lrSolve: lrSolve, cscale: cscale, cmul: cmul, cdiv: cdiv, cadd: cadd, csub: csub, cabs: cabs, chord: chord, T5: T5, wp: wp, torusXY: torusXY, torusLocate: torusLocate,
-           corMap: corMap, mapFrom: mapFrom, captureCentre: captureCentre, bitransFactors: bitransFactors, bitransPhiFrom: bitransPhiFrom, bitransDiff: bitransDiff, punctureInfo: punctureInfo, ppParam: ppParam, mergeRegister: mergeRegister, mergeAB: mergeAB, mergeMap: mergeMap, MERGE: MERGE, L52: L52, latWp: latWp, latReduce: latReduce, pp52SV: pp52SV, pp52AB: pp52AB, pp52Locate: pp52Locate, remarkAB: remarkAB, pp33AB: pp33AB, pp33Locate: pp33Locate, wpLocate: wpLocate, cycleCentre: cycleCentre, transfer: transfer, iterN: iterN, parseAngle: parseAngle, traceRay: traceRay, rayWithLanding: rayWithLanding, hubbardTree: hubbardTree, moebius3: moebius3, anglePeriod: anglePeriod, fz: fz, fate: fate, orbit: orbit, closure: closure, attractingCycle: attractingCycle, sphD: sphD, mrat: mrat, fmt: fmt, fateText: fateText };
+           corMap: corMap, mapFrom: mapFrom, captureCentre: captureCentre, bitransFactors: bitransFactors, bitransPhiFrom: bitransPhiFrom, bitransDiff: bitransDiff, punctureInfo: punctureInfo, ppParam: ppParam, mergeRegister: mergeRegister, critPts: critPts, polyRootsC: polyRootsC, csqrt: csqrt, mergePlace: mergePlace, crossTargets: crossTargets, mergeAB: mergeAB, mergeMap: mergeMap, MERGE: MERGE, L52: L52, latWp: latWp, latReduce: latReduce, pp52SV: pp52SV, pp52AB: pp52AB, pp52Locate: pp52Locate, remarkAB: remarkAB, pp33AB: pp33AB, pp33Locate: pp33Locate, wpLocate: wpLocate, cycleCentre: cycleCentre, transfer: transfer, iterN: iterN, parseAngle: parseAngle, traceRay: traceRay, rayWithLanding: rayWithLanding, hubbardTree: hubbardTree, moebius3: moebius3, anglePeriod: anglePeriod, fz: fz, fate: fate, orbit: orbit, closure: closure, attractingCycle: attractingCycle, sphD: sphD, mrat: mrat, fmt: fmt, fateText: fateText };
 })();
 if (typeof module !== 'undefined') module.exports = PM;

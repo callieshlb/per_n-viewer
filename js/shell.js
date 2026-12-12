@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261212082404').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212211955').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -66,12 +66,12 @@
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212082404'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212211955'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212082404'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212211955'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
@@ -188,7 +188,7 @@
   function ppRho(M) { let r = [1, 0]; for (const z of M.marked) { if (!z) return [NaN, NaN]; const z2 = PM.cmul(z, z), d = PM.csub(PM.cdiv([-M.b[0], -M.b[1]], z2), PM.cdiv([2*M.a[0], 2*M.a[1]], PM.cmul(z2, z))); r = PM.cmul(r, d); } return r; }   // landing multiplier, f'(z) = -b/z^2 - 2a/z^3
   function statusText() {
     if (!M) return '';
-    const par = cur.kind === 'slice' ? `a = ${PM.fmt(M.a, 12)}   b = ${PM.fmt(M.b, 12)}` + (sel.slice ? `   (on ${sel.slice.per ? 'Per_' + sel.slice.n + '(0)' : 'PrePer_{' + sel.slice.k + ',' + sel.slice.n + '}'}: marked = ${sel.slice.per ? 'the periodic orbit of ω' : 'the landing cycle'})` : (M.sliceNote ? `\n${M.sliceNote}` : '')) : cur.preper && cur.kind === 'hyperbolic' && sel.x && sel.y ? `chart y = ${PM.fmt(sel.y)}   x = ${PM.fmt(sel.x)}   a = ${PM.fmt(M.a)}   b = ${PM.fmt(M.b)}` : (cur.kind !== 'plane') && sel.x && sel.y ? `x = a${M.n - 1} = ${PM.fmt(sel.x)}   y = a3 = ${PM.fmt(sel.y)}${sel.p ? '   (' + cur.param + ' = ' + PM.fmt(sel.p) + ')' : ''}` : `${cur.param} = ${PM.fmt(sel.p)}`;
+    const par = cur.kind === 'slice' ? `a = ${PM.fmt(M.a, 12)}   b = ${PM.fmt(M.b, 12)}` + (sel.slice ? `   (on ${sel.slice.per ? 'Per_' + sel.slice.n + '(0)' : 'PrePer_{' + sel.slice.k + ',' + sel.slice.n + '}'}: marked = ${sel.slice.per ? 'the periodic orbit of ω' : 'the landing cycle'})` : (M.sliceNote ? `\n${M.sliceNote}` : '')) : (cur.preper || cur.merge) && cur.kind === 'hyperbolic' && sel.x && sel.y ? `chart y = ${PM.fmt(sel.y)}   x = ${PM.fmt(sel.x)}   a = ${PM.fmt(M.a)}   b = ${PM.fmt(M.b)}` : (cur.kind !== 'plane') && sel.x && sel.y ? `x = a${M.n - 1} = ${PM.fmt(sel.x)}   y = a3 = ${PM.fmt(sel.y)}${sel.p ? '   (' + cur.param + ' = ' + PM.fmt(sel.p) + ')' : ''}` : `${cur.param} = ${PM.fmt(sel.p)}`;
     const f = PM.fate(M, M.omega, dv.maxIt, dv.delta, 1e-7);
     let comp = '';
     if (f.kind === 'capture' && cur.preper) comp = `in a landing disc: the free critical point ω′ is attracted to the landing cycle w${cur.preper.k} … (phase ${f.phase})`;
@@ -254,6 +254,7 @@
   }
   $('cen').onclick = goCenter;
   window.E96TEST_M = () => M && { marked: M.marked, omega: M.omega, scale: M.scale, A: M.A, D: M.D, E: M.E, maxIt: dv.maxIt, delta: dv.delta, fate: PM.fate(M, M.omega, dv.maxIt, dv.delta, 1e-7) };
+  window.E96TEST_coef = () => M && { A: M.A, B: M.B, C: M.C, D: M.D, E: M.E, F: M.F, a: M.a, b: M.b, model: cur && cur.id };   // MERGE addendum X test hook
   window.E96TEST_tree = () => TREE ? (TREE.arcs ? TREE.arcs.length : (TREE.length !== undefined ? TREE.length : 'set')) : 0;
   window.addEventListener('keydown', e => { if (e.key === 'h' && COMP && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); goCenter(); } });
   window.addEventListener('message', ev => { if (ev.data && ev.data.e96 === 'key' && ev.data.key === 'h') goCenter(); });
@@ -269,18 +270,47 @@
     const post = () => { tries++; if (tries > 150) { clearInterval(VSEND.t); VSEND = null; return; } try { $('frame').contentWindow.postMessage({ e96: 'mark', label, go: true, p, model: id }, '*'); } catch (e) {} };
     VSEND = { label, t: setInterval(post, 1200) }; post();
   }
+  // (a, b) in the site chart (marked critical point 0 -> inf -> 1) -> the point of a PrePer page (moved from the slice handler, addendum (ak); MERGE addendum X)
+  function placePP(id, tgt, a, b) { let msg = null, note = '';
+      if (tgt.kind === 'plane') { const p = PM.ppParam(id, a, b); if (p && isFinite(p[0] + p[1])) msg = { p }; }
+      else if (id === 'pp33') { const s = PM.cadd(a, b), v = PM.csub(PM.cscale(PM.cmul(s, a), 2), PM.cadd(PM.cadd(PM.cscale(PM.cmul(s, s), 2), PM.cscale(s, 5)), [2, 0])), L = PM.pp33Locate(s, v); if (L) msg = { p: L.u }; }
+      else if (id === 'pp52') { const s = PM.cdiv(PM.cadd(b, [1, 0]), a), s1 = PM.cadd(s, [1, 0]), q = PM.cmul(PM.cmul(s1, PM.cadd(PM.cscale(s, 3), [2, 0])), PM.cadd(PM.cadd(PM.cscale(PM.cmul(s, s), 2), PM.cscale(s, 2)), [1, 0])),
+          num = PM.cadd(PM.cadd(PM.cadd(PM.cscale(PM.cmul(PM.cmul(s, s), s), 7), PM.cscale(PM.cmul(s, s), 9)), PM.cscale(s, 5)), [1, 0]), v = PM.cdiv(PM.csub(PM.cscale(PM.cmul(a, q), 2), num), s1), L = PM.pp52Locate(s, v); if (L) msg = { p: L.u }; }
+      else if (tgt.kind === 'hyperbolic') { const s = PM.cadd(a, b), s1 = PM.cadd(s, [1, 0]); let y = s, x = null;
+        if (id === 'pp24') x = PM.cmul(PM.cmul(s1, s1), a); else if (id === 'pp25') x = PM.cmul(PM.cmul(PM.cmul(s, s1), s1), a); else if (id === 'pp34') x = PM.cmul(PM.cmul(s, PM.cadd(PM.cadd(PM.cscale(PM.cmul(s, s), 2), PM.cscale(s, 4)), [1, 0])), a);
+        else if (id === 'pp43') x = PM.cmul(PM.cmul(s, s1), a); else if (id === 'pp62') { y = PM.cdiv([1, 0], PM.csub(s, [1.5, 0])); const y2 = PM.cmul(y, y), y6 = PM.cmul(PM.cmul(y2, y2), y2), q = PM.cadd(PM.cadd(PM.cmul(s, s), PM.cscale(s, 4)), [1, 0]); x = PM.cscale(PM.cmul(PM.cmul(PM.cmul(PM.cmul(PM.cmul(s, s1), s1), q), a), y6), 64); } else if (id === 'pp61') { y = PM.cdiv([1, 0], PM.csub(s, [1.5, 0])); const y2 = PM.cmul(y, y), y6 = PM.cmul(PM.cmul(y2, y2), y2), s2 = PM.cmul(s1, s1); x = PM.cscale(PM.cmul(PM.cmul(PM.cmul(s, PM.cmul(s2, s2)), a), y6), 64); } else if (id === 'pp51') { y = PM.cdiv([1, 0], PM.csub(s, [1, 0])); const y2 = PM.cmul(y, y); x = PM.cmul(PM.cmul(PM.cmul(PM.cmul(s, s1), s1), a), PM.cmul(y2, y2)); }
+        if (x) { msg = { x, y, ab: [a, b] }; note = ' (the disk page shows the map; locating it in the disk is not available on these pages yet)'; } } 
+    return { msg, note }; }
+  // ---- MERGE addendum X: "Also on …" on marker cards: the same PCF map on every other curve page (Per_n, PrePer_{k,n}, Merge_{a,b})
+  function targetMsg(t) {          // -> { msg, note } on page t.id, or { msg: null, note: why }
+    const tgt = man.models.find(m => m.id === t.id); if (!tgt) return { msg: null, note: 'no page' };
+    if (t.kind === 'per') { const T = PM.transfer(t.Mt, t.n); if (!T) return { msg: null, note: 'transfer failed' };
+      if (tgt.kind === 'plane') return { msg: T.p ? { p: T.p } : null, note: '' }; if (tgt.kind === 'torus') { const L = PM.torusLocate(T.x, T.y); return { msg: L ? { p: L.u } : null, note: '' }; }
+      return { msg: { x: T.x, y: T.y }, note: '' }; }
+    if (t.kind === 'pp') return placePP(t.id, tgt, t.ab[0], t.ab[1]);
+    if (tgt.kind === 'hyperbolic' && t.box) return { msg: null, note: 'a lower merge relation also holds here (not decided on disk pages)' };
+    return PM.mergePlace(t.id, tgt.kind, t.ab[0], t.ab[1]); }
+  function targetName(t) { const tgt = man.models.find(m => m.id === t.id); return tgt ? tgt.titleText : t.id; }
+  function goToPage(id, label, msg, note, from) {
+    const tgt = man.models.find(m => m.id === id); choose(id); handleParam(Object.assign({ e96: 'param', label, keepCard: true }, msg)); $('status').textContent += `\n${from}` + (note || '');
+    clearInterval(VSEND && VSEND.t); let tries = 0; if (tgt && tgt.kind === 'hyperbolic' && tgt.merge) { VSEND = null; return; }   // Merge disk pages take no 'mark'
+    const post = () => { tries++; if (tries > 150) { clearInterval(VSEND.t); VSEND = null; return; } try { $('frame').contentWindow.postMessage(Object.assign({ e96: 'mark', label, go: true, model: id }, msg), '*'); } catch (e) {} };
+    VSEND = { label, t: setInterval(post, 1200) }; post(); }
+  function addAlso(mk) {
+    if (!cur || mk.kind === 'puncture' || /^limit point/.test(mk.title || '')) return;
+    let Mm = null; try { Mm = mk.p ? PM.mapFrom(cur.kind === 'hyperbolic' && !cur.preper && !cur.merge ? 'cor' : cur.family, cur.n, { p: mk.p }) : M; } catch (e) { Mm = null; }
+    if (!Mm) return; let T = []; try { T = PM.crossTargets(Mm, man.models, cur.id); } catch (e) { T = []; } if (!T.length) return;
+    const row = document.createElement('div'); row.style.cssText = 'width:100%;margin-top:4px'; row.className = 'alsoon'; row.textContent = 'Also on: '; const miss = [];
+    const done = {}; for (const t of T) { if (done[t.id]) continue; let R = null; try { R = targetMsg(t); } catch (e) { R = { msg: null, note: e.message }; } const nm = targetName(t);
+      if (!R.msg || (R.msg.p && !isFinite(R.msg.p[0] + R.msg.p[1]))) { miss.push(`${nm}: ${R.note || (R.msg ? 'at ∞ of that chart' : 'not placed')}`); continue; } done[t.id] = 1; miss.splice(0, miss.length, ...miss.filter(x => !x.startsWith(nm + ':')));
+      const b = document.createElement('button'); b.className = 'sm'; b.textContent = nm; b.title = `the same rational map on ${nm}` + (t.kind === 'mg' && t.o ? ' (the two critical points swap roles)' : '');
+      b.onclick = () => goToPage(t.id, `≅ ${cur.titleText} ${mk.label || ''}`.trim(), R.msg, R.note, `The same rational map as ${mk.title} on ${cur.titleText}.`); row.appendChild(b); }
+    if (miss.length) { const sp = document.createElement('div'); sp.className = 'sub'; sp.textContent = 'not offered: ' + miss.join('; '); row.appendChild(sp); }
+    if (row.querySelector('button') || miss.length) { $('dcb').appendChild(row); $('dcard').style.display = 'block'; } }
   // ---- addendum (ak): "Open in …" from the real slice: the clicked real map (a, b) on the curve's own page
   window.addEventListener('message', ev => { const d = ev.data; if (!d || d.e96 !== 'slicego') return; const a = [d.a, 0], b = [d.b, 0], tgt = man.models.find(m => m.id === d.id); if (!tgt) return;
     const label = `≅ ℝ² slice point a = ${d.a.toPrecision(8)}, b = ${d.b.toPrecision(8)}`; let msg = null, note = '';
-    if (!d.per) {
-      if (tgt.kind === 'plane') { const p = PM.ppParam(d.id, a, b); if (p && isFinite(p[0] + p[1])) msg = { p }; }
-      else if (d.id === 'pp33') { const s = PM.cadd(a, b), v = PM.csub(PM.cscale(PM.cmul(s, a), 2), PM.cadd(PM.cadd(PM.cscale(PM.cmul(s, s), 2), PM.cscale(s, 5)), [2, 0])), L = PM.pp33Locate(s, v); if (L) msg = { p: L.u }; }
-      else if (d.id === 'pp52') { const s = PM.cdiv(PM.cadd(b, [1, 0]), a), s1 = PM.cadd(s, [1, 0]), q = PM.cmul(PM.cmul(s1, PM.cadd(PM.cscale(s, 3), [2, 0])), PM.cadd(PM.cadd(PM.cscale(PM.cmul(s, s), 2), PM.cscale(s, 2)), [1, 0])),
-          num = PM.cadd(PM.cadd(PM.cadd(PM.cscale(PM.cmul(PM.cmul(s, s), s), 7), PM.cscale(PM.cmul(s, s), 9)), PM.cscale(s, 5)), [1, 0]), v = PM.cdiv(PM.csub(PM.cscale(PM.cmul(a, q), 2), num), s1), L = PM.pp52Locate(s, v); if (L) msg = { p: L.u }; }
-      else if (tgt.kind === 'hyperbolic') { const s = PM.cadd(a, b), s1 = PM.cadd(s, [1, 0]); let y = s, x = null;
-        if (d.id === 'pp24') x = PM.cmul(PM.cmul(s1, s1), a); else if (d.id === 'pp25') x = PM.cmul(PM.cmul(PM.cmul(s, s1), s1), a); else if (d.id === 'pp34') x = PM.cmul(PM.cmul(s, PM.cadd(PM.cadd(PM.cscale(PM.cmul(s, s), 2), PM.cscale(s, 4)), [1, 0])), a);
-        else if (d.id === 'pp43') x = PM.cmul(PM.cmul(s, s1), a); else if (d.id === 'pp62') { y = PM.cdiv([1, 0], PM.csub(s, [1.5, 0])); const y2 = PM.cmul(y, y), y6 = PM.cmul(PM.cmul(y2, y2), y2), q = PM.cadd(PM.cadd(PM.cmul(s, s), PM.cscale(s, 4)), [1, 0]); x = PM.cscale(PM.cmul(PM.cmul(PM.cmul(PM.cmul(PM.cmul(s, s1), s1), q), a), y6), 64); } else if (d.id === 'pp61') { y = PM.cdiv([1, 0], PM.csub(s, [1.5, 0])); const y2 = PM.cmul(y, y), y6 = PM.cmul(PM.cmul(y2, y2), y2), s2 = PM.cmul(s1, s1); x = PM.cscale(PM.cmul(PM.cmul(PM.cmul(s, PM.cmul(s2, s2)), a), y6), 64); } else if (d.id === 'pp51') { y = PM.cdiv([1, 0], PM.csub(s, [1, 0])); const y2 = PM.cmul(y, y); x = PM.cmul(PM.cmul(PM.cmul(PM.cmul(s, s1), s1), a), PM.cmul(y2, y2)); }
-        if (x) { msg = { x, y, ab: [a, b] }; note = ' (the disk page shows the map; locating it in the disk is not available on these pages yet)'; } } }
+    if (!d.per) { const R = /^mg/.test(d.id) ? PM.mergePlace(d.id, tgt.kind, a, b) : placePP(d.id, tgt, a, b); msg = R.msg; note = R.note || ''; }
     else {   // Per_n: the periodic critical point omega = 0 becomes the marked one (PM.transfer, as "View in Per_m")
       const Mt = { n: d.n, A: [1, 0], B: b, C: a, D: [1, 0], E: [0, 0], F: [0, 0], a, b, omega: [0, 0], marked: [PM.cdiv(PM.cscale(a, -2), b)] }, T = PM.transfer(Mt, d.n);
       if (T) msg = tgt.kind === 'plane' ? { p: T.p } : tgt.kind === 'torus' ? (L => L ? { p: L.u } : null)(PM.torusLocate(T.x, T.y)) : { x: T.x, y: T.y }; }
@@ -334,12 +364,51 @@
     const d0 = ev.data; if (d0 && d0.e96 === 'rays') { RAYA = d0.angles || []; dynRays(); dv.redraw(); return; }
     if (d0 && d0.e96 === 'param' && cur) handleParam(d0);
   });
+  // sigma_1, sigma_2 of a map M (conjugacy invariants): fixed-point multipliers mu_i, sigma_1 = sum, sigma_2 = sum of pairs. Site chart (a, b): closed form.
+  function sigmaOf(m) {
+    if (m.a && m.b && cabsJ(m.A) === 1 && cabsJ(m.D) === 1 && cabsJ(m.E) === 0 && cabsJ(m.F) === 0) { const a = m.a, b = m.b, a2 = PM.cmul(a, a), ab = PM.cmul(a, b), b2 = PM.cmul(b, b), b3 = PM.cmul(b2, b);
+      return [PM.cdiv(PM.cscale(PM.cadd(PM.csub(PM.cscale(a2, 6), b3), PM.cscale(ab, 4)), -1), a2), PM.cdiv(PM.csub(PM.cadd(PM.cadd(PM.cscale(a2, 12), PM.cscale(ab, 10)), PM.cscale(a, 4)), PM.cadd(PM.cscale(b3, 2), b2)), a2)]; }
+    let u;
+    if (!(cabsJ(m.D) > 1e-14*(cabsJ(m.A) + cabsJ(m.E)))) {   // D = 0: inf is fixed, multiplier E/A; the finite fixed points solve (E - A) z^2 + (F - B) z - C = 0
+      const q2 = PM.csub(m.E, m.A), q1 = PM.csub(m.F, m.B), q0 = PM.cscale(m.C, -1); if (!(cabsJ(q2) > 0) || !(cabsJ(m.A) > 0)) return null;
+      const r = PM.csqrt(PM.csub(PM.cmul(q1, q1), PM.cscale(PM.cmul(q2, q0), 4))), z = [PM.cdiv(PM.cadd(PM.cscale(q1, -1), r), PM.cscale(q2, 2)), PM.cdiv(PM.csub(PM.cscale(q1, -1), r), PM.cscale(q2, 2))];
+      const der = w => { const N = PM.cadd(PM.cadd(PM.cmul(m.A, PM.cmul(w, w)), PM.cmul(m.B, w)), m.C), Dn = PM.cadd(PM.cadd(PM.cmul(m.D, PM.cmul(w, w)), PM.cmul(m.E, w)), m.F),
+        Np = PM.cadd(PM.cscale(PM.cmul(m.A, w), 2), m.B), Dp = PM.cadd(PM.cscale(PM.cmul(m.D, w), 2), m.E); return PM.cdiv(PM.csub(PM.cmul(Np, Dn), PM.cmul(N, Dp)), PM.cmul(Dn, Dn)); };
+      u = [der(z[0]), der(z[1]), PM.cdiv(m.E, m.A)]; }
+    else { const I = PM.punctureInfo(Object.assign({}, m, { marked: m.marked || [] })); if (!I.fixed || I.fixed.some(f => !f.mult)) return null; u = I.fixed.map(f => f.mult); }
+    return [PM.cadd(PM.cadd(u[0], u[1]), u[2]), PM.cadd(PM.cadd(PM.cmul(u[0], u[1]), PM.cmul(u[0], u[2])), PM.cmul(u[1], u[2]))]; }
+  // limit-point card text -> the limit map's sigma and its fixed-point multipliers (roots of x^3 - s1 x^2 + s2 x - (s1 - 2))
+  function limitText(mk) {
+    const L = (mk.lines || []).join(' '), m = L.match(/→ \(([^)]*)\), \(([^)]*)\)/); if (!m) return (mk.lines || []).join('; ');
+    const pc = t => { const r = t.replace(/\s/g, '').match(/^([+-]?[\d.e+-]*?)([+-][\d.e+-]*)j$/); return r ? [Number(r[1] || 0), Number(r[2])] : [Number(t), 0]; };
+    const s1 = pc(m[1]), s2 = pc(m[2]), c = [PM.cscale(PM.csub(s1, [2, 0]), -1), s2, PM.cscale(s1, -1), [1, 0]];
+    let z = [[0.4, 0.9], [-0.7, 0.3], [0.5, -0.8]];
+    for (let it = 0; it < 500; it++) for (let k = 0; k < 3; k++) { const x = z[k], pv = PM.cadd(PM.cmul(PM.cadd(PM.cmul(PM.cadd(x, c[2]), x), c[1]), x), c[0]); let den = [1, 0];
+      for (let j = 0; j < 3; j++) if (j !== k) den = PM.cmul(den, PM.csub(x, z[j])); if (cabsJ(den) > 0) z[k] = PM.csub(x, PM.cdiv(pv, den)); }
+    return `The limit map: σ₁ = ${PM.fmt(s1, 6)}, σ₂ = ${PM.fmt(s2, 6)}; fixed-point multipliers ≈ ${z.map(w => { const t = 1e-4*(1 + cabsJ(w)), r = Math.abs(w[0]) < t ? 0 : w[0], i = Math.abs(w[1]) < t ? 0 : w[1]; return i === 0 ? (+r.toPrecision(4)).toString() : PM.fmt([r, i], 4); }).join(', ')} (roots of x³ − σ₁x² + σ₂x − (σ₁ − 2))`; }
+  function cabsJ(z) { return z ? Math.hypot(z[0], z[1]) : NaN; }
+  // plane / torus pages: sigma at the clicked chart point displaced by 1e-2 and 1e-3 (three directions each). Double precision loses sigma at smaller
+  // displacements near a limit point (A, B -> inf, cancellation in the closed form), so the test is growth: a puncture's sigma grows at least ~10x
+  // from 1e-2 to 1e-3 (pole order >= 1); a limit point's does not. bounded: max|sigma|(1e-3) < 2 max|sigma|(1e-2) + 10.
+  function limitProbe(fam, q) {
+    if (!q.p || !isFinite(q.p[0] + q.p[1])) return null; const S = {};
+    for (const e of [1e-2, 1e-3]) { S[e] = []; for (const th of [0.3, 2.4, 4.5]) { let mm = null; try { mm = PM.mapFrom(fam, cur.n, { p: [q.p[0] + e*Math.cos(th), q.p[1] + e*Math.sin(th)] }); } catch (err) {}
+      const s = mm && sigmaOf(mm); if (!s || !isFinite(s[0][0] + s[0][1] + s[1][0] + s[1][1])) return null; S[e].push(s); } }
+    const mx = e => Math.max(...S[e].map(s => Math.max(cabsJ(s[0]), cabsJ(s[1])))), big = mx(1e-3), b2 = mx(1e-2);
+    const avg = k => PM.cscale(S[1e-3].reduce((acc, s) => PM.cadd(acc, s[k]), [0, 0]), 1/3);
+    return { bounded: big < 2*b2 + 10, s1: avg(0), s2: avg(1), big, b2 }; }
   function handleParam(d) {
     const q = { p: d.p, x: d.x, y: d.y, ab: d.ab, slice: d.slice };
-    const fam = cur.kind === 'hyperbolic' && !cur.preper ? 'cor' : cur.family;
+    const fam = cur.kind === 'hyperbolic' && !cur.preper && !cur.merge ? 'cor' : cur.family;   // Merge hyperbolic pages (MERGE Phase 2) post (a, b) for their own family
     let m = null; try { m = PM.mapFrom(fam, cur.n, q); } catch (e) { m = null; }   // e.g. the puncture at inf of a rotated chart
     const finite = m && [m.A, m.B, m.C, m.D, m.E, m.F].concat(m.omega === null && cur.merge ? [] : [m.omega]).every(z => z && isFinite(z[0]) && isFinite(z[1]));   // Merge: b = 0 puts c2 = -2a/b at inf (a real map; was a TypeError)
-    if (!finite) { $('status').textContent = `${cur.titleText}: the map degenerates at this point (puncture); the dynamical plane keeps the previous map`;
+    if (!finite) { const mkd = parseMarker(d), isLim = mkd && /^limit point/.test(mkd.title || ''), isPunct = mkd && mkd.kind === 'puncture';
+      const LP = isLim || isPunct ? null : limitProbe(fam, q);   // MERGE (owner 2026-12-12): a chart degeneration with bounded sigma_1, sigma_2 is a limit point, not a puncture
+      $('status').textContent = isLim ? `${cur.titleText}: this chart degenerates here, but the map does not (a limit point, not a puncture). ${limitText(mkd)}; the dynamical plane keeps the previous map`
+        : isPunct ? `${cur.titleText}: puncture: σ₁ or σ₂ has a pole here (the conjugacy class leaves M₂); the dynamical plane keeps the previous map`
+        : LP && LP.bounded ? `${cur.titleText}: this chart degenerates here, but the map does not: σ₁, σ₂ ≈ ${PM.fmt(LP.s1, 3)}, ${PM.fmt(LP.s2, 3)} nearby (bounded; the marker card has the exact limit). A genuine map of M₂ that this chart cannot write (a limit point, not a puncture); the dynamical plane keeps the previous map`
+        : LP ? `${cur.titleText}: the map degenerates at this point (puncture: σ₁ or σ₂ is unbounded, max |σ| grows from ${LP.b2.toExponential(1)} to ${LP.big.toExponential(1)} between distance 1e-2 and 1e-3); the dynamical plane keeps the previous map`
+        : `${cur.titleText}: this chart degenerates at this point (a puncture, or a limit point where the map leaves the chart: see the marker cards); the dynamical plane keeps the previous map`;
       const mk0 = parseMarker(d); if (mk0) showMarker(mk0); TREE = null; dv.redraw(); return; }
     SVIEW = null; if (SPHR) { SPHR = null; $('sphl').textContent = 'new map: press find (u) again'; }
     M = m; CYC = findCycle(M); sel = { slice: d.slice || null, p: d.p || null, x: d.x || (m.x || null), y: d.y || (m.y || null), label: d.label, raw: !!d.raw, amb: d.amb || 0 };
@@ -753,6 +822,7 @@
     if (!d.info.length) { BTRES.textContent = `${d.key}: the mating point could not be placed in this model` + (BTMISS.length ? `\nnot used: ${BTMISS.join('; ')}` : ''); return; }
     BTRES.textContent = `${d.key}: ` + d.info.map(x => `corner ${x.k} (mating at ${x.d.toExponential(1)} from it; next corner ${x.next.toExponential(1)})`).join('; ') + (ks.length >= 2 ? ' → the triangle between the two corners' : ' → the two hexants at that corner') + (BTMISS.length ? `\nnot used: ${BTMISS.join('; ')}` : ''); });
   function showMarker(mk) {
+    setTimeout(() => { try { addAlso(mk); } catch (e) {} }, 0);   // MERGE addendum X (after the card's own buttons)
     if (GOTO && mk.label === GOTO.lab) { clearInterval(GOTO.t); GOTO = null; }
     const n = mk.n || cur.n, D = 2**n - 1, esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     $('dct').innerHTML = '<b>' + esc(mk.title) + '</b>\n' + esc(mk.lines.join('\n'));
