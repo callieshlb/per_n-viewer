@@ -10,7 +10,7 @@ uniform vec2 res; uniform vec2 ctr; uniform float upp;           // view: center
 uniform int maxIt; uniform float delta; uniform float tolP; uniform int fam; uniform int nM; uniform int sqp;
 uniform vec2 uA, uB, uC, uD, uE, uF; uniform vec2 uMk[12]; uniform int uMkI[12];   // dynamical-plane map (mode 0)
 uniform float W1, W2, qn, e1; uniform int invz; uniform vec2 mA, mB, mC, mD;
-uniform int rotOn; uniform vec2 rA, rB, rC, rD;                 // sphere rotation (log.md "Sphere rotation and g=0 fixes"): pixel w -> chart t = (rA w + rB)/(rC w + rD)
+uniform int rotOn; uniform vec2 rA, rB, rC, rD; uniform int sph; uniform float sphR;   // sph: 3D S^2 view (log.md part (b))                 // sphere rotation (log.md "Sphere rotation and g=0 fixes"): pixel w -> chart t = (rA w + rB)/(rC w + rD)
 uniform vec2 uCy[32]; uniform int uCyI[32]; uniform int nCy; uniform float thCy; uniform int jHL;   // dynamical pane: the attracting cycle of the free critical orbit (if not the marked one); J highlight   // invz: pixel w -> z = (mA w + mB)/(mC w + mD)                                    // Per_5 torus
 out vec4 o;
 vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
@@ -145,6 +145,7 @@ vec3 fateColour(vec2 z, bool zi){
   var MAIN = `
 void main(){
   vec2 p = ctr + (gl_FragCoord.xy - .5*res)*upp; bool pinf = false;
+  if (sph == 1) { vec2 q = (gl_FragCoord.xy - .5*res)/sphR; float r2 = dot(q, q); if (r2 > 1.) { o = vec4(vec3(17./255.), 1.); return; } p = q/(1. + sqrt(1. - r2)); }   // orthographic sphere, w = q/(1 + Z)
   if (rotOn == 1) { vec2 nu = cm(rA, p) + rB, de = cm(rC, p) + rD; if (dot(de, de) <= 1e-30*max(dot(nu, nu), 1e-30)) pinf = true; else p = cd(nu, de); }
   if (sqp == 1) p = vec2(p.x*p.x - p.y*p.y, 2.*p.x*p.y);   // symmetry locus: t = k^2 (PrePer_{2,1} chart)
   if (plain == 1) { o = vec4(.94, .93, .90, 1.); return; }        // plain surface: the curve alone, no dynamics

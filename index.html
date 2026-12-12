@@ -52,17 +52,17 @@
             font:12px/1.5 ui-monospace, Menlo, monospace; padding:4px 10px; box-sizing:border-box; overflow:auto; white-space:pre; }
   button.sm { font:inherit; padding:0 6px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
 </style>
-<script src="js/pern_math.js?v=20261212061744"></script>
-<script src="js/glsl.js?v=20261212061744"></script>
-<script src="js/planeview.js?v=20261212061744"></script>
-<script src="js/mating.js?v=20261212061744"></script>
-<script src="js/capture.js?v=20261212061744"></script>
-<script src="js/web.js?v=20261212061744"></script>
-<script src="js/entropy.js?v=20261212061744"></script>
-<script src="js/rescale.js?v=20261212061744"></script>
-<script src="js/address.js?v=20261212061744"></script>
-<script src="js/tree.js?v=20261212061744"></script>
-<script src="js/spheres.js?v=20261212061744"></script>
+<script src="js/pern_math.js?v=20261212082404"></script>
+<script src="js/glsl.js?v=20261212082404"></script>
+<script src="js/planeview.js?v=20261212082404"></script>
+<script src="js/mating.js?v=20261212082404"></script>
+<script src="js/capture.js?v=20261212082404"></script>
+<script src="js/web.js?v=20261212082404"></script>
+<script src="js/entropy.js?v=20261212082404"></script>
+<script src="js/rescale.js?v=20261212082404"></script>
+<script src="js/address.js?v=20261212082404"></script>
+<script src="js/tree.js?v=20261212082404"></script>
+<script src="js/spheres.js?v=20261212082404"></script>
 </head>
 <body>
 <div id="top"><h1>Per<sub>n</sub>(0) atlas</h1><div id="models"></div><span id="kind"></span></div>
@@ -85,7 +85,7 @@
         <span>Hubbard tree (t)</span><input type="checkbox" id="dtree" checked>
         <span title="distance estimate: white where (capture radius) / |(f^T)'| (spherical) is below 1.5 pixels">Highlight J<sub>f</sub></span><input type="checkbox" id="djhl">
         <span title="when the critical orbit is attracted to no cycle (e.g. J = the whole sphere): draw 18 000 points of that orbit">Critical-orbit cloud (no cycle)</span><input type="checkbox" id="dcloud" checked>
-        <span title="⌘-drag (Mac) or Ctrl-drag rotates the sphere; a plain drag pans">Sphere (⌘ / Ctrl-drag rotates)</span><span><button class="sm" id="drinf" title="rotate the sphere so that ∞ is at the center">∞ to center</button> <button class="sm" id="drrst" title="undo all rotations">reset rotation</button></span>
+        <span title="⌘-drag (Mac) or Ctrl-drag rotates the sphere; a plain drag pans">Sphere (⌘ / Ctrl-drag rotates)</span><span><label title="draw the dynamical plane on the round sphere S² (drag rotates it)"><input type="checkbox" id="dr3d"> 3D</label> <button class="sm" id="drinf" title="rotate the sphere so that ∞ is at the center">∞ to center</button> <button class="sm" id="drrst" title="undo all rotations">reset rotation</button></span>
         <span>Orbit mode (o: orbit of the point under the cursor)</span><span><input type="checkbox" id="omode" title="click a point: draw z0 -> z1 -> ... -> zk"> k <input type="range" id="ok" min="1" max="200" value="20" style="width:80px"> <span id="okv">20</span></span>
       </div>
       <button class="sm" id="dhome">Fit view</button>
@@ -120,6 +120,6 @@
   component of f; the second critical value is moved along that ray to the component's center. If the landing point lies on several components they are listed in the status line; pick one with “component #”.
   Type f, Tab, θ, Enter. Esc closes.</div></div>
 <div id="status">Choose a model, then click a parameter.</div>
-<script src="js/shell.js?v=20261212061744"></script>
+<script src="js/shell.js?v=20261212082404"></script>
 </body>
 </html>

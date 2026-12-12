@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212061744').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261212082404').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212061744').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261212082404').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -389,7 +389,7 @@
     else for (const [id, v] of seen) if (v) { const i = Math.floor(id/100003 + 1e-9), j = id - i*100003; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen.get((i + a)*100003 + j + b) === false)) edge.push(at(i, j)); }
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const c0 of cells) { const c = pv.rot ? (pv.toW(c0) || [NaN, NaN]) : c0; if (!isFinite(c[0])) continue; x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
     const span = Math.max(x1 - x0, y1 - y0)/pv.upp;
-    if (!again && cells.length && span < 60) { pv.ctr = [(x0 + x1)/2, (y0 + y1)/2]; pv.upp = Math.max(x1 - x0, y1 - y0, 4*up)/(0.4*Math.min(W, H)); return compHighlight(p0, true); }   // small: zoom in and redo once
+    if (!again && !pv.sph && cells.length && span < 60) { pv.ctr = [(x0 + x1)/2, (y0 + y1)/2]; pv.upp = Math.max(x1 - x0, y1 - y0, 4*up)/(0.4*Math.min(W, H)); return compHighlight(p0, true); }   // small: zoom in and redo once
     HL = { cells, edge, step, key: k0 }; pv.redraw();
     parent.postMessage({ e96: 'hlDone', key: k0, cells: cells.length }, '*');
   }
@@ -432,7 +432,7 @@
     } });
   window.PV = pv; pv.canRotate = SPH;
   pv.onRot = () => { if ($('rstat')) $('rstat').textContent = pv.rot ? 'rotated' : ''; };
-  window.E96TEST_rot = R => { pv.setRot(R); pv.redraw(); }; window.E96TEST_rotCentre = t => { pv.rotCentre(t); pv.redraw(); };
+  window.E96TEST_rot = R => { pv.setRot(R); pv.redraw(); }; window.E96TEST_sph = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setSphere(on); pv.redraw(); }; window.E96TEST_rotCentre = t => { pv.rotCentre(t); pv.redraw(); };
   window.E96TEST_markers = () => markers.map(m => ({ label: m.label, kind: m.kind, inf: !!m.inf, p: isInfP(m.p) ? null : m.p, s: pv.toScreen(m.p) }));
   window.E96TEST_picked = () => picked; window.E96TEST_card = () => $('card').style.display === 'block' ? $('cardt').textContent : null;
   window.E96TEST_pick = (sx, sy) => { pv.onPick(pv.toPlane(sx, sy), [sx, sy]); return picked; };
@@ -443,9 +443,9 @@
   $('globe').onclick = () => parent.postMessage({ e96: 'globe', m: id, title: E.short }, '*');
   $('home').onclick = () => { pv.setRot(null); pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };   // also resets the sphere rotation
   if (SPH) { const box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'rotbox';
-    box.innerHTML = '<b>Sphere</b> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
+    box.innerHTML = '<b>Sphere</b> <label title="draw the plane on the round sphere S² (drag rotates it; the same rotation as the flat view)"><input type="checkbox" id="r3d"> 3D</label> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
-    $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); }
+    $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); $('r3d').onchange = e => { pv.setSphere(e.target.checked); pv.redraw(); }; }
   function buildList() {
     const q = $('mfilter').value.trim().toLowerCase(), box = $('mlist'); box.innerHTML = '';
     const all = C.centers.map(c => ({ ...c, kind: 'centre' })).concat(C.punctures.map(p => ({ ...p, kind: 'puncture' }))).concat((C.special || []).map(s => ({ ...s, kind: 'special' })));
