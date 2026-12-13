@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261213133150').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213135134').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -34,6 +34,7 @@
   for (const m of man.models) if (m.mg) PM.mergeRegister(m.family, m.mg);
   const MGM = man.models.filter(m => m.merge);
   if (MGM.length) { const b = document.createElement('button'); b.innerHTML = 'Merge<sub>a,b</sub> ▾'; b.id = 'b_mggrid'; b.title = 'merge curves: f^a(c₁) = f^b(c₂), first merge; choose (a, b)';
+    const PHITWIN = { '0,4': '4,0', '2,4': '4,2', '0,5': '5,0', '3,4': '4,3', '2,5': '5,2' };   // owner 2026-12-12: Phi-twin cells link to the built side (W1-W3 pass for these pairs)
     const box = document.createElement('div'); box.id = 'mggrid'; box.className = 'ppgridlike'; document.body.appendChild(box); const G = man.mergeGenus || {};
     let h = '<div style="margin-bottom:4px"><b>Merge<sub>a,b</sub></b>: the critical orbits first meet at f<sup>a</sup>(c₁) = f<sup>b</sup>(c₂) (c₁ = 0 marked, c₂ = −2a/b). Click a highlighted cell.</div><table><tr><th>a \\ b</th>';
     for (let bb = 0; bb <= 8; bb++) h += `<th>${bb}</th>`; h += '</tr>';
@@ -43,9 +44,11 @@
         if (aa === 1 && bb === 1) { h += '<td class="off" title="(1,1) is empty">∅</td>'; continue; }
         if (aa === 1 && bb >= 2) { h += `<td class="off" title="(1,${bb}) = (0,${bb - 1}): f(c₁) = f^${bb}(c₂) forces f^${bb - 1}(c₂) = c₁">=(0,${bb - 1})</td>`; continue; }
         if (bb === 1 && aa >= 2) { h += `<td class="off" title="(${aa},1) = (${aa - 1},0)">=(${aa - 1},0)</td>`; continue; }
+        const tw = !m && PHITWIN[`${aa},${bb}`], tm = tw && MGM.find(q => `${q.merge.a},${q.merge.b}` === tw), phiT = `Merge_{${aa},${bb}} ≅ Merge_{${tw}}: the same curve under the exact birational involution Φ (it swaps the roles of c₁ and c₂; checked W1–W3, cells/swap_*.json)`;
+        if (tw) { h += tm ? `<td class="on twin" data-id="${tm.id}" title="${phiT}; opens Merge_{${tw}} (genus ${tm.info.genus})">≅(${tw})</td>` : `<td class="off" title="${phiT}; Merge_{${tw}} is not built yet">≅(${tw})</td>`; continue; }
         h += m ? `<td class="on" data-id="${m.id}" title="open Merge_{${aa},${bb}} (genus ${m.info.genus})">g ${m.info.genus}</td>` : `<td class="off" title="not built yet${g ? '; genus ' + g.genus + ' (' + g.tier + ')' : ''}">${g ? 'g ' + g.genus : ''}</td>`; }
       h += '</tr>'; }
-    box.innerHTML = h + `</table><div style="margin-top:4px;color:#777">gray: not built yet; genus from ${man.mergeGenusSource || '?'}</div>`;
+    box.innerHTML = h + `</table><div style="margin-top:4px;color:#777">≅(b,a): the same curve as Merge<sub>b,a</sub> under the swap involution Φ (click to open it); =(…): the same relation; gray: not built yet; genus from ${man.mergeGenusSource || '?'}</div>`;
     box.querySelectorAll('td.on').forEach(td => td.onclick = () => { box.style.display = 'none'; choose(td.dataset.id); });
     b.onclick = e => { const r = b.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.display = box.style.display === 'block' ? 'none' : 'block'; e.stopPropagation(); };
     document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== b) box.style.display = 'none'; });
@@ -64,14 +67,14 @@
     if ($('b_ppgrid')) { const isPer = /^per\d+$/.test(cur.id); $('b_ppgrid').classList.toggle('on', !!cur.preper || isPer); $('b_ppgrid').innerHTML = cur.preper ? `PrePer<sub>${cur.preper.k},${cur.preper.n}</sub> ▾` : isPer ? `PrePer<sub>0,${cur.n}</sub> ▾` : 'PrePer<sub>k,n</sub> ▾';
       document.querySelectorAll('#ppgrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
-      document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
+      document.querySelectorAll('#mggrid td.on:not(.twin)').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213133150'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213135134'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213133150'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213135134'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
@@ -298,7 +301,7 @@
     VSEND = { label, t: setInterval(post, 1200) }; post(); }
   function addAlso(mk) {
     if (!cur || mk.kind === 'puncture' || /^limit point/.test(mk.title || '')) return;
-    let Mm = null; try { Mm = mk.p ? PM.mapFrom(cur.kind === 'hyperbolic' && !cur.preper && !cur.merge ? 'cor' : cur.family, cur.n, { p: mk.p }) : M; } catch (e) { Mm = null; }
+    let Mm = null; try { Mm = mk.ab && cur.merge ? PM.mapFrom(cur.family, cur.n, { p: mk.p, ab: mk.ab }) : mk.p ? PM.mapFrom(cur.kind === 'hyperbolic' && !cur.preper && !cur.merge ? 'cor' : cur.family, cur.n, { p: mk.p }) : M; } catch (e) { Mm = null; }
     if (!Mm) return; let T = []; try { T = PM.crossTargets(Mm, man.models, cur.id); } catch (e) { T = []; } if (!T.length) return;
     const row = document.createElement('div'); row.style.cssText = 'width:100%;margin-top:4px'; row.className = 'alsoon'; row.textContent = 'Also on: '; const miss = [];
     const done = {}; for (const t of T) { if (done[t.id]) continue; let R = null; try { R = targetMsg(t); } catch (e) { R = { msg: null, note: e.message }; } const nm = targetName(t);
@@ -439,7 +442,7 @@
     const avg = k => PM.cscale(S[1e-3].reduce((acc, s) => PM.cadd(acc, s[k]), [0, 0]), 1/3);
     return { bounded: big < 2*b2 + 10, s1: avg(0), s2: avg(1), big, b2 }; }
   function handleParam(d) {
-    const q = { p: d.p, x: d.x, y: d.y, ab: d.ab, slice: d.slice };
+    const q = { p: d.p, x: d.x, y: d.y, ab: d.ab || (cur && cur.merge && d.marker && d.marker.ab) || undefined, slice: d.slice };   // Merge markers carry their exact (a, b): at a base point of the chart (e.g. the (3,3) M1 places) the formula is 0/0
     const fam = cur.kind === 'hyperbolic' && !cur.preper && !cur.merge ? 'cor' : cur.family;   // Merge hyperbolic pages (MERGE Phase 2) post (a, b) for their own family
     let m = null; try { m = PM.mapFrom(fam, cur.n, q); } catch (e) { m = null; }   // e.g. the puncture at inf of a rotated chart
     const finite = m && [m.A, m.B, m.C, m.D, m.E, m.F].concat(m.omega === null && cur.merge ? [] : [m.omega]).every(z => z && isFinite(z[0]) && isFinite(z[1]));   // Merge: b = 0 puts c2 = -2a/b at inf (a real map; was a TypeError)

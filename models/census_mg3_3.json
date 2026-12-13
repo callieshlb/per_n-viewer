@@ -1,0 +1,1036 @@
+{
+ "centres": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    2.355727112487597,
+    3.1219379791665802
+   ],
+   "lines": [
+    "u = 2.355727112 + 3.121937979i",
+    "a = -0.2922909633 − 0.7477602788i   b = -0.7077090367 + 0.7477602788i",
+    "check: orbit relation (chordal) 4.3e-50, merge (chordal) 7.5e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -0.29229096329444154,
+     -0.7477602788213089
+    ],
+    [
+     -0.7077090367055585,
+     0.7477602788213089
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    2.355727112487597,
+    1.426392418915582
+   ],
+   "lines": [
+    "u = 2.355727112 + 1.426392419i",
+    "a = -0.2922909633 + 0.7477602788i   b = -0.7077090367 − 0.7477602788i",
+    "check: orbit relation (chordal) 4.0e-50, merge (chordal) 2.2e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -0.29229096329444154,
+     0.7477602788213089
+    ],
+    [
+     -0.7077090367055585,
+     -0.7477602788213089
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    4.411665290144166,
+    4.548330398082163
+   ],
+   "lines": [
+    "u = 4.41166529 + 4.548330398i",
+    "a = 9.28392371   b = -10.28392371",
+    "check: orbit relation (chordal) 3.9e-47, merge (chordal) 1.1e-47"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     9.283923709709812,
+     -8.659586695692205e-52
+    ],
+    [
+     -10.283923709709812,
+     1.0831682832533764e-51
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    0.14573214570550985,
+    1.2733907600631809
+   ],
+   "lines": [
+    "u = 0.1457321457 + 1.27339076i",
+    "a = 0.1503291084 − 0.380140944i   b = -1.150329108 + 0.380140944i",
+    "check: orbit relation (chordal) 5.2e-51, merge (chordal) 2.9e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     0.15032910843953512,
+     -0.38014094404694565
+    ],
+    [
+     -1.150329108439535,
+     0.38014094404694565
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    0.14573214570550985,
+    3.2749396380189815
+   ],
+   "lines": [
+    "u = 0.1457321457 + 3.274939638i",
+    "a = 0.1503291084 + 0.380140944i   b = -1.150329108 − 0.380140944i",
+    "check: orbit relation (chordal) 2.8e-50, merge (chordal) 1.9e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     0.15032910843953512,
+     0.38014094404694565
+    ],
+    [
+     -1.150329108439535,
+     -0.38014094404694565
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    1.5167111246920375,
+    1.0416023684019036
+   ],
+   "lines": [
+    "u = 1.516711125 + 1.041602368i",
+    "a = 0.1330174652 + 0.181189615i   b = -0.65272673 − 0.3006674582i",
+    "check: orbit relation (chordal) 3.6e-50, merge (chordal) 4.1e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.1330174652152503,
+     0.1811896149649494
+    ],
+    [
+     -0.6527267300346087,
+     -0.3006674582218981
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.5665399202236877,
+    1.320249765436498
+   ],
+   "lines": [
+    "u = 0.5665399202 + 1.320249765i",
+    "a = 0.09273239986 − 0.0955234304i   b = -0.6296822088 + 0.1630592095i",
+    "check: orbit relation (chordal) 1.7e-50, merge (chordal) 1.7e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.09273239986070426,
+     -0.09552343040340044
+    ],
+    [
+     -0.6296822087904587,
+     0.16305920951721847
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.10542594245534975,
+    0.9716563385873469
+   ],
+   "lines": [
+    "u = 0.1054259425 + 0.9716563386i",
+    "a = 0.4336657861 − 0.2040943547i   b = -1.177986903 − 0.1655653233i",
+    "check: orbit relation (chordal) 8.3e-50, merge (chordal) 3.1e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.43366578609393214,
+     -0.20409435468769063
+    ],
+    [
+     -1.177986902683557,
+     -0.1655653232519524
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.5665399202236877,
+    3.2280806326456646
+   ],
+   "lines": [
+    "u = 0.5665399202 + 3.228080633i",
+    "a = 0.09273239986 + 0.0955234304i   b = -0.6296822088 − 0.1630592095i",
+    "check: orbit relation (chordal) 6.7e-51, merge (chordal) 1.1e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.09273239986070426,
+     0.09552343040340044
+    ],
+    [
+     -0.6296822087904587,
+     -0.16305920951721847
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.10542594245534975,
+    3.5766740594948154
+   ],
+   "lines": [
+    "u = 0.1054259425 + 3.576674059i",
+    "a = 0.4336657861 + 0.2040943547i   b = -1.177986903 + 0.1655653233i",
+    "check: orbit relation (chordal) 3.3e-50, merge (chordal) 1.1e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.43366578609393214,
+     0.20409435468769063
+    ],
+    [
+     -1.177986902683557,
+     0.1655653232519524
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    1.5167111246920375,
+    3.506728029680259
+   ],
+   "lines": [
+    "u = 1.516711125 + 3.50672803i",
+    "a = 0.1330174652 − 0.181189615i   b = -0.65272673 + 0.3006674582i",
+    "check: orbit relation (chordal) 3.4e-50, merge (chordal) 1.4e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.1330174652152503,
+     -0.1811896149649494
+    ],
+    [
+     -0.6527267300346087,
+     0.3006674582218981
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    2.5024725735132285,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 2.502472574 + 2.274165199i",
+    "a = -1.293837535   b = -0.5872820797",
+    "check: orbit relation (chordal) 1.3e-49, merge (chordal) 8.0e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -1.2938375349358366,
+     1.4877537550147153e-50
+    ],
+    [
+     -0.5872820796665807,
+     -1.7999708801506904e-50
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    4.093599402692068,
+    4.166870557648958
+   ],
+   "lines": [
+    "u = 4.093599403 + 4.166870558i",
+    "a = 4.922783742 − 1.973346295i   b = -4.746914459 + 2.257976097i",
+    "check: orbit relation (chordal) 1.2e-46, merge (chordal) 1.3e-47"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     4.922783741689196,
+     -1.973346295235936
+    ],
+    [
+     -4.746914458703458,
+     2.257976096511215
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    4.093599402692068,
+    0.38145984043320447
+   ],
+   "lines": [
+    "u = 4.093599403 + 0.3814598404i",
+    "a = 4.922783742 + 1.973346295i   b = -4.746914459 − 2.257976097i",
+    "check: orbit relation (chordal) 1.0e-46, merge (chordal) 9.7e-48"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     4.922783741689196,
+     1.973346295235936
+    ],
+    [
+     -4.746914458703458,
+     -2.257976096511215
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    3.762142259421245,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 3.762142259 + 2.274165199i",
+    "a = -12.14328852   b = 4.638266316",
+    "check: orbit relation (chordal) 8.3e-50, merge (chordal) 1.5e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -12.143288523509602,
+     2.1696598405645336e-50
+    ],
+    [
+     4.638266316454382,
+     -8.30847684376551e-51
+    ]
+   ]
+  }
+ ],
+ "punctures": [
+  {
+   "label": "p0",
+   "title": "puncture u = 4.70729",
+   "p": [
+    4.707291903265189,
+    3.518931141053758e-62
+   ],
+   "lines": [
+    "u = 4.707291903: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 4.70729"
+  },
+  {
+   "label": "p1",
+   "title": "puncture u = 1.88292 + 2.27417i",
+   "p": [
+    1.8829167613060758,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 1.882916761 + 2.274165199i: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 1.88292 + 2.27417i"
+  },
+  {
+   "label": "p2",
+   "title": "puncture u = 5.64875 + 4.54833i",
+   "p": [
+    5.648750283918227,
+    4.548330398082163
+   ],
+   "lines": [
+    "u = 5.648750284 + 4.548330398i: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 5.64875 + 4.54833i"
+  },
+  {
+   "label": "p3",
+   "title": "puncture u = 0.941458 + 2.27417i",
+   "p": [
+    0.941458380726675,
+    2.2741651985914326
+   ],
+   "lines": [
+    "u = 0.9414583807 + 2.274165199i: σ₁ or σ₂ has a pole (the map degenerates)"
+   ],
+   "summary": "u = 0.941458 + 2.27417i"
+  }
+ ],
+ "special": [
+  {
+   "label": "M1",
+   "title": "M1: PCF: the merge point f^a(c₁) = f^b(c₂) is a fixed point — Misiurewicz: the cycle is repelling",
+   "p": [
+    2.8243751419591137,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 2.824375142 + 2.274165199i",
+    "a = -2   b = -1.473924565e-18",
+    "cycle multiplier -4; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 4.4e-36, merge (chordal) 1.3e-46"
+   ],
+   "summary": "PCF: the merge point f^a(c₁) = f^b(c₂) is a fixed point — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     -2.0,
+     1.1879030169067816e-19
+    ],
+    [
+     -1.4739245648962306e-18,
+     -7.91935344604521e-20
+    ]
+   ],
+   "kind": "special",
+   "shape": "di"
+  },
+  {
+   "label": "M1",
+   "title": "M1: PCF: the merge point f^a(c₁) = f^b(c₂) is a fixed point — Misiurewicz: the cycle is repelling",
+   "p": [
+    3.765833522612151,
+    6.390758454497441e-16
+   ],
+   "lines": [
+    "u = 3.765833523",
+    "a = 4   b = -4",
+    "cycle multiplier -4; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 7.3e-24, merge (chordal) 1.8e-24"
+   ],
+   "summary": "PCF: the merge point f^a(c₁) = f^b(c₂) is a fixed point — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     3.999999999999998,
+     2.5563033835579176e-15
+    ],
+    [
+     -3.999999999999998,
+     -2.5563033817989743e-15
+    ]
+   ],
+   "kind": "special",
+   "shape": "di"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "p": [
+    1.8829167613060758,
+    2.284073353702328e-23
+   ],
+   "lines": [
+    "u = 1.882916761",
+    "a = 0.5   b = -1",
+    "cycle multiplier 1.5650973e-45; c₂ on the cycle: True",
+    "check: orbit relation (chordal) 3.4e-64, merge (chordal) 2.8e-73"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "ab": [
+    [
+     0.5,
+     1.142036676851164e-23
+    ],
+    [
+     -1.0,
+     -1.142036676851164e-23
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    0.6818569494715453,
+    1.2317980951014207
+   ],
+   "lines": [
+    "u = 0.6818569495 + 1.231798095i",
+    "a = 0.1193153484 − 0.05457317755i   b = -0.6193153484 + 0.05457317755i",
+    "cycle multiplier 1.3646556 − 4.6461656i; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 8.0e-50, merge (chordal) 1.4e-49"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     0.11931534835682864,
+     -0.05457317755183967
+    ],
+    [
+     -0.6193153483568287,
+     0.05457317755183967
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    0.2596014311814926,
+    1.0423671039396605
+   ],
+   "lines": [
+    "u = 0.2596014312 + 1.042367104i",
+    "a = 0.2869747589 − 0.1844947037i   b = -1",
+    "cycle multiplier 1.3646556 − 4.6461656i; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 4.6e-50, merge (chordal) 8.9e-50"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     0.28697475892619684,
+     -0.18449470374090204
+    ],
+    [
+     -1.0,
+     5.2635092351674324e-51
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    0.6818569494715453,
+    3.316532302980742
+   ],
+   "lines": [
+    "u = 0.6818569495 + 3.316532303i",
+    "a = 0.1193153484 + 0.05457317755i   b = -0.6193153484 − 0.05457317755i",
+    "cycle multiplier 1.3646556 + 4.6461656i; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 6.6e-50, merge (chordal) 2.2e-50"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     0.11931534835682864,
+     0.05457317755183967
+    ],
+    [
+     -0.6193153483568287,
+     -0.05457317755183967
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    0.2596014311814926,
+    3.505963294142502
+   ],
+   "lines": [
+    "u = 0.2596014312 + 3.505963294i",
+    "a = 0.2869747589 + 0.1844947037i   b = -1",
+    "cycle multiplier 1.3646556 + 4.6461656i; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 3.4e-50, merge (chordal) 3.1e-50"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     0.28697475892619684,
+     0.18449470374090204
+    ],
+    [
+     -1.0,
+     -2.8726869881792696e-52
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    2.3051722795961287,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 2.30517228 + 2.274165199i",
+    "a = -1.073949518   b = -1",
+    "cycle multiplier -2.7293112; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 1.5e-49, merge (chordal) 3.3e-49"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     -1.0739495178523937,
+     -4.438383079109892e-52
+    ],
+    [
+     -1.0,
+     1.6418504930455594e-51
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "label": "M2",
+   "title": "M2: PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "p": [
+    4.285036384975137,
+    4.548330398082163
+   ],
+   "lines": [
+    "u = 4.285036385 + 4.548330398i",
+    "a = 7.261369303   b = -7.761369303",
+    "cycle multiplier -2.7293112; c₂ on the cycle: False",
+    "check: orbit relation (chordal) 6.8e-49, merge (chordal) 1.8e-47"
+   ],
+   "summary": "PCF: the merge point is on an exact 2-cycle — Misiurewicz: the cycle is repelling",
+   "ab": [
+    [
+     7.261369303286343,
+     -7.856222303892893e-52
+    ],
+    [
+     -7.761369303286343,
+     9.72843093781012e-52
+    ]
+   ],
+   "kind": "special",
+   "shape": "tri"
+  },
+  {
+   "kind": "special",
+   "shape": "x",
+   "label": "lim",
+   "title": "limit point: chart degenerates, multipliers bounded",
+   "p": [
+    4.707291903265189,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 4.707291903 + 2.274165199i",
+    "σ bounded: a map of M₂ outside this chart"
+   ],
+   "summary": "limit point"
+  }
+ ],
+ "centers": [
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    2.355727112487597,
+    3.1219379791665802
+   ],
+   "lines": [
+    "u = 2.355727112 + 3.121937979i",
+    "a = -0.2922909633 − 0.7477602788i   b = -0.7077090367 + 0.7477602788i",
+    "check: orbit relation (chordal) 4.3e-50, merge (chordal) 7.5e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -0.29229096329444154,
+     -0.7477602788213089
+    ],
+    [
+     -0.7077090367055585,
+     0.7477602788213089
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    2.355727112487597,
+    1.426392418915582
+   ],
+   "lines": [
+    "u = 2.355727112 + 1.426392419i",
+    "a = -0.2922909633 + 0.7477602788i   b = -0.7077090367 − 0.7477602788i",
+    "check: orbit relation (chordal) 4.0e-50, merge (chordal) 2.2e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -0.29229096329444154,
+     0.7477602788213089
+    ],
+    [
+     -0.7077090367055585,
+     -0.7477602788213089
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    4.411665290144166,
+    4.548330398082163
+   ],
+   "lines": [
+    "u = 4.41166529 + 4.548330398i",
+    "a = 9.28392371   b = -10.28392371",
+    "check: orbit relation (chordal) 3.9e-47, merge (chordal) 1.1e-47"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     9.283923709709812,
+     -8.659586695692205e-52
+    ],
+    [
+     -10.283923709709812,
+     1.0831682832533764e-51
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    0.14573214570550985,
+    1.2733907600631809
+   ],
+   "lines": [
+    "u = 0.1457321457 + 1.27339076i",
+    "a = 0.1503291084 − 0.380140944i   b = -1.150329108 + 0.380140944i",
+    "check: orbit relation (chordal) 5.2e-51, merge (chordal) 2.9e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     0.15032910843953512,
+     -0.38014094404694565
+    ],
+    [
+     -1.150329108439535,
+     0.38014094404694565
+    ]
+   ]
+  },
+  {
+   "label": "C3",
+   "title": "C3: centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "p": [
+    0.14573214570550985,
+    3.2749396380189815
+   ],
+   "lines": [
+    "u = 0.1457321457 + 3.274939638i",
+    "a = 0.1503291084 + 0.380140944i   b = -1.150329108 − 0.380140944i",
+    "check: orbit relation (chordal) 2.8e-50, merge (chordal) 1.9e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     0.15032910843953512,
+     0.38014094404694565
+    ],
+    [
+     -1.150329108439535,
+     -0.38014094404694565
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    1.5167111246920375,
+    1.0416023684019036
+   ],
+   "lines": [
+    "u = 1.516711125 + 1.041602368i",
+    "a = 0.1330174652 + 0.181189615i   b = -0.65272673 − 0.3006674582i",
+    "check: orbit relation (chordal) 3.6e-50, merge (chordal) 4.1e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.1330174652152503,
+     0.1811896149649494
+    ],
+    [
+     -0.6527267300346087,
+     -0.3006674582218981
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.5665399202236877,
+    1.320249765436498
+   ],
+   "lines": [
+    "u = 0.5665399202 + 1.320249765i",
+    "a = 0.09273239986 − 0.0955234304i   b = -0.6296822088 + 0.1630592095i",
+    "check: orbit relation (chordal) 1.7e-50, merge (chordal) 1.7e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.09273239986070426,
+     -0.09552343040340044
+    ],
+    [
+     -0.6296822087904587,
+     0.16305920951721847
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.10542594245534975,
+    0.9716563385873469
+   ],
+   "lines": [
+    "u = 0.1054259425 + 0.9716563386i",
+    "a = 0.4336657861 − 0.2040943547i   b = -1.177986903 − 0.1655653233i",
+    "check: orbit relation (chordal) 8.3e-50, merge (chordal) 3.1e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.43366578609393214,
+     -0.20409435468769063
+    ],
+    [
+     -1.177986902683557,
+     -0.1655653232519524
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.5665399202236877,
+    3.2280806326456646
+   ],
+   "lines": [
+    "u = 0.5665399202 + 3.228080633i",
+    "a = 0.09273239986 + 0.0955234304i   b = -0.6296822088 − 0.1630592095i",
+    "check: orbit relation (chordal) 6.7e-51, merge (chordal) 1.1e-49"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.09273239986070426,
+     0.09552343040340044
+    ],
+    [
+     -0.6296822087904587,
+     -0.16305920951721847
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    0.10542594245534975,
+    3.5766740594948154
+   ],
+   "lines": [
+    "u = 0.1054259425 + 3.576674059i",
+    "a = 0.4336657861 + 0.2040943547i   b = -1.177986903 + 0.1655653233i",
+    "check: orbit relation (chordal) 3.3e-50, merge (chordal) 1.1e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.43366578609393214,
+     0.20409435468769063
+    ],
+    [
+     -1.177986902683557,
+     0.1655653232519524
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    1.5167111246920375,
+    3.506728029680259
+   ],
+   "lines": [
+    "u = 1.516711125 + 3.50672803i",
+    "a = 0.1330174652 − 0.181189615i   b = -0.65272673 + 0.3006674582i",
+    "check: orbit relation (chordal) 3.4e-50, merge (chordal) 1.4e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.1330174652152503,
+     -0.1811896149649494
+    ],
+    [
+     -0.6527267300346087,
+     0.3006674582218981
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    2.5024725735132285,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 2.502472574 + 2.274165199i",
+    "a = -1.293837535   b = -0.5872820797",
+    "check: orbit relation (chordal) 1.3e-49, merge (chordal) 8.0e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -1.2938375349358366,
+     1.4877537550147153e-50
+    ],
+    [
+     -0.5872820796665807,
+     -1.7999708801506904e-50
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    4.093599402692068,
+    4.166870557648958
+   ],
+   "lines": [
+    "u = 4.093599403 + 4.166870558i",
+    "a = 4.922783742 − 1.973346295i   b = -4.746914459 + 2.257976097i",
+    "check: orbit relation (chordal) 1.2e-46, merge (chordal) 1.3e-47"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     4.922783741689196,
+     -1.973346295235936
+    ],
+    [
+     -4.746914458703458,
+     2.257976096511215
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    4.093599402692068,
+    0.38145984043320447
+   ],
+   "lines": [
+    "u = 4.093599403 + 0.3814598404i",
+    "a = 4.922783742 + 1.973346295i   b = -4.746914459 − 2.257976097i",
+    "check: orbit relation (chordal) 1.0e-46, merge (chordal) 9.7e-48"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     4.922783741689196,
+     1.973346295235936
+    ],
+    [
+     -4.746914458703458,
+     -2.257976096511215
+    ]
+   ]
+  },
+  {
+   "label": "C4",
+   "title": "C4: centre: c₁ = 0 has exact period 4",
+   "p": [
+    3.762142259421245,
+    2.2741651990410814
+   ],
+   "lines": [
+    "u = 3.762142259 + 2.274165199i",
+    "a = -12.14328852   b = 4.638266316",
+    "check: orbit relation (chordal) 8.3e-50, merge (chordal) 1.5e-50"
+   ],
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -12.143288523509602,
+     2.1696598405645336e-50
+    ],
+    [
+     4.638266316454382,
+     -8.30847684376551e-51
+    ]
+   ]
+  }
+ ]
+}

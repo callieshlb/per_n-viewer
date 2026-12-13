@@ -12,7 +12,17 @@
     "a = -1   b = 6.335442276e-51",
     "check: orbit relation (chordal) 1.1e-50, merge (chordal) 6.3e-51"
    ],
-   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -1.0,
+     3.323505429897387e-53
+    ],
+    [
+     6.335442275774093e-51,
+     -3.3799959254495977e-102
+    ]
+   ]
   }
  ],
  "punctures": [
@@ -104,6 +114,16 @@
     "check: orbit relation (chordal) 1.2e-50, merge (chordal) 5.9e-51"
    ],
    "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "ab": [
+    [
+     0.09580129281364472,
+     1.4829959160749784e-53
+    ],
+    [
+     -0.5306035754300054,
+     3.434499396625212e-55
+    ]
+   ],
    "kind": "special",
    "shape": "tri"
   },
@@ -121,6 +141,16 @@
     "check: orbit relation (chordal) 4.6e-65, merge (chordal) 5.9e-90"
    ],
    "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "ab": [
+    [
+     0.5,
+     6.735890159037209e-40
+    ],
+    [
+     -1.0,
+     -4.490593439358139e-40
+    ]
+   ],
    "kind": "special",
    "shape": "tri"
   },
@@ -138,6 +168,16 @@
     "check: orbit relation (chordal) 1.3e-49, merge (chordal) 1.5e-50"
    ],
    "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "ab": [
+    [
+     -0.3812339797401557,
+     -1.2626847332589972
+    ],
+    [
+     -1.401364878951664,
+     0.7409710153124811
+    ]
+   ],
    "kind": "special",
    "shape": "tri"
   },
@@ -155,6 +195,16 @@
     "check: orbit relation (chordal) 5.0e-50, merge (chordal) 8.5e-51"
    ],
    "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "ab": [
+    [
+     -0.3812339797401557,
+     1.2626847332589972
+    ],
+    [
+     -1.401364878951664,
+     -0.7409710153124811
+    ]
+   ],
    "kind": "special",
    "shape": "tri"
   }
@@ -172,7 +222,17 @@
     "a = -1   b = 6.335442276e-51",
     "check: orbit relation (chordal) 1.1e-50, merge (chordal) 6.3e-51"
    ],
-   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -1.0,
+     3.323505429897387e-53
+    ],
+    [
+     6.335442275774093e-51,
+     -3.3799959254495977e-102
+    ]
+   ]
   }
  ]
 }

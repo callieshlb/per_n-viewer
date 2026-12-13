@@ -12,7 +12,17 @@
     "a = 6.854101966   b = -5.236067977",
     "check: orbit relation (chordal) 2.8e-40, merge (chordal) 3.5e-41"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     6.854101966249685,
+     0.0
+    ],
+    [
+     -5.23606797749979,
+     0.0
+    ]
+   ]
   },
   {
    "label": "C4",
@@ -26,7 +36,17 @@
     "a = 0.1458980338   b = -0.7639320225",
     "check: orbit relation (chordal) 2.3e-40, merge (chordal) 9.0e-41"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.14589803375031546,
+     0.0
+    ],
+    [
+     -0.7639320225002103,
+     0.0
+    ]
+   ]
   }
  ],
  "punctures": [
@@ -79,6 +99,16 @@
     "check: orbit relation (chordal) 8.3e-41, merge (chordal) 1.2e-40"
    ],
    "summary": "PCF: the merge point is on an exact 2-cycle — a centre: c₂ lies on this cycle (superattracting)",
+   "ab": [
+    [
+     0.16666666666666666,
+     0.0
+    ],
+    [
+     -0.6666666666666666,
+     0.0
+    ]
+   ],
    "kind": "special",
    "shape": "tri"
   },
@@ -111,7 +141,17 @@
     "a = 6.854101966   b = -5.236067977",
     "check: orbit relation (chordal) 2.8e-40, merge (chordal) 3.5e-41"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     6.854101966249685,
+     0.0
+    ],
+    [
+     -5.23606797749979,
+     0.0
+    ]
+   ]
   },
   {
    "label": "C4",
@@ -125,7 +165,17 @@
     "a = 0.1458980338   b = -0.7639320225",
     "check: orbit relation (chordal) 2.3e-40, merge (chordal) 9.0e-41"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     0.14589803375031546,
+     0.0
+    ],
+    [
+     -0.7639320225002103,
+     0.0
+    ]
+   ]
   }
  ]
 }

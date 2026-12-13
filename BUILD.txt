@@ -1,4 +1,4 @@
-Per_n(0) atlas, built by runs/2026-11-09-E96-pern-site/make_site.py at commit 73ea7a2d
+Per_n(0) atlas, built by runs/2026-11-09-E96-pern-site/make_site.py at commit a2c51247
 n 3 puncture 0 loop0 x = -10003.0001 + 0i -> inf (distance 1e+04) -> c = 2 + 0i
 n 3 puncture 1 loop0 x = 4.99900005e-05 + 0.009997875474i -> 0 (distance 0.01) -> c = 0 + 0i
 n 4 puncture 0 loop0 y = -40013.00078 + 0i -> inf (distance 4e+04) -> c = 0 + 0i
@@ -65,9 +65,13 @@ mg4_2: chart_map.png: 7240 empty texels filled
 mg4_2: conformal hyperbolic model from 2026-12-12-MERGE/hyp/M42 (5 marked points, 4 punctures)
 mg5_0: chart_map.png: 9657 empty texels filled
 mg5_0: conformal hyperbolic model from 2026-12-12-MERGE/hyp/M50 (3 marked points, 11 punctures)
-American English applied to 65 files
+mg5_2: chart_map.png: 9625 empty texels filled
+mg5_2: conformal hyperbolic model from 2026-12-12-MERGE/hyp/M52 (5 marked points, 7 punctures)
+mg4_3: chart_map.png: 9252 empty texels filled
+mg4_3: conformal hyperbolic model from 2026-12-12-MERGE/hyp/M43 (11 marked points, 5 punctures)
+American English applied to 69 files
 About page not published (E96_INTRO != 1)
-cache-busting stamp 20261213133150
+cache-busting stamp 20261213135134
 mg0_1: Merge_{0,1} genus 0, 3 centres, 1 punctures (runs/2026-12-12-MERGE/pages)
 mg1_0: Merge_{1,0} genus 0, 3 centres, 1 punctures (runs/2026-12-12-MERGE/pages)
 mg0_2: Merge_{0,2} genus 0, 9 centres, 2 punctures (runs/2026-12-12-MERGE/pages)
@@ -78,3 +82,4 @@ mg2_2: Merge_{2,2} genus 0, 9 centres, 2 punctures (runs/2026-12-12-MERGE/pages)
 mg4_0: Merge_{4,0} genus 1, 1 centres, 6 punctures (runs/2026-12-12-MERGE/pages)
 mg2_3: Merge_{2,3} genus 0, 15 centres, 3 punctures (runs/2026-12-12-MERGE/pages)
 mg3_2: Merge_{3,2} genus 0, 7 centres, 3 punctures (runs/2026-12-12-MERGE/pages)
+mg3_3: Merge_{3,3} genus 1, 15 centres, 4 punctures (runs/2026-12-12-MERGE/pages)

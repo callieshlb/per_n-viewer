@@ -12,7 +12,17 @@
     "a = -1   b = 0",
     "check: orbit relation (chordal) 0.0e+00, merge (chordal) 0.0e+00"
    ],
-   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
   },
   {
    "label": "C4",
@@ -26,7 +36,17 @@
     "a = -2.618033989   b = 0",
     "check: orbit relation (chordal) 5.5e-40, merge (chordal) 0.0e+00"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -2.618033988749895,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
   },
   {
    "label": "C4",
@@ -40,7 +60,17 @@
     "a = -0.3819660113   b = 0",
     "check: orbit relation (chordal) 9.2e-41, merge (chordal) 0.0e+00"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -0.38196601125010515,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
   }
  ],
  "punctures": [
@@ -74,7 +104,17 @@
     "a = -1   b = 0",
     "check: orbit relation (chordal) 0.0e+00, merge (chordal) 0.0e+00"
    ],
-   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle"
+   "summary": "centre: c₁ = 0 has exact period 3 (f³(0) = 0); c₂ lands on its cycle",
+   "ab": [
+    [
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
   },
   {
    "label": "C4",
@@ -88,7 +128,17 @@
     "a = -2.618033989   b = 0",
     "check: orbit relation (chordal) 5.5e-40, merge (chordal) 0.0e+00"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -2.618033988749895,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
   },
   {
    "label": "C4",
@@ -102,7 +152,17 @@
     "a = -0.3819660113   b = 0",
     "check: orbit relation (chordal) 9.2e-41, merge (chordal) 0.0e+00"
    ],
-   "summary": "centre: c₁ = 0 has exact period 4"
+   "summary": "centre: c₁ = 0 has exact period 4",
+   "ab": [
+    [
+     -0.38196601125010515,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
   }
  ]
 }

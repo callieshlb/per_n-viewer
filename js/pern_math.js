@@ -408,6 +408,8 @@ var PM = (function () {
     if (kind === 'hyperbolic') { var y, x;
       if (id === 'mg4_2') { y = cdiv([1, 0], csub(b, [1.5, 0])); x = cmul(a, cmul(y, y)); }
       else if (id === 'mg5_0') { var s = cadd(a, b), y2; y = cdiv([1, 0], csub(s, [1.5, 0])); y2 = cmul(y, y); x = cscale(cmul(cmul(cmul(s, cadd(cadd(cmul(s, s), s), [1, 0])), a), cmul(y2, y2)), 16); }
+      else if (id === 'mg5_2') { y = b; x = a; }
+      else if (id === 'mg4_3') { y = cdiv([1, 0], csub(b, [1.5, 0])); x = cscale(cmul(cmul(cadd(b, [2, 0]), a), cmul(cmul(y, y), y)), 32); }   // M43: R2, y' = 1/(B - 3/2), x' = 32 (B + 2) A y'^3   // M52: the registered projection y = B, x = A (no R2)
       else return { msg: null, note: 'no chart for this disk page' };
       return { msg: { x: x, y: y, ab: [a, b] }, note: ' (the disk page shows the map; locating it in the disk is not available on these pages yet)' }; }
     if (D.genus === 0) { var n = Math.max(D.PA.length, D.QA.length), c = [];
