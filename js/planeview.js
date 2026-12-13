@@ -61,7 +61,7 @@ function PlaneView(host, opts) {
   self.rotCentre = function (t) { var w = self.toW(t), R = self.rot || [[1, 0], [0, 0], [0, 0], [1, 0]];
     var r0 = null; if (w === null && !self.rot) { var c0 = self.ctr; r0 = Math.hypot(c0[0], c0[1]) + self.upp*Math.hypot(W, H)/2; }   // inf of an unrotated view: frame the outside of the current view (|t| >= r0)
     self.setRot(mcomp(Tp(w), R)); if (w !== null) self.upp = self.upp/(1 + w[0]*w[0] + w[1]*w[1]); else if (r0) self.upp = 2/(r0*Math.max(50, Math.min(W, H))); self.ctr = [0, 0]; dirty = true; };
-  self.centerOn = function (t) { if (self.tor3d) { if (t && isFinite(t[0]) && isFinite(t[1])) self.torCentre(t); return; } if (self.sph) { self.rotCentre(t); return; } var w = self.toW(t); if (w === null) { self.rotCentre(null); return; } self.ctr = w.slice(); dirty = true; };   // the view moves (no rotation) unless t is at inf of the view; 3D: rotate t to the front
+  self.centerOn = function (t) { if (self.cyl) { var zq = self.cylZofT(t); if (zq) self.setCz(zq); return; } if (self.tor3d) { if (t && isFinite(t[0]) && isFinite(t[1])) self.torCentre(t); return; } if (self.sph) { self.rotCentre(t); return; } var w = self.toW(t); if (w === null) { self.rotCentre(null); return; } self.ctr = w.slice(); dirty = true; };   // the view moves (no rotation) unless t is at inf of the view; 3D: rotate t to the front
   // ---- 3D S^2 view (log.md "Part (b): the 3D S² view"): orthographic sphere of radius sphRho CSS px at the pane center; sphere point S = (q, sqrt(1 - |q|^2)),
   // w = q/(1 + Z) (stereographic from the back pole: front w = 0, limb |w| = 1, back w = inf). Same rotation state R; pan off, zoom = sphRho.
   self.sph = false; self.sphRho = null; self.rotLog = null;
@@ -161,6 +161,68 @@ function PlaneView(host, opts) {
     gl.uniform2f(U('tRr'), T.R, T.r); gl.uniform1f(U('tS'), torSc()*GW/Math.max(1, W)); gl.uniform2f(U('tW1'), T.W1[0], T.W1[1]); gl.uniform2f(U('tW2'), T.W2[0], T.W2[1]);
     gl.uniform1i(U('tConf'), T.conf ? 1 : 0); gl.uniform2f(U('tOff'), self.torOff[0], self.torOff[1]); gl.uniform1f(U('tPsi'), T.Ppsi); gl.uniform1f(U('tK'), T.k); };
   var shadeCv = null;
+  // ---- cylinder view (log.md "Conformal infinite-cylinder view"): a genus-0 curve with exactly 2 punctures p1, p2 is C* = C/2πiZ. M(t) = (t − p1)/(t − p2)
+  // (p2 = inf: t − p1), z = log M(t). cyl = 1: flat strip, pixel -> z = cz + ((sx − W/2) − i(sy − H/2))·cupp; cyl = 2: round cylinder radius 1 in R³,
+  // P(h, φ) = (h, sin φ, cos φ), view = Mc·P, orthographic ray along −z, near root, |h| <= L; z = cz + h + iφ. Then t = M^-1(exp z). The sphere rotation R is ignored.
+  self.cyl = 0; self.cylM = null; self.cz = [0, 0]; self.cupp = null; self.cylMc = null; self.cylS = null; self.cylL = 4; self.cylP = null;
+  var CYL_NZ = 1e-6, CYL_B0 = 0.45, wrapPi = function (y) { return y - TWO_PI*Math.round(y/TWO_PI); };
+  self.cylEntry = function () { var c = Math.cos(CYL_B0), s = Math.sin(CYL_B0); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  self.setCylinderData = function (p1, p2) {             // p2 null = inf
+    self.cylP = [p1.slice(), p2 ? p2.slice() : null];
+    self.cylM = p2 ? mnorm([[1, 0], C.neg(p1), [1, 0], C.neg(p2)]) : [[1, 0], C.neg(p1), [0, 0], [1, 0]]; self.cylMc = self.cylEntry(); };
+  self.cylZofT = function (t) { if (!self.cylM || isInf(t)) { if (self.cylM && isInf(t) && self.cylP[1]) { var w0 = mob(self.cylM, null); return w0 ? [Math.log(C.abs(w0)), Math.atan2(w0[1], w0[0])] : null; } return null; }
+    var w = mob(self.cylM, t); if (w === null) return null; var a = C.abs(w); if (!(a > 0) || !isFinite(a)) return null; return [Math.log(a), Math.atan2(w[1], w[0])]; };
+  self.cylTofZ = function (z) { var e = Math.exp(z[0]), w = [e*Math.cos(z[1]), e*Math.sin(z[1])]; if (!isFinite(e)) return null; return mob(minv(self.cylM), w); };
+  var cuppDef = function () { return TWO_PI/(0.8*Math.max(50, H)); };
+  var cylUpp = function () { return self.cupp || cuppDef(); };
+  var cylSc = function () { return self.cylS || Math.min(0.34*W/self.cylL, 0.3*H); };
+  self.cylScale = function () { return cylSc(); }; self.cylUppNow = function () { return cylUpp(); };
+  self.setCz = function (z) { self.cz = [z[0], wrapPi(z[1])]; dirty = true; };
+  self.cylHit = function (qx, qy) {                      // near hit of the view ray through q (view units): {s, h, phi, P} or null (miss / beyond the ends)
+    var M = self.cylMc, B = [qx*M[0][0] + qy*M[1][0], qx*M[0][1] + qy*M[1][1], qx*M[0][2] + qy*M[1][2]], D = M[2];
+    var A = D[1]*D[1] + D[2]*D[2], Bq = 2*(B[1]*D[1] + B[2]*D[2]), Cq = B[1]*B[1] + B[2]*B[2] - 1; if (!(A > 1e-14)) return null;
+    var disc = Bq*Bq - 4*A*Cq; if (!(disc >= 0)) return null; var sq = Math.sqrt(disc), qq = -0.5*(Bq + (Bq >= 0 ? sq : -sq)), r1 = qq/A, r2 = qq !== 0 ? Cq/qq : r1, s = Math.max(r1, r2);
+    var P = [B[0] + s*D[0], B[1] + s*D[1], B[2] + s*D[2]]; if (!(Math.abs(P[0]) <= self.cylL)) return null; if (!(D[1]*P[1] + D[2]*P[2] >= CYL_NZ)) return null;   // Amendment C4-A: strictly front-facing (n_z >= 1e-6)
+    return { s: s, h: P[0], phi: Math.atan2(P[1], P[2]), P: P }; };
+  self.cylNormalView = function (phi) { return mv(self.cylMc, [0, Math.sin(phi), Math.cos(phi)]); };
+  self.cylZOfScreen = function (sx, sy) {
+    if (self.cyl === 1) { var u = cylUpp(); return [self.cz[0] + (sx - W/2)*u, self.cz[1] - (sy - H/2)*u]; }
+    var S0 = cylSc(), hh = self.cylHit((sx - W/2)/S0, (H/2 - sy)/S0); if (!hh) return null; return [self.cz[0] + hh.h, self.cz[1] + hh.phi]; };
+  self.cylScreenOfZ = function (z, noVis) {              // flat: the translate nearest the screen center; 3D: null unless on the visible piece
+    if (self.cyl === 1) { var u = cylUpp(), y = self.cz[1] + wrapPi(z[1] - self.cz[1]); return [W/2 + (z[0] - self.cz[0])/u, H/2 - (y - self.cz[1])/u]; }
+    var h = z[0] - self.cz[0], ph = wrapPi(z[1] - self.cz[1]); if (!(Math.abs(h) <= self.cylL)) return null;
+    var v = mv(self.cylMc, [h, Math.sin(ph), Math.cos(ph)]), S0 = cylSc();
+    if (!(self.cylMc[2][1]*Math.sin(ph) + self.cylMc[2][2]*Math.cos(ph) >= CYL_NZ)) return null;   // Amendment C4-A: the same front-facing test as cylHit
+    if (!noVis) { var hit = self.cylHit(v[0], v[1]); if (!hit || Math.abs(hit.s - v[2]) > 1e-7) return null; }
+    return [W/2 + S0*v[0], H/2 - S0*v[1]]; };
+  self.cylScreens = function (t) {                       // flat: every visible 2πi-translate of t's z
+    var z = self.cylZofT(t); if (!z || self.cyl !== 1) return []; var u = cylUpp(), out = [], x = W/2 + (z[0] - self.cz[0])/u; if (x < -10 || x > W + 10) return out;
+    var k0 = Math.floor((self.cz[1] - (H/2 + 10)*u - z[1])/TWO_PI), k1 = Math.ceil((self.cz[1] + (H/2 + 10)*u - z[1])/TWO_PI);
+    for (var k = k0; k <= k1; k++) { var y = H/2 - (z[1] + TWO_PI*k - self.cz[1])/u; if (y >= -10 && y <= H + 10) out.push([x, y]); } return out; };
+  self.setCylMode = function (m) { m = self.cylM ? (+m || 0) : 0; if (m === self.cyl) return; self.cyl = m; dirty = true; if (self.onCyl) self.onCyl(m); };
+  self.cylReset = function () { if (self.cylDefault) self.cz = self.cylDefault.slice(); self.cupp = null; self.cylS = null; self.cylMc = self.cylEntry(); dirty = true; };
+  self.cylDrag = function (dx, dy) {                     // rotation about the view axis (dy, dx, 0)/|d| by |d|/(1.5 Sc)
+    var L = Math.hypot(dx, dy); if (!(L > 0)) return; var ang = L/(1.5*cylSc()), n = [dy/L, dx/L, 0], c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+    var Q = [[c + n[0]*n[0]*t, n[0]*n[1]*t - n[2]*s, n[0]*n[2]*t + n[1]*s], [n[1]*n[0]*t + n[2]*s, c + n[1]*n[1]*t, n[1]*n[2]*t - n[0]*s], [n[2]*n[0]*t - n[1]*s, n[2]*n[1]*t + n[0]*s, c + n[2]*n[2]*t]];
+    var M = self.cylMc; self.cylMc = mnormO([0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return Q[i][0]*M[0][j] + Q[i][1]*M[1][j] + Q[i][2]*M[2][j]; }); })); dirty = true; };
+  self.setCylRot = function (M) { self.cylMc = M ? mnormO(M) : self.cylEntry(); dirty = true; };
+  self.cylSlide = function (dx, dy) { var S0 = cylSc(); self.setCz([self.cz[0] - dx/S0, self.cz[1] + dy/S0]); };          // the surface follows the cursor (entry rotation)
+  self.cylPan = function (dx, dy) { var u = cylUpp(); self.setCz([self.cz[0] - dx*u, self.cz[1] + dy*u]); };
+  var cylZoom = function (f, sx, sy) {
+    if (self.cyl === 2) { self.cylS = Math.min(200*Math.min(W, H), Math.max(0.05*Math.min(W, H)/self.cylL, cylSc()*f)); dirty = true; return; }
+    var b = sx === undefined ? null : self.cylZOfScreen(sx, sy); self.cupp = Math.min(3*TWO_PI/Math.max(50, H), Math.max(1e-7, cylUpp()/f));
+    if (b) { var a = self.cylZOfScreen(sx, sy); self.setCz([self.cz[0] + b[0] - a[0], self.cz[1] + b[1] - a[1]]); } dirty = true; };
+  self.cylZoom = cylZoom;
+  self.cylUniforms = function (gl, U, GW) { gl.uniform1i(U('cyl'), self.cyl); if (!self.cyl) return; var Q = minv(self.cylM), s = GW/Math.max(1, W);
+    gl.uniform2f(U('cA'), Q[0][0], Q[0][1]); gl.uniform2f(U('cB'), Q[1][0], Q[1][1]); gl.uniform2f(U('cC'), Q[2][0], Q[2][1]); gl.uniform2f(U('cD'), Q[3][0], Q[3][1]);
+    gl.uniform2f(U('cz'), self.cz[0], self.cz[1]); gl.uniform1f(U('cupp'), cylUpp()/s); gl.uniform1f(U('cS'), cylSc()*s); gl.uniform1f(U('cL'), self.cylL);
+    var M = self.cylMc; gl.uniform3f(U('cM0'), M[0][0], M[0][1], M[0][2]); gl.uniform3f(U('cM1'), M[1][0], M[1][1], M[1][2]); gl.uniform3f(U('cM2'), M[2][0], M[2][1], M[2][2]); };
+  function cylShade(g, step) {                           // depth cue on the overlay: Lambert mask + a fade over the last unit at each end (GL colors untouched)
+    var nx = Math.ceil(W/step), ny = Math.ceil(H/step); if (!shadeCv) shadeCv = document.createElement('canvas'); shadeCv.width = nx; shadeCv.height = ny;
+    var sc = shadeCv.getContext('2d'), im = sc.createImageData(nx, ny), Lx = -0.42, Ly = 0.52, Lz = 0.74, Ln = Math.hypot(Lx, Ly, Lz), S0 = cylSc();
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { var sx = (i + 0.5)*step, sy = (j + 0.5)*step, h = self.cylHit((sx - W/2)/S0, (H/2 - sy)/S0); if (!h) continue;
+      var n = self.cylNormalView(h.phi), l = Math.max(0, (n[0]*Lx + n[1]*Ly + n[2]*Lz)/Ln), f = Math.max(0, Math.abs(h.h) - (self.cylL - 1)), a = 1 - (1 - 0.5*(1 - l))*(1 - 0.75*f), o = 4*(j*nx + i); im.data[o + 3] = Math.round(255*a); }
+    sc.putImageData(im, 0, 0); g.save(); g.imageSmoothingEnabled = true; g.drawImage(shadeCv, 0, 0, nx*step, ny*step); g.restore(); }
   function torShade(g, step) {                           // depth cue on the overlay: Lambert mask (GL colors untouched)
     var nx = Math.ceil(W/step), ny = Math.ceil(H/step); if (!shadeCv) shadeCv = document.createElement('canvas'); shadeCv.width = nx; shadeCv.height = ny;
     var sc = shadeCv.getContext('2d'), im = sc.createImageData(nx, ny), Lx = -0.42, Ly = 0.52, Lz = 0.74, Ln = Math.hypot(Lx, Ly, Lz), S0 = torSc();
@@ -168,16 +230,18 @@ function PlaneView(host, opts) {
       var n = self.torNormalView(h.x), l = Math.max(0, (n[0]*Lx + n[1]*Ly + n[2]*Lz)/Ln), o = 4*(j*nx + i); im.data[o + 3] = Math.round(255*0.5*(1 - l)); }
     sc.putImageData(im, 0, 0); g.save(); g.imageSmoothingEnabled = true; g.drawImage(shadeCv, 0, 0, nx*step, ny*step); g.restore(); }
   this.toScreen = function (p) {
+    if (self.cyl) { var zc = self.cylZofT(p); if (!zc) return [NaN, NaN]; return self.cylScreenOfZ(zc) || [NaN, NaN]; }
     if (self.tor3d) { if (!p || !isFinite(p[0]) || !isFinite(p[1])) return [NaN, NaN]; return self.torScreenOfU(p) || [NaN, NaN]; }
     if (self.sph) { var w3 = self.toW(p); if (w3 === null) return p === null ? null : [NaN, NaN]; var s3 = self.screenOfW(w3); return s3 || (p === null ? null : [NaN, NaN]); }
     if (self.rot || isInf(p)) { var w = self.toW(p); if (w === null) return p === null ? null : [Infinity, Infinity]; return [W/2 + (w[0] - self.ctr[0])/self.upp, H/2 - (w[1] - self.ctr[1])/self.upp]; }
     return [W/2 + (p[0] - self.ctr[0])/self.upp, H/2 - (p[1] - self.ctr[1])/self.upp]; };
   this.toPlane = function (sx, sy) {
+    if (self.cyl) { var zp = self.cylZOfScreen(sx, sy); if (!zp) return [NaN, NaN]; var tp = self.cylTofZ(zp); return tp === null ? [Infinity, Infinity] : tp; }
     if (self.tor3d) { var u3 = self.torUOfScreen(sx, sy); return u3 || [NaN, NaN]; }
     if (self.sph) { var w3 = self.wOfScreen(sx, sy); if (!w3) return [NaN, NaN]; var t3 = self.fromW(w3); return t3 === null ? [Infinity, Infinity] : t3; }
     var w = [self.ctr[0] + (sx - W/2)*self.upp, self.ctr[1] - (sy - H/2)*self.upp]; if (!self.rot) return w; var t = mob(minv(self.rot), w); return t === null ? [Infinity, Infinity] : t; };
   // Rinv for the shader (pixel w -> chart t); identity -> rotOn 0
-  self.rotUniforms = function (gl, U) { gl.uniform1i(U('rotOn'), self.rot ? 1 : 0); if (self.rot) { var Q = minv(self.rot); gl.uniform2f(U('rA'), Q[0][0], Q[0][1]); gl.uniform2f(U('rB'), Q[1][0], Q[1][1]); gl.uniform2f(U('rC'), Q[2][0], Q[2][1]); gl.uniform2f(U('rD'), Q[3][0], Q[3][1]); } };
+  self.rotUniforms = function (gl, U) { gl.uniform1i(U('rotOn'), self.rot && !self.cyl ? 1 : 0); if (self.rot && !self.cyl) { var Q = minv(self.rot); gl.uniform2f(U('rA'), Q[0][0], Q[0][1]); gl.uniform2f(U('rB'), Q[1][0], Q[1][1]); gl.uniform2f(U('rC'), Q[2][0], Q[2][1]); gl.uniform2f(U('rD'), Q[3][0], Q[3][1]); } };
   this.size = function () { return [W, H, dpr]; };
   function render() {
     var q = interacting ? 0.4 : 1, GW = Math.max(1, Math.round(W*dpr*q)), GH = Math.max(1, Math.round(H*dpr*q));
@@ -186,7 +250,7 @@ function PlaneView(host, opts) {
     gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), self.ctr[0], self.ctr[1]); gl.uniform1f(U('upp'), self.upp*W/Math.max(1, GW)*1);
     gl.uniform1i(U('maxIt'), interacting ? Math.min(self.maxIt, 150) : self.maxIt); gl.uniform1f(U('delta'), self.delta); gl.uniform1f(U('tolP'), self.tolP);
     gl.uniform1i(U('bands'), self.bands ? 1 : 0); gl.uniform1i(U('plain'), self.plain ? 1 : 0); gl.uniform1i(U('perCol'), self.perCol ? 1 : 0);
-    self.rotUniforms(gl, U); gl.uniform1i(U('sph'), self.sph ? 1 : 0); if (self.sph) gl.uniform1f(U('sphR'), rho()*GW/Math.max(1, W)); if (self.tor) self.torUniforms(gl, U, GW);
+    self.rotUniforms(gl, U); gl.uniform1i(U('sph'), self.sph ? 1 : 0); if (self.sph) gl.uniform1f(U('sphR'), rho()*GW/Math.max(1, W)); if (self.tor) self.torUniforms(gl, U, GW); self.cylUniforms(gl, U, GW);
     self.setUniforms(gl, U);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     var g = self.overlay; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -194,6 +258,7 @@ function PlaneView(host, opts) {
       gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.35)');
       g.fillStyle = gr; g.beginPath(); g.arc(W/2, H/2, R0, 0, 2*Math.PI); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.stroke(); }
     if (self.tor3d) torShade(g, interacting ? 8 : 3);
+    if (self.cyl === 2) cylShade(g, interacting ? 8 : 3);
     self.drawOverlay(g, W, H);
     if (rect) { g.setLineDash([5, 4]); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]), Math.abs(rect[2] - rect[0]), Math.abs(rect[3] - rect[1]));
       g.strokeStyle = '#000'; g.lineDashOffset = 4.5; g.strokeRect(Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]), Math.abs(rect[2] - rect[0]), Math.abs(rect[3] - rect[1])); g.setLineDash([]); g.lineDashOffset = 0; }
@@ -204,14 +269,16 @@ function PlaneView(host, opts) {
   var down = null, last = null, moved = 0, pts = new Map(), pinch0 = null;
   var rect = null, rotating = false;                // Shift + drag: zoom to the dragged rectangle (2026-11-11)
   gc.addEventListener('pointerdown', function (e) { pts.set(e.pointerId, [e.clientX, e.clientY]); gc.setPointerCapture(e.pointerId);
-    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; self._slide = (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey && !self.sph && !self.tor3d) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
+    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; self._slide = (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey && !self.sph && !self.tor3d && !self.cyl) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
   gc.addEventListener('pointermove', function (e) {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
-      if (pinch0) { if (self.tor3d) torZoom(d/pinch0); else if (self.sph) self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*d/pinch0)); else { pushView(true); self.upp *= pinch0/d; } dirty = true; poke(); } pinch0 = d; return; }
+      if (pinch0) { if (self.cyl) cylZoom(d/pinch0); else if (self.tor3d) torZoom(d/pinch0); else if (self.sph) self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*d/pinch0)); else { pushView(true); self.upp *= pinch0/d; } dirty = true; poke(); } pinch0 = d; return; }
     if (!down) return;
     if (rect) { var r1 = gc.getBoundingClientRect(); rect[2] = e.clientX - r1.left; rect[3] = e.clientY - r1.top; moved = 99; dirty = true; return; }
     moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
+    if (self.cyl === 1) { self.cylPan(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; poke(); return; }   // flat cylinder: drag scrolls along and around (Im z wraps)
+    if (self.cyl === 2) { if (moved > 4) { if (self._slide) self.cylSlide(e.clientX - last[0], e.clientY - last[1]); else self.cylDrag(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; poke(); } return; }   // 3D cylinder: drag rotates, Cmd/Ctrl-drag slides
     if (self.tor3d) { if (moved > 4) { if (self._slide) self.torSlide(e.clientX - last[0], e.clientY - last[1]); else self.torDrag(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; poke(); } return; }   // ⌘/Ctrl-drag slides the surface around the torus (owner 2026-12-13)   // 3D torus: drag rotates the embedding
     if (rotating || self.sph) { if (moved > 4) { var rr = gc.getBoundingClientRect(); self.rotDrag([last[0] - rr.left, last[1] - rr.top], [e.clientX - rr.left, e.clientY - rr.top]); last = [e.clientX, e.clientY]; dirty = true; poke(); } return; }   // Cmd / Ctrl + drag: rotate the sphere
     self.ctr[0] -= (e.clientX - last[0])*self.upp; self.ctr[1] += (e.clientY - last[1])*self.upp; last = [e.clientX, e.clientY];
@@ -228,8 +295,8 @@ function PlaneView(host, opts) {
       if (rw > 8 && rh > 8) { pushView(false); self.ctr = self.toPlane((rc[0] + rc[2])/2, (rc[1] + rc[3])/2); self.upp *= Math.max(rw/W, rh/H); poke(); } return; }
     if (!wasDown || moved > 4) return;
     var r = gc.getBoundingClientRect();
-    if (e.metaKey || e.ctrlKey) { if (!self.sph && !self.tor3d) self.undoZoom(); return; }      // Command (or Ctrl) + click: undo the last zoom / unzoom; no pick
-    var pk = self.toPlane(e.clientX - r.left, e.clientY - r.top); if ((self.sph || self.tor3d) && !(isFinite(pk[0]) || isInf(pk))) return;   // 3D: a click off the sphere picks nothing
+    if (e.metaKey || e.ctrlKey) { if (!self.sph && !self.tor3d && !self.cyl) self.undoZoom(); return; }      // Command (or Ctrl) + click: undo the last zoom / unzoom; no pick
+    var pk = self.toPlane(e.clientX - r.left, e.clientY - r.top); if ((self.sph || self.tor3d || self.cyl) && !(isFinite(pk[0]) || isInf(pk))) return;   // 3D: a click off the sphere picks nothing
     self.onPick(pk, [e.clientX - r.left, e.clientY - r.top]); });
   // hotkeys (2026-11-10): z = zoom in, x = zoom out, at the cursor; self.mouse = plane point under the cursor
   self.mouse = null; var lastXY = null;
@@ -237,12 +304,14 @@ function PlaneView(host, opts) {
   gc.addEventListener('pointerleave', function () { lastXY = null; self.mouse = null; });
   window.addEventListener('keydown', function (e) {
     if (!lastXY || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || (e.key !== 'z' && e.key !== 'x')) return;
+    if (self.cyl) { cylZoom(e.key === 'z' ? 1.6 : 1/1.6, lastXY[0], lastXY[1]); poke(); return; }
     if (self.tor3d) { torZoom(e.key === 'z' ? 1.6 : 1/1.6); poke(); return; }
     if (self.sph) { self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*(e.key === 'z' ? 1.6 : 1/1.6))); dirty = true; poke(); return; }
     pushView(false); var before = self.toPlane(lastXY[0], lastXY[1]); self.upp *= e.key === 'z' ? 1/1.6 : 1.6; self.upp = Math.min(10, Math.max(1e-7, self.upp));
     var after = self.toPlane(lastXY[0], lastXY[1]); self.ctr[0] += before[0] - after[0]; self.ctr[1] += before[1] - after[1]; dirty = true; poke(); });
   gc.addEventListener('wheel', function (e) { e.preventDefault();
     var dY = e.deltaY*(e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);   // Firefox: deltaMode 1 = lines (2026-11-25, Firefox)
+    if (self.cyl) { var rq = gc.getBoundingClientRect(); cylZoom(Math.exp(-dY*0.0015), e.clientX - rq.left, e.clientY - rq.top); poke(); return; }
     if (self.tor3d) { torZoom(Math.exp(-dY*0.0015)); poke(); return; }
     if (self.sph) { self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*Math.exp(-dY*0.0015))); dirty = true; poke(); return; }
     pushView(true); var r = gc.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, before = self.toPlane(sx, sy);

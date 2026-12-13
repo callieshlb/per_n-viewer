@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261213135134').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213190402').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261213135134').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261213190402').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -23,6 +23,7 @@
   function paneKey(key) {
     if (parent !== window && (/^[0-9PM?\[\]]$/.test(key) || key === 'Escape')) { parent.postMessage({ e96: 'nav', key }, '*'); return key !== 'Escape'; }   // curve navigation keys go to the shell (owner 2026-12-13)
     if (key === 's') { if (parent !== window) { parent.postMessage({ e96: 'key', key: 's' }, '*'); return true; } if (sph3d()) return true; }   // in the shell, the shell decides which pane (the one under the mouse)
+    if (key === 'n') { const el = $('rcyl'); if (el) { el.value = String((+el.value + 1) % 3); el.dispatchEvent(new Event('change')); } return true; }   // cylinder off / flat / 3D (genus 0, 2 punctures)
     if ((E.preper || E.mg) && 'bgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
     if (key === 'e' && $('raybox') && $('raybox').style.display !== 'none') { $('side').classList.remove('min'); $('minb').textContent = '–'; $('raybox').open = true; window.focus(); $('rayin').focus(); $('rayin').select(); return true; }   // e: external ray prompt where the ray tool exists (Per_1; owner 2026-12-13); Enter draws
     if (PKEY[key]) { const el = $(PKEY[key]); if (!el || el.style.display === 'none') return true; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
@@ -32,7 +33,7 @@
     return false;
   }
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (paneKey(e.key)) e.preventDefault(); });
-  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepabGf'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d') sph3d(); });
+  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepabGfn'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d') sph3d(); });
   window.E96TEST_btName = nm => { const b = (BT || []).find(q => q.name === nm); return b ? b.p : null; };
   window.E96TEST_bt = pk => { if (!BT || !BT.length) return null; let b = BT[0]; if (pk) b = BT.reduce((u, v) => Math.hypot(v.p[0] - pk[0], v.p[1] - pk[1]) < Math.hypot(u.p[0] - pk[0], u.p[1] - pk[1]) ? v : u); pv.centerOn(b.p); pv.redraw(); return pv.toScreen(b.p); };
   window.E96TEST_view = () => ({ ctr: pv.ctr, upp: pv.upp });
@@ -120,6 +121,7 @@
     if (opt.ml && opt.sl) { g.font = '500 11px system-ui'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.label, s[0] + 8, s[1]); g.fillStyle = c; g.fillText(m.label, s[0] + 8, s[1]); } }
   function drawOverlay(g, W, H) {
     if (pv.tor3d) { drawOverlayTorus(g, W, H); return; }
+    if (pv.cyl) { drawOverlayCyl(g, W, H); return; }
     const offs = torus ? lattice(W, H) : [[0, 0]];
     if (torus && opt.sm) {                    // seams: the fundamental rectangle's edges
       g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.setLineDash([5, 4]);
@@ -279,6 +281,33 @@
       g.fillStyle = '#ffe600'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
       if (opt.ml) { g.font = '600 12px system-ui'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(mk.label, s[0] + 9, s[1]); g.fillStyle = '#ffe600'; g.fillText(mk.label, s[0] + 9, s[1]); } }
     if (picked) { const s = pv.toScreen(picked); if (fin(s)) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(s[0] - 9, s[1]); g.lineTo(s[0] + 9, s[1]); g.moveTo(s[0], s[1] - 9); g.lineTo(s[0], s[1] + 9); g.stroke(); } }
+  }
+  // cylinder views (log.md "Conformal infinite-cylinder view"): markers at their z (flat: every visible 2πi-translate); punctures are the two ends, not drawn
+  function drawOverlayCyl(g, W, H) {
+    DRAWN = []; const fin = s => s && isFinite(s[0]) && isFinite(s[1]), scr = q => pv.cyl === 1 ? pv.cylScreens(q) : (s => fin(s) ? [s] : [])(pv.toScreen(q));
+    const lab = (t, x, y, al) => { g.font = '600 12px system-ui'; g.textBaseline = 'middle'; const tw = g.measureText(t).width; x = al === 'left' ? Math.max(6, Math.min(x, W - tw - 6)) : Math.min(W - 6, Math.max(x, tw + 6)); y = Math.max(10, Math.min(H - 10, y)); g.textAlign = al; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, x, y); g.fillStyle = '#ffd0d8'; g.fillText(t, x, y); g.textAlign = 'left'; };
+    const PN = E.param || 't';
+    if (pv.cyl === 1) { const u = pv.cylUppNow(), cz = pv.cz; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.setLineDash([5, 4]);   // the seam Im z = ±π (+2πk)
+      for (let k = Math.floor((cz[1] - H*u - Math.PI)/(2*Math.PI)); k <= Math.ceil((cz[1] + H*u - Math.PI)/(2*Math.PI)); k++) { const y = H/2 - (Math.PI + 2*Math.PI*k - cz[1])/u; if (y < 0 || y > H) continue; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      g.setLineDash([]); lab(`← to puncture p₁ (${PN} = ${CYLP.s1})`, 8, H - 14, 'left'); lab(`to puncture p₂ (${PN} = ${CYLP.s2}) →`, W - 8, H - 14, 'right'); }
+    else { const M = pv.cylMc, S0 = pv.cylScale(), L = pv.cylL;
+      for (const [sg, nm, val] of [[-1, 'p₁', CYLP.s1], [1, 'p₂', CYLP.s2]]) { const x = W/2 + S0*sg*L*M[0][0], y = H/2 - S0*sg*L*M[1][0], dx = sg*M[0][0], dy = -sg*M[1][0], dl = Math.hypot(dx, dy) || 1;
+        const lx = x + 16*dx/dl, ly = y + 16*dy/dl; if (dx >= 0) lab(`→ puncture ${nm} (${PN} = ${val})`, lx, ly, 'left'); else lab(`puncture ${nm} (${PN} = ${val}) ←`, lx, ly, 'right'); } }
+    if (opt.mk) { g.font = '600 12px system-ui'; g.textBaseline = 'middle';
+      for (const m of markers) { if (m.kind === 'puncture') continue; if (E.mg && !opt.om) continue; if (isInfP(m.p) && !(CYLP && CYLP.p2)) continue;
+        for (const s of scr(isInfP(m.p) ? null : m.p)) { DRAWN.push({ label: m.label, kind: m.kind, p: isInfP(m.p) ? null : m.p, s });
+          if (m.kind === 'special') { shapeMark(g, s, m); continue; }
+          g.beginPath(); g.arc(s[0], s[1], 5, 0, 2*Math.PI); g.fillStyle = E.n >= 5 && m.label === String(2**(E.n - 1)) ? '#b388ff' : '#fff'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
+          if (opt.ml) { g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.label, s[0] + 8, s[1]); g.fillStyle = '#fff'; g.fillText(m.label, s[0] + 8, s[1]); } } } }
+    if (BTON && BT) for (const b of BT) for (const s of scr(b.p)) {
+      g.beginPath(); g.moveTo(s[0], s[1] - 5); g.lineTo(s[0] + 5, s[1]); g.lineTo(s[0], s[1] + 5); g.lineTo(s[0] - 5, s[1]); g.closePath(); g.fillStyle = '#00e5ff'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1; g.stroke();
+      if (opt.ml) { g.font = '500 10px system-ui'; g.textBaseline = 'middle'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(b.name, s[0] + 7, s[1]); g.fillStyle = '#9ff3ff'; g.fillText(b.name, s[0] + 7, s[1]); } }
+    for (const mk of MARKS) for (const s of scr(mk.p)) {
+      if (mk.vein) { g.beginPath(); g.arc(s[0], s[1], 3.2, 0, 2*Math.PI); g.fillStyle = '#ffe600'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1; g.stroke(); continue; }
+      g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 3 : 7, t = -Math.PI/2 + k*Math.PI/5; g.lineTo(s[0] + r*Math.cos(t), s[1] + r*Math.sin(t)); } g.closePath();
+      g.fillStyle = '#ffe600'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
+      if (opt.ml) { g.font = '600 12px system-ui'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(mk.label, s[0] + 9, s[1]); g.fillStyle = '#ffe600'; g.fillText(mk.label, s[0] + 9, s[1]); } }
+    if (picked) for (const s of scr(isInfP(picked) ? null : picked)) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(s[0] - 9, s[1]); g.lineTo(s[0] + 9, s[1]); g.moveTo(s[0], s[1] - 9); g.lineTo(s[0], s[1] + 9); g.stroke(); }
   }
   // ---- Per_1: the centers of period n (poly_info_n{n}.json from poly_info_n.py; n = 1 is c = 0)
   // Misiurewicz (k, n) (REGISTRATION addendum (ad)): data/misiurewicz_kn.json
@@ -453,11 +482,11 @@
     drawOverlay,
     onPick: (p, s) => {
       if (BTON && BT) { const [W0, H0] = pv.size(); for (const o of torus ? lattice(W0, H0) : [[0, 0]]) for (const b of BT) { const q = pv.toScreen([b.p[0] + o[0], b.p[1] + o[1]]);
-          if (Math.hypot(q[0] - s[0], q[1] - s[1]) < 9) { picked = b.p; pv.redraw(); $('card').style.display = 'none'; let x = null, y = null; if (torus) { const P = PM.torusXY(b.p); x = P.x; y = P.y; }
+          if ((pv.cyl === 1 ? pv.cylScreens(b.p) : [q]).some(q2 => Math.hypot(q2[0] - s[0], q2[1] - s[1]) < 9)) { picked = b.p; pv.redraw(); $('card').style.display = 'none'; let x = null, y = null; if (torus) { const P = PM.torusXY(b.p); x = P.x; y = P.y; }
             const tt = triangles(b); pv.redraw(); parent.postMessage({ e96: 'param', model: id, p: b.p, x, y, label: `bitransitive center (ω = a${b.slot})`, marker: { kind: 'bitrans', label: 'bt', slot: b.slot, src: b.src, title: `bitransitive center ${b.name}: ω = a${b.slot}`, lines: [tt] } }, '*'); return; } } }
       let best = null, bd = 12;
       if (opt.mk) { const [W, H] = pv.size(); for (const o of torus ? lattice(W, H) : [[0, 0]]) for (const m of markers) {
-        const q = pv.toScreen([m.p[0] + o[0], m.p[1] + o[1]]), d = Math.hypot(q[0] - s[0], q[1] - s[1]); if (d < bd) { bd = d; best = { m, o }; } } }
+        const P = [m.p[0] + o[0], m.p[1] + o[1]]; for (const q of pv.cyl === 1 ? pv.cylScreens(P) : [pv.toScreen(P)]) { const d = Math.hypot(q[0] - s[0], q[1] - s[1]); if (d < bd) { bd = d; best = { m, o }; } } } }
       if (E.rays) for (const m of MISV) { const q = pv.toScreen(m.p), d = Math.hypot(q[0] - s[0], q[1] - s[1]); if (d < bd) { bd = d; best = { m, o: [0, 0] }; } }
       if (E.rays) for (const m of PERN) { if ($('pertun').checked && !m.tuned) continue; const q = pv.toScreen(m.p), d = Math.hypot(q[0] - s[0], q[1] - s[1]); if (d < bd) { bd = d; best = { m, o: [0, 0] }; } }
       if (E.rays && !best) { const r = hitPerRay(s); if (r) best = { m: r, o: [0, 0] }; }
@@ -477,6 +506,14 @@
   $('del').oninput = e => { pv.delta = Math.pow(10, +e.target.value); $('delv').textContent = pv.delta.toExponential(0); pv.redraw(); };
   $('globe').onclick = () => parent.postMessage({ e96: 'globe', m: id, title: E.short }, '*');
   $('home').onclick = () => { if (torus) { pv.setTorRot(null); pv.torS = null; } pv.setRot(null); pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };   // also resets the sphere rotation
+  // cylinder view (log.md "Conformal infinite-cylinder view"): genus-0 pages whose census has exactly 2 puncture markers (and info says 2); p1 = the first finite one
+  const CYLP = (() => { if (!SPH || C.punctures.length !== 2 || !(E.info && E.info.punctures === 2)) return null; const P = C.punctures.map(q => q.p || null), i1 = P[0] ? 0 : 1, p1 = P[i1], p2 = P[1 - i1]; if (!p1) return null;
+    const f6 = q => { if (!q) return '∞'; const r = v => String(+v.toPrecision(6)).replace('-', '−'); return Math.abs(q[1]) < 1e-15 ? r(q[0]) : `${r(q[0])} ${q[1] < 0 ? '−' : '+'} ${r(Math.abs(q[1]))}i`; };
+    return { p1: p1.slice(), p2: p2 ? p2.slice() : null, s1: f6(p1), s2: f6(p2) }; })();
+  if (CYLP) { pv.setCylinderData(CYLP.p1, CYLP.p2);
+    let ts = E.view.ctr.slice(), fb = false; if (!pv.cylZofT(ts)) { ts = [ts[0], ts[1] + 0.25*pv.size()[1]*E.view.upp]; fb = true; } pv.cylDefault = pv.cylZofT(ts); if (fb) pv.cylDefault[1] = 0;   // Amendment C4-A (c): fallback center -> Im cz = 0 (real axis faces the viewer)
+    pv.cz = pv.cylDefault.slice(); }
+  window.E96TEST_cylp = () => CYLP;
   if (SPH) { const box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'rotbox';
     box.innerHTML = '<b>Sphere</b> <label title="draw the plane on the round sphere S² (drag rotates it; the same rotation as the flat view)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
@@ -485,13 +522,28 @@
     const kb = document.createElement('label'); kb.title = 'keep the sphere view (3D on/off, rotation, 3D zoom) when you switch to another genus-0 curve'; kb.style.marginLeft = '6px';
     kb.innerHTML = '<input type="checkbox" id="rkeep"> keep view across curves (y)'; $('rrst').after(kb);
     const KK = 'e96keepSphere', ss = { get() { try { return JSON.parse(sessionStorage.getItem(KK) || 'null'); } catch (e) { return null; } }, set(v) { try { sessionStorage.setItem(KK, JSON.stringify(v)); } catch (e) {} } };
-    const keepSave = () => { if (!$('rkeep').checked) return; ss.set({ on: true, sph: !!pv.sph, rot: pv.rot, rho: pv.sphRho }); };
+    const keepSave = () => { if (!$('rkeep').checked) return; const o0 = ss.get() || {}; ss.set({ on: true, sph: !!pv.sph, rot: pv.rot, rho: pv.sphRho, cyl: CYLP ? pv.cyl : (o0.cyl || 0), cylMc: CYLP ? pv.cylMc : (o0.cylMc || null) }); };   // cylinder: saved where it exists, carried over elsewhere
     const k0 = ss.get();
     if (k0 && k0.on) { $('rkeep').checked = true; if (k0.rot) pv.setRot(k0.rot); if (k0.rho) pv.sphRho = k0.rho; if (k0.sph) { $('r3d').checked = true; pv.setSphere(true); } pv.redraw(); }
     $('rkeep').onchange = e => { if (e.target.checked) keepSave(); else ss.set({ on: false }); };
     window.addEventListener('pagehide', keepSave); setInterval(keepSave, 700);
     window.addEventListener('keydown', e => { if (e.key !== 'y' || e.metaKey || e.ctrlKey || e.altKey || (e.target.tagName === 'INPUT' && e.target.type === 'text')) return; e.preventDefault(); const el = $('rkeep'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); });
-    window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && d.key === 'y') { const el = $('rkeep'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); } }); }
+    window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && d.key === 'y') { const el = $('rkeep'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); } });
+    if (CYLP) { const PN = E.param || 't', cb = document.createElement('div'); cb.id = 'cylbox'; cb.style.marginTop = '4px';
+      cb.innerHTML = `<b>Cylinder</b> <select id="rcyl" title="the curve minus its two punctures, drawn conformally as an infinite cylinder (n)"><option value="0">off</option><option value="1">flat</option><option value="2">3D</option></select> (n) <button id="crst" title="back to the default cylinder view">reset cylinder</button> <button id="cspin" title="keep sliding the surface around the cylinder; press again to stop">⟳ around</button>`
+        + `<div class="sub" id="cylhon">conformal: the curve minus its 2 punctures is ℂ*, drawn as the cylinder ℂ/2πiℤ via z = log((${PN} − p₁)/(${PN} − p₂)), p₁ = ${CYLP.s1}, p₂ = ${CYLP.s2}${CYLP.p2 ? '' : ' (so z = log(' + PN + ' − p₁))'}. Re z runs along the axis, Im z around it; the flat strip and the round cylinder are both exact (angles and the flat metric are true).</div>`
+        + `<div class="sub">Flat: drag scrolls along and around (Im z wraps; dashed line: the seam Im z = ±π), the wheel zooms. 3D: drag rotates, ⌘/Ctrl-drag slides along and around; a piece of length 8 is shown. The 2 punctures are NOT on the cylinder: they are its two ends (Re z → −∞ is p₁, Re z → +∞ is p₂). Markers, matings and bitransitive centers are drawn; real circles, rays, edges and webs only in the sphere views.</div>`;
+      box.appendChild(cb);
+      $('legend').innerHTML += `<span class="sw" style="background:#e8173a"></span><span>cylinder views: the 2 punctures are the cylinder's two ends, not points on it</span>`;
+      pv.onCyl = m => { $('rcyl').value = String(m); if (m && pv.sph) { $('r3d').checked = false; pv.setSphere(false); } };
+      $('rcyl').onchange = e => { pv.setCylMode(+e.target.value); pv.redraw(); };
+      const r3dCh = $('r3d').onchange; $('r3d').onchange = e => { if (e.target.checked && pv.cyl) pv.setCylMode(0); r3dCh(e); };
+      $('crst').onclick = () => { pv.cylReset(); pv.redraw(); };
+      const spin = { on: false, t: 0 }, PER = 24000;   // auto-slide around the axis: one turn in about 24 s (as the torus buttons)
+      const spinStep = ts => { if (!spin.on) { spin.t = 0; return; } if (!spin.t) spin.t = ts; if (pv.cyl && ts - spin.t >= 50) { const d = Math.min(200, ts - spin.t)/PER; pv.setCz([pv.cz[0], pv.cz[1] + 2*Math.PI*d]); pv.poke(); spin.t = ts; } requestAnimationFrame(spinStep); };
+      $('cspin').onclick = () => { spin.on = !spin.on; $('cspin').style.fontWeight = spin.on ? '700' : ''; if (spin.on && pv.cyl !== 2) { $('rcyl').value = '2'; $('rcyl').dispatchEvent(new Event('change')); } if (spin.on) requestAnimationFrame(spinStep); };
+      window.E96TEST_cylSpin = () => spin.on;
+      if (k0 && k0.on && k0.cyl) { if (k0.cylMc) pv.setCylRot(k0.cylMc); pv.setCylMode(k0.cyl); pv.redraw(); } } }
   if (torus) { const T = pv.tor, box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'torbox';
     const tau = `τ = W₂/W₁ = ${T.tau[0] === 0 ? '' : T.tau[0].toFixed(10) + ' '}${T.tau[0] !== 0 && T.tau[1] >= 0 ? '+ ' : ''}${T.tau[1].toFixed(10)}i`;
     const honest = T.conf ? `Rectangular lattice: drawn on the round torus of revolution with R/r = √(1 + (W₁/|W₂|)²) = ${T.ratio.toFixed(10)} in its isothermal coordinates, so the 3D picture is conformal (angles are true; lengths are scaled by R + r cos φ).`
@@ -507,6 +559,8 @@
     $('tspT').onclick = () => spinTog('tube'); $('tspR').onclick = () => spinTog('ring'); }
   window.E96TEST_tor = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setTorus(on); pv.redraw(); }; window.E96TEST_torRot = M => { pv.setTorRot(M); pv.redraw(); }; window.E96TEST_pv = () => pv;
   window.E96TEST_drawn = () => DRAWN;
+  window.E96TEST_cyl = m => { if ($('rcyl')) { $('rcyl').value = String(m); $('rcyl').dispatchEvent(new Event('change')); } };
+  window.E96TEST_cylState = () => ({ cyl: pv.cyl, cz: pv.cz.slice(), cupp: pv.cylUppNow(), S: pv.cylScale(), L: pv.cylL, Mc: pv.cylMc && pv.cylMc.map(r => r.slice()), p: CYLP, def: pv.cylDefault });
   function buildList() {
     const q = $('mfilter').value.trim().toLowerCase(), box = $('mlist'); box.innerHTML = '';
     const all = C.centers.map(c => ({ ...c, kind: 'centre' })).concat(C.punctures.map(p => ({ ...p, kind: 'puncture' }))).concat((C.special || []).map(s => ({ ...s, kind: 'special' })));
