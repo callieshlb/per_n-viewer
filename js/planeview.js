@@ -87,11 +87,24 @@ function PlaneView(host, opts) {
   self.tor = null; self.torOff = [0, 0]; self.tor3d = false; self.torM = null; self.torS = null;
   var TOR_B0 = 0.9;
   self.torEntry = function () { var c = Math.cos(TOR_B0), s = Math.sin(TOR_B0); return [[0, 1, 0], [-s, 0, c], [c, 0, s]]; };
-  self.setTorusLattice = function (W1, W2) {             // W1, W2 complex [re, im]
+  // Gauss reduction of a lattice basis (owner 2026-12-13): an SL2(Z) change of basis, the same lattice and the same torus C/Λ; it only changes which
+  // parallelogram the 3D picture straightens, minimising the twist (quasiconformal distortion K of the affine map to the round torus).
+  var cdiv = function (a, b) { var d = b[0]*b[0] + b[1]*b[1]; return [(a[0]*b[0] + a[1]*b[1])/d, (a[1]*b[0] - a[0]*b[1])/d]; };
+  self.torReduce = function (W1, W2) { var a = W1.slice(), b = W2.slice(), it = 0;
+    for (; it < 64; it++) { var t = cdiv(b, a), n = Math.round(t[0]); b = [b[0] - n*a[0], b[1] - n*a[1]];
+      if (Math.hypot(b[0], b[1]) < Math.hypot(a[0], a[1])*(1 - 1e-12)) { var c = a; a = b; b = c; continue; } break; }
+    if (a[0]*b[1] - a[1]*b[0] < 0) b = [-b[0], -b[1]];             // keep the orientation (det > 0)
+    return [a, b]; };
+  self.torK = function (W1, W2) { var t = cdiv(W2, W1), m = Math.hypot(t[0], t[1] - 1)/Math.hypot(t[0], t[1] + 1); return (1 + m)/(1 - m); };   // |μ| = |τ − i|/|τ + i|
+  self.setTorusLattice = function (W1, W2) {             // W1, W2 complex [re, im]; non-rectangular lattices are drawn in a reduced basis
+    var W1o = W1.slice(), W2o = W2.slice(), cr0 = W1[0]*W2[0] + W1[1]*W2[1];
+    if (Math.abs(cr0) > 1e-12*Math.hypot(W1[0], W1[1])*Math.hypot(W2[0], W2[1])) { var rb = self.torReduce(W1, W2);   // shortest vector around the tube, the other around the ring
+      W1 = rb[1]; W2 = [-rb[0][0], -rb[0][1]]; if (W1[0]*W2[1] - W1[1]*W2[0] < 0) W2 = rb[0];
+      var t2 = cdiv(W2, W1); if (Math.abs(t2[0]) > 0.5 + 1e-12) { var n2 = Math.round(t2[0]); W2 = [W2[0] - n2*W1[0], W2[1] - n2*W1[1]]; } }
     var cr = W1[0]*W2[0] + W1[1]*W2[1], n1 = Math.hypot(W1[0], W1[1]), n2 = Math.hypot(W2[0], W2[1]), conf = Math.abs(cr) <= 1e-12*n1*n2;
     var ratio = Math.sqrt(1 + (n1/n2)*(n1/n2)), R = 1, r = 1/ratio, k = Math.sqrt(R*R - r*r);
     self.tor = { W1: W1.slice(), W2: W2.slice(), conf: conf, R: R, r: r, k: k, B: R + r, Ppsi: 2*Math.PI*r/k, ratio: ratio,
-                 det: W1[0]*W2[1] - W1[1]*W2[0], tau: (function () { var d = W1[0]*W1[0] + W1[1]*W1[1]; return [(W2[0]*W1[0] + W2[1]*W1[1])/d, (W2[1]*W1[0] - W2[0]*W1[1])/d]; })() };
+                 det: W1[0]*W2[1] - W1[1]*W2[0], W1o: W1o, W2o: W2o, tauO: cdiv(W2o, W1o), K: self.torK(W1, W2), Ko: self.torK(W1o, W2o), tau: (function () { var d = W1[0]*W1[0] + W1[1]*W1[1]; return [(W2[0]*W1[0] + W2[1]*W1[1])/d, (W2[1]*W1[0] - W2[0]*W1[1])/d]; })() };
     self.torM = self.torEntry(); };
   var torSc = function () { return self.torS || 0.46*Math.min(W, H)/self.tor.B; };
   self.torScale = function () { return torSc(); };

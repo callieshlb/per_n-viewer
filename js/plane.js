@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261213132324').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213133150').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261213132324').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261213133150').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -495,7 +495,7 @@
   if (torus) { const T = pv.tor, box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'torbox';
     const tau = `τ = W₂/W₁ = ${T.tau[0] === 0 ? '' : T.tau[0].toFixed(10) + ' '}${T.tau[0] !== 0 && T.tau[1] >= 0 ? '+ ' : ''}${T.tau[1].toFixed(10)}i`;
     const honest = T.conf ? `Rectangular lattice: drawn on the round torus of revolution with R/r = √(1 + (W₁/|W₂|)²) = ${T.ratio.toFixed(10)} in its isothermal coordinates, so the 3D picture is conformal (angles are true; lengths are scaled by R + r cos φ).`
-      : `picture not conformal: angles are stretched; the flat view is the conformal one. (This lattice is not rectangular, so no round torus of revolution is conformal to it; drawn with R/r = ${T.ratio.toFixed(4)}, u = (θ/2π) W₁ + (φ/2π) W₂.)`;
+      : `picture not conformal: angles are stretched; the flat view is the conformal one. (This lattice is not rectangular, so no round torus of revolution is conformal to it.) Drawn in a reduced basis W₁′, W₂′ of the same lattice (an SL₂(ℤ) change of basis, so the same torus; only the straightened parallelogram changes): τ′ = W₂′/W₁′ = ${T.tau[0].toFixed(4)} ${T.tau[1] < 0 ? '−' : '+'} ${Math.abs(T.tau[1]).toFixed(4)}i (page basis τ = ${T.tauO[0].toFixed(4)} + ${T.tauO[1].toFixed(4)}i). Distortion of the picture K = ${T.K.toFixed(3)} (page basis ${T.Ko.toFixed(3)}); R/r = ${T.ratio.toFixed(4)}, u = (θ/2π) W₁′ + (φ/2π) W₂′. The modulus τ mod SL₂(ℤ) is the intrinsic datum; the basis is a choice.`;
     box.innerHTML = `<b>Torus</b> <label title="draw the torus as a torus of revolution in R³ (drag rotates it in space, ⌘/Ctrl-drag slides the surface around the torus, the wheel zooms)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="trst" title="back to the entry rotation and slide">reset rotation</button> <button id="tspT" title="keep sliding the surface around the tube (inward / outward); press again to stop">⟳ tube</button> <button id="tspR" title="keep sliding the surface around the big circle; press again to stop">⟳ ring</button> <span class="sub">⌘/Ctrl-drag slides around the torus</span><div class="sub" id="torhon">${honest} ${tau}.</div><div class="sub">In 3D: markers, punctures, special points, bitransitive centers, matings, seams (f) and real circles are drawn on the visible side; edges, rays and webs are shown in the flat view only.</div>`;
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
     $('r3d').onchange = e => { pv.setTorus(e.target.checked); pv.redraw(); }; $('trst').onclick = () => { pv.setTorRot(null); pv.setTorOff(null); pv.redraw(); };
@@ -505,7 +505,7 @@
     const spinStep = ts => { if (!spin.tube && !spin.ring) { spin.t = 0; return; } if (!spin.t) spin.t = ts; if (pv.tor3d && ts - spin.t >= 50) { const d = Math.min(200, ts - spin.t)/PER, o = pv.torOff; pv.setTorOff([o[0] + (spin.ring ? d : 0), o[1] + (spin.tube ? d : 0)]); pv.poke(); spin.t = ts; } requestAnimationFrame(spinStep); };
     const spinTog = k => { const was = spin.tube || spin.ring; spin[k] = !spin[k]; if (spin[k] && !pv.tor3d) { $('r3d').checked = true; $('r3d').dispatchEvent(new Event('change')); } spinBtn(); if (!was && (spin.tube || spin.ring)) requestAnimationFrame(spinStep); };
     $('tspT').onclick = () => spinTog('tube'); $('tspR').onclick = () => spinTog('ring'); }
-  window.E96TEST_tor = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setTorus(on); pv.redraw(); }; window.E96TEST_torRot = M => { pv.setTorRot(M); pv.redraw(); };
+  window.E96TEST_tor = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setTorus(on); pv.redraw(); }; window.E96TEST_torRot = M => { pv.setTorRot(M); pv.redraw(); }; window.E96TEST_pv = () => pv;
   window.E96TEST_drawn = () => DRAWN;
   function buildList() {
     const q = $('mfilter').value.trim().toLowerCase(), box = $('mlist'); box.innerHTML = '';
