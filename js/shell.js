@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261213011056').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213130136').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -66,12 +66,12 @@
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213011056'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213130136'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213011056'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213130136'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
@@ -352,13 +352,51 @@
   }
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (dynKey(e.key)) { e.preventDefault(); return; }
-    if ('rgepabGf'.includes(e.key) && e.key.length === 1) { try { $('frame').contentWindow.postMessage({ e96: 'key', key: e.key }, '*'); } catch (err) {} } });
+    if ('rgepabGfy'.includes(e.key) && e.key.length === 1) { try { $('frame').contentWindow.postMessage({ e96: 'key', key: e.key }, '*'); } catch (err) {} } });
   let overDyn = false; $('right').addEventListener('mouseenter', () => { overDyn = true; }); $('right').addEventListener('mouseleave', () => { overDyn = false; });
   function key3d() { if (overDyn) { const el = $('dr3d'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); } else { try { $('frame').contentWindow.postMessage({ e96: 'sph3d' }, '*'); } catch (err) {} } }   // 's': 3D sphere on/off for the pane under the mouse (owner 2026-12-12)
   window.addEventListener('keydown', e => { if (e.key === 's' && !(e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range') && e.target.tagName !== 'SELECT' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); key3d(); } });
   window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && (d.key === 't' || d.key === 'i' || d.key === 'o' || d.key === 'j')) dynKey(d.key); if (d && d.e96 === 'key' && d.key === 's') key3d(); });
   $('vin').onclick = viewM;
   window.addEventListener('keydown', e => { if (e.key === 'v' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') { e.preventDefault(); viewM(); } });
+  // curve navigation hotkeys (owner 2026-12-13): 1..9 -> Per_n; P k n -> PrePer_{k,n}; M a b -> Merge_{a,b}; [ ] previous / next curve in the family; ? hotkey list
+  const navHint = document.createElement('div'); navHint.id = 'navhint';
+  navHint.style.cssText = 'position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;background:rgba(43,43,43,.92);color:#fff;font:13px system-ui;padding:3px 10px;border-radius:5px;display:none;pointer-events:none';
+  document.body.appendChild(navHint); let navBuf = null, navT = null;
+  const navShow = (t, ms) => { navHint.innerHTML = t; navHint.style.display = 'block'; clearTimeout(navT); navT = setTimeout(() => { navHint.style.display = 'none'; navBuf = null; }, ms || 4000); };
+  const navBuilt = id => man.models.some(m => m.id === id && !m.placeholder);
+  function navGo(id, label) { if (navBuilt(id)) { navHint.style.display = 'none'; clearTimeout(navT); if (location.hash.slice(1) !== id) location.hash = id; else if (!cur || cur.id !== id) choose(id); } else navShow(label + ': not built yet', 1800); }
+  const kn = m => m.preper ? [m.preper.k, m.preper.n] : [0, m.n];
+  function navFam(m) { if (!m) return null; if (m.merge) return MGM.slice().sort((x, y) => x.merge.a - y.merge.a || x.merge.b - y.merge.b);
+    if (m.preper || /^per\d+$/.test(m.id)) return PERM.concat(PPM).sort((x, y) => kn(x)[0] - kn(y)[0] || kn(x)[1] - kn(y)[1]); return null; }
+  function navMerge(a, b) { const lab = `Merge<sub>${a},${b}</sub>`;
+    if (a === 1 && b >= 1) return navGo(`mg0_${b - 1}`, lab); if (b === 1 && a >= 1) return navGo(`mg${a - 1}_0`, lab);   // (1,b) = (0,b-1), (a,1) = (a-1,0)
+    if (!navBuilt(`mg${a}_${b}`) && navBuilt(`mg${b}_${a}`)) { navGo(`mg${b}_${a}`, lab); navShow(`${lab} ≅ Merge<sub>${b},${a}</sub> (the swap Φ)`, 1800); return; }
+    navGo(`mg${a}_${b}`, lab); }
+  const HELP = `<b>Hotkeys</b> <span style="color:#aaa">(? or Esc closes)</span><table style="margin-top:4px;border-collapse:collapse">` + [
+    ['1 … 9', 'Per<sub>n</sub>(0)'], ['P k n', 'PrePer<sub>k,n</sub> (P 0 n = Per<sub>n</sub>)'], ['M a b', 'Merge<sub>a,b</sub> (a swap twin opens its live twin)'], ['[ &nbsp; ]', 'previous / next curve in this family'],
+    ['s', '3D sphere / torus, pane under the mouse'], ['y', 'keep the sphere view (3D, rotation, zoom) when switching genus-0 curves'], ['⌘ / Ctrl-drag', 'rotate the sphere (genus 0)'], ['z x, wheel', 'zoom'], ['+ −', 'iterates'],
+    ['r g G e p l k w f b a', 'parameter pane: real circles, G<sub>n</sub>, G<sup>larger</sup>, arrows, period colors, labels, markers, bands, torus seams, bitransitive, internal ray'],
+    ['t i o w l k j', 'dynamical pane: tree, inverse, critical orbit, bands, labels, marked cycle, Highlight J<sub>f</sub>'], ['e (Per<sub>1</sub>)', 'external ray: type angles, Enter draws'], ['h v m', 'center, view, mating']]
+    .map(([k, d]) => `<tr><td style="padding:1px 10px 1px 0;white-space:nowrap;font-family:ui-monospace,Menlo,monospace">${k}</td><td>${d}</td></tr>`).join('') + '</table>';
+  const navHelp = document.createElement('div'); navHelp.id = 'navhelp'; navHelp.innerHTML = HELP;
+  navHelp.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:rgba(255,255,255,.98);border:1px solid #bbb;border-radius:8px;padding:10px 14px;font:13px/1.5 system-ui;box-shadow:0 4px 18px rgba(0,0,0,.3);display:none;max-width:min(560px,92vw);max-height:85vh;overflow:auto';
+  document.body.appendChild(navHelp); navHelp.onclick = () => { navHelp.style.display = 'none'; };
+  function navKey(key) {
+    if (key === 'Escape') { const was = navBuf || navHelp.style.display === 'block'; navBuf = null; navHint.style.display = 'none'; navHelp.style.display = 'none'; return !!was; }
+    if (key === '?') { navHelp.style.display = navHelp.style.display === 'block' ? 'none' : 'block'; return true; }
+    if (navBuf) { if (!/^[0-9]$/.test(key)) { navBuf = null; navHint.style.display = 'none'; return false; }
+      navBuf.d.push(+key); const [x, y] = navBuf.d, P = navBuf.t === 'P';
+      if (navBuf.d.length === 1) { navShow(P ? `PrePer<sub>${x},_</sub>` : `Merge<sub>${x},_</sub>`); return true; }
+      navBuf = null; if (P) { if (x === 0) navGo('per' + y, `Per<sub>${y}</sub>`); else navGo(`pp${x}${y}`, `PrePer<sub>${x},${y}</sub>`); } else navMerge(x, y); return true; }
+    if (key === 'P' || key === 'M') { navBuf = { t: key, d: [] }; navShow(key === 'P' ? 'PrePer<sub>_,_</sub>' : 'Merge<sub>_,_</sub>'); return true; }
+    if (/^[1-9]$/.test(key)) { navGo('per' + key, `Per<sub>${key}</sub>`); return true; }
+    if (key === '[' || key === ']') { const L = navFam(cur); if (!L || !L.length) return true; const i = L.findIndex(m => m.id === cur.id), j = (i + (key === ']' ? 1 : -1) + L.length) % L.length; navGo(L[j].id, L[j].short || L[j].id); return true; }
+    return false; }
+  window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (navKey(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'nav') navKey(d.key); });
+  window.E96TEST_nav = navKey;
   window.addEventListener('message', ev => { if (ev.data && ev.data.e96 === 'key' && ev.data.key === 'v') viewM(); });
   window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'globe' && /^per[1-5]$/.test(d.m)) overlay(`${d.title || d.m}(0) in 3D`, [['3D', `globe.html?m=${d.m}`]]); });
   let RAYA = [], DRAYS = [];

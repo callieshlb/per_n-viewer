@@ -67,7 +67,7 @@ mg5_0: chart_map.png: 9657 empty texels filled
 mg5_0: conformal hyperbolic model from 2026-12-12-MERGE/hyp/M50 (3 marked points, 11 punctures)
 American English applied to 65 files
 About page not published (E96_INTRO != 1)
-cache-busting stamp 20261213011056
+cache-busting stamp 20261213130136
 mg0_1: Merge_{0,1} genus 0, 3 centres, 1 punctures (runs/2026-12-12-MERGE/pages)
 mg1_0: Merge_{1,0} genus 0, 3 centres, 1 punctures (runs/2026-12-12-MERGE/pages)
 mg0_2: Merge_{0,2} genus 0, 9 centres, 2 punctures (runs/2026-12-12-MERGE/pages)

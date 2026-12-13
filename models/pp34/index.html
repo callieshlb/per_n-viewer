@@ -31,10 +31,10 @@
   #mlist div { padding:2px 6px; cursor:pointer; border-bottom:1px solid #f0f0ec; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #mlist div:hover { background:#eef3ff; }
 </style>
-<script src="conformal_data.js?v=20261213011056"></script>
-<script src="pern_math.js?v=20261213011056"></script>
-<script src="pp34_core.js?v=20261213011056"></script>
-<script src="pp34_viewer_core.js?v=20261213011056"></script>
+<script src="conformal_data.js?v=20261213130136"></script>
+<script src="pern_math.js?v=20261213130136"></script>
+<script src="pp34_core.js?v=20261213130136"></script>
+<script src="pp34_viewer_core.js?v=20261213130136"></script>
 </head>
 <body>
 <div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="load">Loading…</div><div id="card"><button id="cardx" title="close">&times;</button><div id="cardt"></div></div></div>
@@ -712,5 +712,5 @@ var _rv=reduceView;reduceView=function(){_rv.apply(this,arguments);V=su11(V);};w
   add('Special points', 'orange squares: landing-disc centers (ρ = 0); cyan diamonds: ω′ in the tail; violet triangles: parabolic; green rings: good reduction', 'e96sp', true, v => { ON = v; });
 })();
 </script>
-<style>#e96tog{position:absolute;top:6px;right:346px;z-index:9;font:12px system-ui;padding:1px 7px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}body.e96min #side{display:none} body.e96min #view{right:0 !important} body.e96min #e96tog{right:6px}</style><button id="e96tog" title="hide / show the side panel">panel ▸</button><script>(function(){var b=document.getElementById("e96tog");b.onclick=function(){document.body.classList.toggle("e96min");b.textContent=document.body.classList.contains("e96min")?"◂ panel":"panel ▸";window.dispatchEvent(new Event("resize"));};if(window.innerWidth<900){b.onclick();}})();</script></body>
+<style>#e96tog{position:absolute;top:6px;right:346px;z-index:9;font:12px system-ui;padding:1px 7px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}body.e96min #side{display:none} body.e96min #view{right:0 !important} body.e96min #e96tog{right:6px}</style><button id="e96tog" title="hide / show the side panel">panel ▸</button><script>(function(){var b=document.getElementById("e96tog");b.onclick=function(){document.body.classList.toggle("e96min");b.textContent=document.body.classList.contains("e96min")?"◂ panel":"panel ▸";window.dispatchEvent(new Event("resize"));};if(window.innerWidth<900){b.onclick();}})();</script><script>/* E96 nav keys */(function(){if(parent===window)return;window.addEventListener("keydown",function(e){var t=e.target;if(e.metaKey||e.ctrlKey||e.altKey)return;if(t&&((t.tagName==="INPUT"&&t.type!=="checkbox"&&t.type!=="range")||t.tagName==="SELECT"||t.tagName==="TEXTAREA"))return;var k=e.key;if(/^[0-9PM?\[\]]$/.test(k)||k==="Escape"){parent.postMessage({e96:"nav",key:k},"*");if(k!=="Escape"){e.preventDefault();e.stopImmediatePropagation();}}},true);})();</script></body>
 </html>

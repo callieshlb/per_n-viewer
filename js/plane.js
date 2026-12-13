@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261213011056').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213130136').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261213011056').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261213130136').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -21,8 +21,10 @@
   const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', f: 'sm', b: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
   function sph3d() { const el = $('r3d'); if (!el) return false; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }   // 's' = 3D sphere (g = 0) / 3D torus (g = 1) on/off (owner 2026-12-12)
   function paneKey(key) {
+    if (parent !== window && (/^[0-9PM?\[\]]$/.test(key) || key === 'Escape')) { parent.postMessage({ e96: 'nav', key }, '*'); return key !== 'Escape'; }   // curve navigation keys go to the shell (owner 2026-12-13)
     if (key === 's') { if (parent !== window) { parent.postMessage({ e96: 'key', key: 's' }, '*'); return true; } if (sph3d()) return true; }   // in the shell, the shell decides which pane (the one under the mouse)
     if ((E.preper || E.mg) && 'bgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
+    if (key === 'e' && $('raybox') && $('raybox').style.display !== 'none') { $('side').classList.remove('min'); $('minb').textContent = '–'; $('raybox').open = true; window.focus(); $('rayin').focus(); $('rayin').select(); return true; }   // e: external ray prompt where the ray tool exists (Per_1; owner 2026-12-13); Enter draws
     if (PKEY[key]) { const el = $(PKEY[key]); if (!el || el.style.display === 'none') return true; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }
     if (key === '+' || key === '=' || key === '-') { const el = $('pit'); el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (key === '-' ? -1 : 1)*100)); el.dispatchEvent(new Event('input')); return true; }
     if (key === 'a') { $('side').classList.remove('min'); $('minb').textContent = '–'; window.focus(); $('bta').focus(); $('bta').select(); return true; }
@@ -478,7 +480,18 @@
   if (SPH) { const box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'rotbox';
     box.innerHTML = '<b>Sphere</b> <label title="draw the plane on the round sphere S² (drag rotates it; the same rotation as the flat view)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
-    $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); $('r3d').onchange = e => { pv.setSphere(e.target.checked); pv.redraw(); }; }
+    $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); $('r3d').onchange = e => { pv.setSphere(e.target.checked); pv.redraw(); };
+    // keep the sphere view across genus-0 curves (owner 2026-12-13): 3D on/off, the rotation and the 3D zoom carry over when you switch curves; off by default; key y
+    const kb = document.createElement('label'); kb.title = 'keep the sphere view (3D on/off, rotation, 3D zoom) when you switch to another genus-0 curve'; kb.style.marginLeft = '6px';
+    kb.innerHTML = '<input type="checkbox" id="rkeep"> keep view across curves (y)'; $('rrst').after(kb);
+    const KK = 'e96keepSphere', ss = { get() { try { return JSON.parse(sessionStorage.getItem(KK) || 'null'); } catch (e) { return null; } }, set(v) { try { sessionStorage.setItem(KK, JSON.stringify(v)); } catch (e) {} } };
+    const keepSave = () => { if (!$('rkeep').checked) return; ss.set({ on: true, sph: !!pv.sph, rot: pv.rot, rho: pv.sphRho }); };
+    const k0 = ss.get();
+    if (k0 && k0.on) { $('rkeep').checked = true; if (k0.rot) pv.setRot(k0.rot); if (k0.rho) pv.sphRho = k0.rho; if (k0.sph) { $('r3d').checked = true; pv.setSphere(true); } pv.redraw(); }
+    $('rkeep').onchange = e => { if (e.target.checked) keepSave(); else ss.set({ on: false }); };
+    window.addEventListener('pagehide', keepSave); setInterval(keepSave, 700);
+    window.addEventListener('keydown', e => { if (e.key !== 'y' || e.metaKey || e.ctrlKey || e.altKey || (e.target.tagName === 'INPUT' && e.target.type === 'text')) return; e.preventDefault(); const el = $('rkeep'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); });
+    window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && d.key === 'y') { const el = $('rkeep'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); } }); }
   if (torus) { const T = pv.tor, box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'torbox';
     const tau = `τ = W₂/W₁ = ${T.tau[0] === 0 ? '' : T.tau[0].toFixed(10) + ' '}${T.tau[0] !== 0 && T.tau[1] >= 0 ? '+ ' : ''}${T.tau[1].toFixed(10)}i`;
     const honest = T.conf ? `Rectangular lattice: drawn on the round torus of revolution with R/r = √(1 + (W₁/|W₂|)²) = ${T.ratio.toFixed(10)} in its isothermal coordinates, so the 3D picture is conformal (angles are true; lengths are scaled by R + r cos φ).`
