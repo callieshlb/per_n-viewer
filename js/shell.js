@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261212213252').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213011056').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -66,12 +66,12 @@
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212213252'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213011056'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261212213252'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213011056'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
@@ -352,7 +352,7 @@
   }
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (dynKey(e.key)) { e.preventDefault(); return; }
-    if ('rgepabG'.includes(e.key) && e.key.length === 1) { try { $('frame').contentWindow.postMessage({ e96: 'key', key: e.key }, '*'); } catch (err) {} } });
+    if ('rgepabGf'.includes(e.key) && e.key.length === 1) { try { $('frame').contentWindow.postMessage({ e96: 'key', key: e.key }, '*'); } catch (err) {} } });
   let overDyn = false; $('right').addEventListener('mouseenter', () => { overDyn = true; }); $('right').addEventListener('mouseleave', () => { overDyn = false; });
   function key3d() { if (overDyn) { const el = $('dr3d'); el.checked = !el.checked; el.dispatchEvent(new Event('change')); } else { try { $('frame').contentWindow.postMessage({ e96: 'sph3d' }, '*'); } catch (err) {} } }   // 's': 3D sphere on/off for the pane under the mouse (owner 2026-12-12)
   window.addEventListener('keydown', e => { if (e.key === 's' && !(e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range') && e.target.tagName !== 'SELECT' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); key3d(); } });

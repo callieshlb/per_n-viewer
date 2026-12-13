@@ -12,6 +12,7 @@ uniform vec2 uA, uB, uC, uD, uE, uF; uniform vec2 uMk[12]; uniform int uMkI[12];
 uniform float W1, W2, qn, e1; uniform int invz; uniform vec2 mA, mB, mC, mD;
 uniform int rotOn; uniform vec2 rA, rB, rC, rD; uniform int sph; uniform float sphR;   // sph: 3D S^2 view (log.md part (b))                 // sphere rotation (log.md "Sphere rotation and g=0 fixes"): pixel w -> chart t = (rA w + rB)/(rC w + rD)
 uniform vec2 uCy[32]; uniform int uCyI[32]; uniform int nCy; uniform float thCy; uniform int jHL;   // dynamical pane: the attracting cycle of the free critical orbit (if not the marked one); J highlight   // invz: pixel w -> z = (mA w + mB)/(mC w + mD)                                    // Per_5 torus
+uniform int tor; uniform vec3 tM0, tM1, tM2; uniform vec2 tRr, tW1, tW2; uniform float tS, tPsi, tK; uniform int tConf;   // 3D torus view (log.md "3D torus view")
 out vec4 o;
 vec2 cm(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
 vec2 cd(vec2 a, vec2 b){ float q = dot(b, b); if (q > 1e38 || (q < 1e-30 && q > 0.)) { float s = max(abs(b.x), abs(b.y)); a /= s; b /= s; q = dot(b, b); }   // rescaled only where |b|^2 overflows float32 (or is subnormal-small); unchanged otherwise
@@ -146,6 +147,14 @@ vec3 fateColour(vec2 z, bool zi){
 void main(){
   vec2 p = ctr + (gl_FragCoord.xy - .5*res)*upp; bool pinf = false;
   if (sph == 1) { vec2 q = (gl_FragCoord.xy - .5*res)/sphR; float r2 = dot(q, q); if (r2 > 1.) { o = vec4(vec3(17./255.), 1.); return; } p = q/(1. + sqrt(1. - r2)); }   // orthographic sphere, w = q/(1 + Z)
+  if (tor == 1) {                          // 3D torus: orthographic ray, first hit by sphere tracing, (theta, phi) -> u (planeview.js torUOfAngles)
+    vec2 q = (gl_FragCoord.xy - .5*res)/tS; float Bt = tRr.x + tRr.y, q2 = dot(q, q); if (q2 >= Bt*Bt) { o = vec4(vec3(17./255.), 1.); return; }
+    float s = sqrt(Bt*Bt - q2), smin = -s; vec3 bx = q.x*tM0 + q.y*tM1, x = bx; bool hit = false;
+    for (int i = 0; i < 300; i++) { x = bx + s*tM2; float dd = length(vec2(length(x.xy) - tRr.x, x.z)) - tRr.y; if (dd < 1e-5*Bt) { hit = true; break; } s -= dd; if (s < smin) break; }
+    if (!hit) { o = vec4(vec3(17./255.), 1.); return; }
+    float th = atan(x.y, x.x), ph = atan(x.z, length(x.xy) - tRr.x), bt;
+    if (tConf == 1) bt = (2.*tRr.y/tK)*atan(sqrt((tRr.x - tRr.y)/(tRr.x + tRr.y))*tan(.5*ph))/tPsi; else bt = ph/6.283185307179586;
+    float ta = fract(th/6.283185307179586 + .5), tb = fract(bt + .5); p = ta*tW1 + tb*tW2; }
   if (rotOn == 1) { vec2 nu = cm(rA, p) + rB, de = cm(rC, p) + rD; if (dot(de, de) <= 1e-30*max(dot(nu, nu), 1e-30)) pinf = true; else p = cd(nu, de); }
   if (sqp == 1) p = vec2(p.x*p.x - p.y*p.y, 2.*p.x*p.y);   // symmetry locus: t = k^2 (PrePer_{2,1} chart)
   if (plain == 1) { o = vec4(.94, .93, .90, 1.); return; }        // plain surface: the curve alone, no dynamics

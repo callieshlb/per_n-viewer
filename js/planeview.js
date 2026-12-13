@@ -60,7 +60,7 @@ function PlaneView(host, opts) {
   self.rotCentre = function (t) { var w = self.toW(t), R = self.rot || [[1, 0], [0, 0], [0, 0], [1, 0]];
     var r0 = null; if (w === null && !self.rot) { var c0 = self.ctr; r0 = Math.hypot(c0[0], c0[1]) + self.upp*Math.hypot(W, H)/2; }   // inf of an unrotated view: frame the outside of the current view (|t| >= r0)
     self.setRot(mcomp(Tp(w), R)); if (w !== null) self.upp = self.upp/(1 + w[0]*w[0] + w[1]*w[1]); else if (r0) self.upp = 2/(r0*Math.max(50, Math.min(W, H))); self.ctr = [0, 0]; dirty = true; };
-  self.centerOn = function (t) { if (self.sph) { self.rotCentre(t); return; } var w = self.toW(t); if (w === null) { self.rotCentre(null); return; } self.ctr = w.slice(); dirty = true; };   // the view moves (no rotation) unless t is at inf of the view; 3D: rotate t to the front
+  self.centerOn = function (t) { if (self.tor3d) { if (t && isFinite(t[0]) && isFinite(t[1])) self.torCentre(t); return; } if (self.sph) { self.rotCentre(t); return; } var w = self.toW(t); if (w === null) { self.rotCentre(null); return; } self.ctr = w.slice(); dirty = true; };   // the view moves (no rotation) unless t is at inf of the view; 3D: rotate t to the front
   // ---- 3D S^2 view (log.md "Part (b): the 3D S² view"): orthographic sphere of radius sphRho CSS px at the pane center; sphere point S = (q, sqrt(1 - |q|^2)),
   // w = q/(1 + Z) (stereographic from the back pole: front w = 0, limb |w| = 1, back w = inf). Same rotation state R; pan off, zoom = sphRho.
   self.sph = false; self.sphRho = null; self.rotLog = null;
@@ -80,11 +80,83 @@ function PlaneView(host, opts) {
   self.setSphere = function (on) { on = !!on; if (on === self.sph) return;
     if (on && (self.ctr[0] !== 0 || self.ctr[1] !== 0)) { var tc = self.fromW(self.ctr); self.rotCentre(tc === null ? null : tc); }   // the flat center faces the viewer
     self.sph = on; dirty = true; if (self.onSphere) self.onSphere(on); };
+  // ---- 3D torus view (log.md "3D torus view for the genus-1 parameter pages"): torus of revolution R = 1, r = 1/ratio, P(θ, φ) = ((R + r cos φ) cos θ,
+  // (R + r cos φ) sin θ, r sin φ); view = M·P (M ∈ SO(3), rows torM[0..2]); orthographic ray along −z through q = (pixel − center)/S. u = a W1 + b W2,
+  // a = frac(θ/2π + 1/2), b = frac(β + 1/2); β = ψ/Pψ (rectangular lattice: isothermal ψ, conformal) or φ/2π (otherwise).
+  self.tor = null; self.tor3d = false; self.torM = null; self.torS = null;
+  var TOR_B0 = 0.9;
+  self.torEntry = function () { var c = Math.cos(TOR_B0), s = Math.sin(TOR_B0); return [[0, 1, 0], [-s, 0, c], [c, 0, s]]; };
+  self.setTorusLattice = function (W1, W2) {             // W1, W2 complex [re, im]
+    var cr = W1[0]*W2[0] + W1[1]*W2[1], n1 = Math.hypot(W1[0], W1[1]), n2 = Math.hypot(W2[0], W2[1]), conf = Math.abs(cr) <= 1e-12*n1*n2;
+    var ratio = Math.sqrt(1 + (n1/n2)*(n1/n2)), R = 1, r = 1/ratio, k = Math.sqrt(R*R - r*r);
+    self.tor = { W1: W1.slice(), W2: W2.slice(), conf: conf, R: R, r: r, k: k, B: R + r, Ppsi: 2*Math.PI*r/k, ratio: ratio,
+                 det: W1[0]*W2[1] - W1[1]*W2[0], tau: (function () { var d = W1[0]*W1[0] + W1[1]*W1[1]; return [(W2[0]*W1[0] + W2[1]*W1[1])/d, (W2[1]*W1[0] - W2[0]*W1[1])/d]; })() };
+    self.torM = self.torEntry(); };
+  var torSc = function () { return self.torS || 0.46*Math.min(W, H)/self.tor.B; };
+  self.torScale = function () { return torSc(); };
+  var TWO_PI = 2*Math.PI, fracH = function (x) { return x - Math.floor(x); };
+  self.torAnglesOfU = function (u) {                     // u -> (θ, φ), both in [-π, π)
+    var T = self.tor, a = (u[0]*T.W2[1] - u[1]*T.W2[0])/T.det, b = (T.W1[0]*u[1] - T.W1[1]*u[0])/T.det;
+    var A = fracH(a) - 0.5, Bq = fracH(b) - 0.5, th = TWO_PI*A, ph;
+    if (T.conf) { var psi = Bq*T.Ppsi; ph = 2*Math.atan(Math.sqrt((T.R + T.r)/(T.R - T.r))*Math.tan(psi*T.k/(2*T.r))); } else ph = TWO_PI*Bq;
+    return [th, ph]; };
+  self.torUOfAngles = function (th, ph) {                // (θ, φ) -> u in the fundamental parallelogram {a W1 + b W2: a, b in [0, 1)}
+    var T = self.tor, beta = T.conf ? (2*T.r/T.k)*Math.atan(Math.sqrt((T.R - T.r)/(T.R + T.r))*Math.tan(ph/2))/T.Ppsi : ph/TWO_PI;
+    var a = fracH(th/TWO_PI + 0.5), b = fracH(beta + 0.5); return [a*T.W1[0] + b*T.W2[0], a*T.W1[1] + b*T.W2[1]]; };
+  self.torPoint = function (th, ph) { var T = self.tor, rr = T.R + T.r*Math.cos(ph); return [rr*Math.cos(th), rr*Math.sin(th), T.r*Math.sin(ph)]; };
+  var mv = function (M, P) { return [M[0][0]*P[0] + M[0][1]*P[1] + M[0][2]*P[2], M[1][0]*P[0] + M[1][1]*P[1] + M[1][2]*P[2], M[2][0]*P[0] + M[2][1]*P[1] + M[2][2]*P[2]]; };
+  var tsdf = function (x) { var T = self.tor; return Math.hypot(Math.hypot(x[0], x[1]) - T.R, x[2]) - T.r; };
+  self.torHit = function (qx, qy) {                      // first hit of the view ray through q (view units): {s, x (torus frame)} or null
+    var T = self.tor, M = self.torM, B = T.B, q2 = qx*qx + qy*qy; if (!(q2 < B*B)) return null;
+    var s = Math.sqrt(B*B - q2), smin = -s, bx = [qx*M[0][0] + qy*M[1][0], qx*M[0][1] + qy*M[1][1], qx*M[0][2] + qy*M[1][2]], dz = M[2];
+    var x = null, d = 0, ok = false;
+    for (var i = 0; i < 40000; i++) { x = [bx[0] + s*dz[0], bx[1] + s*dz[1], bx[2] + s*dz[2]]; d = tsdf(x); if (d < 1e-12*B) { ok = true; break; } s -= d; if (s < smin) return null; }
+    if (!ok) return null;
+    for (var j = 0; j < 3; j++) {                        // Newton polish on the distance along the ray (gradient = the unit normal)
+      var rho = Math.hypot(x[0], x[1]), nn = [(rho - T.R)*x[0]/rho, (rho - T.R)*x[1]/rho, x[2]], nl = Math.hypot(nn[0], nn[1], nn[2]), dd = (nn[0]*dz[0] + nn[1]*dz[1] + nn[2]*dz[2])/nl;
+      if (Math.abs(dd) < 1e-3) break; var s2 = s - tsdf(x)/dd; if (!(Math.abs(s2 - s) < 1e-6*B)) break; s = s2; x = [bx[0] + s*dz[0], bx[1] + s*dz[1], bx[2] + s*dz[2]]; }
+    return { s: s, x: x }; };
+  self.torNormalView = function (x) { var T = self.tor, rho = Math.hypot(x[0], x[1]), n = [(rho - T.R)*x[0]/rho, (rho - T.R)*x[1]/rho, x[2]], l = Math.hypot(n[0], n[1], n[2]); return mv(self.torM, [n[0]/l, n[1]/l, n[2]/l]); };
+  self.torUOfScreen = function (sx, sy) { var S0 = torSc(), h = self.torHit((sx - W/2)/S0, (H/2 - sy)/S0); if (!h) return null; var x = h.x, rho = Math.hypot(x[0], x[1]);
+    return self.torUOfAngles(Math.atan2(x[1], x[0]), Math.atan2(x[2], rho - self.tor.R)); };
+  self.torScreenOfU = function (u, noVis) { var an = self.torAnglesOfU(u), P = self.torPoint(an[0], an[1]), v = mv(self.torM, P), S0 = torSc();
+    if (!noVis) { var h = self.torHit(v[0], v[1]); if (!h || Math.abs(h.s - v[2]) > 1e-7*self.tor.B) return null; }
+    return [W/2 + S0*v[0], H/2 - S0*v[1]]; };
+  var mnormO = function (M) {                            // Gram-Schmidt on the rows
+    var a = M[0], l = Math.hypot(a[0], a[1], a[2]); a = [a[0]/l, a[1]/l, a[2]/l]; var b = M[1], d = a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; b = [b[0] - d*a[0], b[1] - d*a[1], b[2] - d*a[2]]; l = Math.hypot(b[0], b[1], b[2]); b = [b[0]/l, b[1]/l, b[2]/l];
+    return [a, b, [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]]; };
+  self.setTorRot = function (M) { self.torM = M ? mnormO(M) : self.torEntry(); dirty = true; };
+  self.torDrag = function (dx, dy) {                     // screen px; Q = rotation about the view axis (dy, dx, 0)/|d| by |d|/(S (R + r))
+    var L = Math.hypot(dx, dy); if (!(L > 0)) return; var ang = L/(torSc()*self.tor.B), n = [dy/L, dx/L, 0], c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+    var Q = [[c + n[0]*n[0]*t, n[0]*n[1]*t - n[2]*s, n[0]*n[2]*t + n[1]*s], [n[1]*n[0]*t + n[2]*s, c + n[1]*n[1]*t, n[1]*n[2]*t - n[0]*s], [n[2]*n[0]*t - n[1]*s, n[2]*n[1]*t + n[0]*s, c + n[2]*n[2]*t]];
+    var M = self.torM, P = [0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return Q[i][0]*M[0][j] + Q[i][1]*M[1][j] + Q[i][2]*M[2][j]; }); });
+    self.torM = mnormO(P); dirty = true; };
+  self.torCentre = function (u) {                        // rotate (minimal rotation) so that the outward normal at u faces the viewer
+    var an = self.torAnglesOfU(u), nv = self.torNormalView(self.torPoint(an[0], an[1])), ax = [-nv[1], nv[0], 0], sa = Math.hypot(ax[0], ax[1]), ca = nv[2]; if (sa < 1e-15) return;
+    var n = [ax[0]/sa, ax[1]/sa, 0], ang = Math.atan2(sa, ca), c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+    var Q = [[c + n[0]*n[0]*t, n[0]*n[1]*t, n[1]*s], [n[1]*n[0]*t, c + n[1]*n[1]*t, -n[0]*s], [-n[1]*s, n[0]*s, c]], M = self.torM;
+    self.torM = mnormO([0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return Q[i][0]*M[0][j] + Q[i][1]*M[1][j] + Q[i][2]*M[2][j]; }); })); dirty = true; };
+  self.setTorus = function (on) { on = !!on && !!self.tor; if (on === self.tor3d) return; self.tor3d = on; dirty = true; if (self.onTorus) self.onTorus(on); };
+  var torZoom = function (f) { self.torS = Math.min(200*Math.min(W, H), Math.max(0.05*Math.min(W, H), torSc()*f)); dirty = true; };
+  self.torZoom = torZoom;
+  self.torUniforms = function (gl, U, GW) { gl.uniform1i(U('tor'), self.tor3d ? 1 : 0); if (!self.tor3d) return; var T = self.tor, M = self.torM;
+    gl.uniform3f(U('tM0'), M[0][0], M[0][1], M[0][2]); gl.uniform3f(U('tM1'), M[1][0], M[1][1], M[1][2]); gl.uniform3f(U('tM2'), M[2][0], M[2][1], M[2][2]);
+    gl.uniform2f(U('tRr'), T.R, T.r); gl.uniform1f(U('tS'), torSc()*GW/Math.max(1, W)); gl.uniform2f(U('tW1'), T.W1[0], T.W1[1]); gl.uniform2f(U('tW2'), T.W2[0], T.W2[1]);
+    gl.uniform1i(U('tConf'), T.conf ? 1 : 0); gl.uniform1f(U('tPsi'), T.Ppsi); gl.uniform1f(U('tK'), T.k); };
+  var shadeCv = null;
+  function torShade(g, step) {                           // depth cue on the overlay: Lambert mask (GL colors untouched)
+    var nx = Math.ceil(W/step), ny = Math.ceil(H/step); if (!shadeCv) shadeCv = document.createElement('canvas'); shadeCv.width = nx; shadeCv.height = ny;
+    var sc = shadeCv.getContext('2d'), im = sc.createImageData(nx, ny), Lx = -0.42, Ly = 0.52, Lz = 0.74, Ln = Math.hypot(Lx, Ly, Lz), S0 = torSc();
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { var sx = (i + 0.5)*step, sy = (j + 0.5)*step, h = self.torHit((sx - W/2)/S0, (H/2 - sy)/S0); if (!h) continue;
+      var n = self.torNormalView(h.x), l = Math.max(0, (n[0]*Lx + n[1]*Ly + n[2]*Lz)/Ln), o = 4*(j*nx + i); im.data[o + 3] = Math.round(255*0.5*(1 - l)); }
+    sc.putImageData(im, 0, 0); g.save(); g.imageSmoothingEnabled = true; g.drawImage(shadeCv, 0, 0, nx*step, ny*step); g.restore(); }
   this.toScreen = function (p) {
+    if (self.tor3d) { if (!p || !isFinite(p[0]) || !isFinite(p[1])) return [NaN, NaN]; return self.torScreenOfU(p) || [NaN, NaN]; }
     if (self.sph) { var w3 = self.toW(p); if (w3 === null) return p === null ? null : [NaN, NaN]; var s3 = self.screenOfW(w3); return s3 || (p === null ? null : [NaN, NaN]); }
     if (self.rot || isInf(p)) { var w = self.toW(p); if (w === null) return p === null ? null : [Infinity, Infinity]; return [W/2 + (w[0] - self.ctr[0])/self.upp, H/2 - (w[1] - self.ctr[1])/self.upp]; }
     return [W/2 + (p[0] - self.ctr[0])/self.upp, H/2 - (p[1] - self.ctr[1])/self.upp]; };
   this.toPlane = function (sx, sy) {
+    if (self.tor3d) { var u3 = self.torUOfScreen(sx, sy); return u3 || [NaN, NaN]; }
     if (self.sph) { var w3 = self.wOfScreen(sx, sy); if (!w3) return [NaN, NaN]; var t3 = self.fromW(w3); return t3 === null ? [Infinity, Infinity] : t3; }
     var w = [self.ctr[0] + (sx - W/2)*self.upp, self.ctr[1] - (sy - H/2)*self.upp]; if (!self.rot) return w; var t = mob(minv(self.rot), w); return t === null ? [Infinity, Infinity] : t; };
   // Rinv for the shader (pixel w -> chart t); identity -> rotOn 0
@@ -97,13 +169,14 @@ function PlaneView(host, opts) {
     gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), self.ctr[0], self.ctr[1]); gl.uniform1f(U('upp'), self.upp*W/Math.max(1, GW)*1);
     gl.uniform1i(U('maxIt'), interacting ? Math.min(self.maxIt, 150) : self.maxIt); gl.uniform1f(U('delta'), self.delta); gl.uniform1f(U('tolP'), self.tolP);
     gl.uniform1i(U('bands'), self.bands ? 1 : 0); gl.uniform1i(U('plain'), self.plain ? 1 : 0); gl.uniform1i(U('perCol'), self.perCol ? 1 : 0);
-    self.rotUniforms(gl, U); gl.uniform1i(U('sph'), self.sph ? 1 : 0); if (self.sph) gl.uniform1f(U('sphR'), rho()*GW/Math.max(1, W));
+    self.rotUniforms(gl, U); gl.uniform1i(U('sph'), self.sph ? 1 : 0); if (self.sph) gl.uniform1f(U('sphR'), rho()*GW/Math.max(1, W)); if (self.tor) self.torUniforms(gl, U, GW);
     self.setUniforms(gl, U);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     var g = self.overlay; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (self.sph) { var R0 = rho(), gr = g.createRadialGradient(W/2 - .35*R0, H/2 - .35*R0, .1*R0, W/2, H/2, R0);   // depth cue on the overlay only (GL colors untouched)
       gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.35)');
       g.fillStyle = gr; g.beginPath(); g.arc(W/2, H/2, R0, 0, 2*Math.PI); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.stroke(); }
+    if (self.tor3d) torShade(g, interacting ? 8 : 3);
     self.drawOverlay(g, W, H);
     if (rect) { g.setLineDash([5, 4]); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]), Math.abs(rect[2] - rect[0]), Math.abs(rect[3] - rect[1]));
       g.strokeStyle = '#000'; g.lineDashOffset = 4.5; g.strokeRect(Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]), Math.abs(rect[2] - rect[0]), Math.abs(rect[3] - rect[1])); g.setLineDash([]); g.lineDashOffset = 0; }
@@ -114,14 +187,15 @@ function PlaneView(host, opts) {
   var down = null, last = null, moved = 0, pts = new Map(), pinch0 = null;
   var rect = null, rotating = false;                // Shift + drag: zoom to the dragged rectangle (2026-11-11)
   gc.addEventListener('pointerdown', function (e) { pts.set(e.pointerId, [e.clientX, e.clientY]); gc.setPointerCapture(e.pointerId);
-    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey && !self.sph) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
+    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey && !self.sph && !self.tor3d) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
   gc.addEventListener('pointermove', function (e) {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
-      if (pinch0) { if (self.sph) self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*d/pinch0)); else { pushView(true); self.upp *= pinch0/d; } dirty = true; poke(); } pinch0 = d; return; }
+      if (pinch0) { if (self.tor3d) torZoom(d/pinch0); else if (self.sph) self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*d/pinch0)); else { pushView(true); self.upp *= pinch0/d; } dirty = true; poke(); } pinch0 = d; return; }
     if (!down) return;
     if (rect) { var r1 = gc.getBoundingClientRect(); rect[2] = e.clientX - r1.left; rect[3] = e.clientY - r1.top; moved = 99; dirty = true; return; }
     moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
+    if (self.tor3d) { if (moved > 4) { self.torDrag(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; poke(); } return; }   // 3D torus: drag rotates the embedding
     if (rotating || self.sph) { if (moved > 4) { var rr = gc.getBoundingClientRect(); self.rotDrag([last[0] - rr.left, last[1] - rr.top], [e.clientX - rr.left, e.clientY - rr.top]); last = [e.clientX, e.clientY]; dirty = true; poke(); } return; }   // Cmd / Ctrl + drag: rotate the sphere
     self.ctr[0] -= (e.clientX - last[0])*self.upp; self.ctr[1] += (e.clientY - last[1])*self.upp; last = [e.clientX, e.clientY];
     dirty = true; poke(); });
@@ -137,8 +211,8 @@ function PlaneView(host, opts) {
       if (rw > 8 && rh > 8) { pushView(false); self.ctr = self.toPlane((rc[0] + rc[2])/2, (rc[1] + rc[3])/2); self.upp *= Math.max(rw/W, rh/H); poke(); } return; }
     if (!wasDown || moved > 4) return;
     var r = gc.getBoundingClientRect();
-    if (e.metaKey || e.ctrlKey) { if (!self.sph) self.undoZoom(); return; }      // Command (or Ctrl) + click: undo the last zoom / unzoom; no pick
-    var pk = self.toPlane(e.clientX - r.left, e.clientY - r.top); if (self.sph && !(isFinite(pk[0]) || isInf(pk))) return;   // 3D: a click off the sphere picks nothing
+    if (e.metaKey || e.ctrlKey) { if (!self.sph && !self.tor3d) self.undoZoom(); return; }      // Command (or Ctrl) + click: undo the last zoom / unzoom; no pick
+    var pk = self.toPlane(e.clientX - r.left, e.clientY - r.top); if ((self.sph || self.tor3d) && !(isFinite(pk[0]) || isInf(pk))) return;   // 3D: a click off the sphere picks nothing
     self.onPick(pk, [e.clientX - r.left, e.clientY - r.top]); });
   // hotkeys (2026-11-10): z = zoom in, x = zoom out, at the cursor; self.mouse = plane point under the cursor
   self.mouse = null; var lastXY = null;
@@ -146,11 +220,13 @@ function PlaneView(host, opts) {
   gc.addEventListener('pointerleave', function () { lastXY = null; self.mouse = null; });
   window.addEventListener('keydown', function (e) {
     if (!lastXY || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || (e.key !== 'z' && e.key !== 'x')) return;
+    if (self.tor3d) { torZoom(e.key === 'z' ? 1.6 : 1/1.6); poke(); return; }
     if (self.sph) { self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*(e.key === 'z' ? 1.6 : 1/1.6))); dirty = true; poke(); return; }
     pushView(false); var before = self.toPlane(lastXY[0], lastXY[1]); self.upp *= e.key === 'z' ? 1/1.6 : 1.6; self.upp = Math.min(10, Math.max(1e-7, self.upp));
     var after = self.toPlane(lastXY[0], lastXY[1]); self.ctr[0] += before[0] - after[0]; self.ctr[1] += before[1] - after[1]; dirty = true; poke(); });
   gc.addEventListener('wheel', function (e) { e.preventDefault();
     var dY = e.deltaY*(e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);   // Firefox: deltaMode 1 = lines (2026-11-25, Firefox)
+    if (self.tor3d) { torZoom(Math.exp(-dY*0.0015)); poke(); return; }
     if (self.sph) { self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*Math.exp(-dY*0.0015))); dirty = true; poke(); return; }
     pushView(true); var r = gc.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, before = self.toPlane(sx, sy);
     self.upp = Math.min(10, Math.max(1e-7, self.upp*Math.exp(dY*0.0015)));

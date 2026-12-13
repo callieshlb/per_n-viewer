@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261212213252').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213011056').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261212213252').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261213011056').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -17,9 +17,9 @@
   ['mk', 'ml', 'gn', 'vi', 'sm', 'rc'].forEach(k => { $(k).onchange = e => { opt[k] = e.target.checked; pv.redraw(); }; });
   $('pcl').innerHTML = GLSL.PERPAL.map((c, i) => `<span style="display:inline-block;min-width:13px;text-align:center;font-size:10px;background:rgb(${c.join(',')})">${i + 2}</span>`).join('');
   $('pc').onchange = e => { pv.perCol = e.target.checked; pv.redraw(); };
-  // hotkeys (2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, s seams, +/- iterates; t, i go to the dynamical pane
-  const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', s: 'sm', b: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
-  function sph3d() { const el = $('r3d'); if (!el) return false; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }   // 's' = 3D sphere on/off (owner 2026-12-12); on torus pages (no 3D) 's' stays seams
+  // hotkeys (2026-11-10): r real circles, g G_n edges, e violet arrows, p period colors, l labels, k markers, b bands, f torus seams (was s; 's' = 3D since the torus 3D view), +/- iterates; t, i go to the dynamical pane
+  const PKEY = { G: 'gl', r: 'rc', g: 'gn', e: 'vi', p: 'pc', l: 'ml', k: 'mk', w: 'bands', f: 'sm', b: 'bt' };   // b = bitransitive centers (2026-11-12; j kept), w = escape-time bands (was o, before that b); o goes to the dynamical pane (critical orbit)
+  function sph3d() { const el = $('r3d'); if (!el) return false; el.checked = !el.checked; el.dispatchEvent(new Event('change')); return true; }   // 's' = 3D sphere (g = 0) / 3D torus (g = 1) on/off (owner 2026-12-12)
   function paneKey(key) {
     if (key === 's') { if (parent !== window) { parent.postMessage({ e96: 'key', key: 's' }, '*'); return true; } if (sph3d()) return true; }   // in the shell, the shell decides which pane (the one under the mouse)
     if ((E.preper || E.mg) && 'bgGea'.includes(key)) return true;           // Per_n-only tools are off on PrePer / Merge pages
@@ -30,7 +30,7 @@
     return false;
   }
   window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; if (paneKey(e.key)) e.preventDefault(); });
-  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepabG'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d' && !sph3d() && PKEY.s) { const el = $(PKEY.s); if (el && el.style.display !== 'none') { el.checked = !el.checked; el.dispatchEvent(new Event('change')); } } });
+  window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'key' && 'rgepabGf'.includes(d.key)) paneKey(d.key); if (d && d.e96 === 'sph3d') sph3d(); });
   window.E96TEST_btName = nm => { const b = (BT || []).find(q => q.name === nm); return b ? b.p : null; };
   window.E96TEST_bt = pk => { if (!BT || !BT.length) return null; let b = BT[0]; if (pk) b = BT.reduce((u, v) => Math.hypot(v.p[0] - pk[0], v.p[1] - pk[1]) < Math.hypot(u.p[0] - pk[0], u.p[1] - pk[1]) ? v : u); pv.centerOn(b.p); pv.redraw(); return pv.toScreen(b.p); };
   window.E96TEST_view = () => ({ ctr: pv.ctr, upp: pv.upp });
@@ -94,6 +94,7 @@
       $('btn').textContent = `${BT.length} shown` + (D.length > BT.length ? `, ${D.length - BT.length} at ∞ of this chart` : ''); }
     pv.redraw(); };
   function lattice(W, H) {           // visible lattice translates (torus)
+    if (pv.tor3d) return [[0, 0]];    // 3D torus: toScreen reduces mod the lattice itself
     const a = pv.toPlane(0, H), b = pv.toPlane(W, 0), out = [];
     if (E.lat) { const L = E.lat, l0 = Math.floor(a[1]/L.W2[1]) - 1, l1 = Math.ceil(b[1]/L.W2[1]) + 1;           // general lattice (addendum (ae))
       for (let l = l0; l <= l1; l++) { const m0 = Math.floor((a[0] - l*L.W2[0])/L.W1) - 1, m1 = Math.ceil((b[0] - l*L.W2[0])/L.W1) + 1; if ((m1 - m0)*(l1 - l0) > 400) return [[0, 0]];
@@ -116,6 +117,7 @@
     g.fillStyle = c; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
     if (opt.ml && opt.sl) { g.font = '500 11px system-ui'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.label, s[0] + 8, s[1]); g.fillStyle = c; g.fillText(m.label, s[0] + 8, s[1]); } }
   function drawOverlay(g, W, H) {
+    if (pv.tor3d) { drawOverlayTorus(g, W, H); return; }
     const offs = torus ? lattice(W, H) : [[0, 0]];
     if (torus && opt.sm) {                    // seams: the fundamental rectangle's edges
       g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.setLineDash([5, 4]);
@@ -247,6 +249,34 @@
       g.strokeStyle = '#fff'; g.lineWidth = 1.5; for (const o of offs) for (const e of HL.edge) { const s = pv.toScreen([e[0] + o[0], e[1] + o[1]]); g.strokeRect(s[0] - st/2, s[1] - st/2, st, st); } }
     if (picked) { const s = pv.toScreen(picked); g.strokeStyle = '#fff'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(s[0] - 9, s[1]); g.lineTo(s[0] + 9, s[1]); g.moveTo(s[0], s[1] - 9); g.lineTo(s[0], s[1] + 9); g.stroke(); }
+  }
+  // ---- 3D torus overlay (log.md "3D torus view"): point marks on the visible side; seams and real circles as visible arcs; no straight-segment overlays
+  let DRAWN = [];
+  function torCurve(g, f, N, col, w, dash) {             // f(k/N) -> u; consecutive visible points joined when closer than 40 px
+    g.beginPath(); let prev = null; for (let k = 0; k <= N; k++) { const s = pv.toScreen(f(k/N)); if (!isFinite(s[0]) || (prev && Math.hypot(s[0] - prev[0], s[1] - prev[1]) > 40)) { prev = isFinite(s[0]) ? s : null; if (prev) g.moveTo(s[0], s[1]); continue; }
+      if (prev) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); prev = s; }
+    g.setLineDash(dash || []); if (w > 2) { g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = w + 2.3; g.stroke(); } g.strokeStyle = col; g.lineWidth = w; g.stroke(); g.setLineDash([]); }
+  function drawOverlayTorus(g, W, H) {
+    const T = pv.tor, at = (a, b) => [a*T.W1[0] + b*T.W2[0], a*T.W1[1] + b*T.W2[1]], fin = s => isFinite(s[0]) && isFinite(s[1]); DRAWN = [];
+    if (opt.sm) { torCurve(g, t => at(0, t), 720, 'rgba(255,255,255,.7)', 1.2, [5, 4]); torCurve(g, t => at(t, 0), 720, 'rgba(255,255,255,.7)', 1.2, [5, 4]); }   // the generating circles a = 0, b = 0
+    if (E.real && opt.rc) { if (E.lat) torCurve(g, t => at(t, 0), 720, '#00e5ff', 2.2);
+      else { torCurve(g, t => [t*T5.W1, 0], 720, '#00e5ff', 2.2); torCurve(g, t => [t*T5.W1, T5.W2/2], 720, '#ffdb1a', 2.2); } }
+    if (opt.mk) { g.font = '600 12px system-ui'; g.textBaseline = 'middle';
+      for (const m of markers) { if (E.mg && m.kind !== 'puncture' && !opt.om) continue; if (isInfP(m.p)) continue; const s = pv.toScreen(m.p); if (!fin(s)) continue;
+        DRAWN.push({ label: m.label, kind: m.kind, p: m.p, s });
+        if (m.kind === 'special') { shapeMark(g, s, m); continue; }
+        g.beginPath(); g.arc(s[0], s[1], 5, 0, 2*Math.PI); g.fillStyle = m.kind === 'centre' ? (E.n >= 5 && m.label === String(2**(E.n - 1)) ? '#b388ff' : '#fff') : '#e8173a'; g.fill();
+        g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
+        if (opt.ml && m.kind !== 'puncture') { g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.label, s[0] + 8, s[1]); g.fillStyle = m.kind === 'centre' ? '#fff' : '#ffd0d8'; g.fillText(m.label, s[0] + 8, s[1]); } } }
+    if (BTON && BT) for (const b of BT) { const s = pv.toScreen(b.p); if (!fin(s)) continue;
+      g.beginPath(); g.moveTo(s[0], s[1] - 5); g.lineTo(s[0] + 5, s[1]); g.lineTo(s[0], s[1] + 5); g.lineTo(s[0] - 5, s[1]); g.closePath(); g.fillStyle = '#00e5ff'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1; g.stroke();
+      if (opt.ml) { g.font = '500 10px system-ui'; g.textBaseline = 'middle'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(b.name, s[0] + 7, s[1]); g.fillStyle = '#9ff3ff'; g.fillText(b.name, s[0] + 7, s[1]); } }
+    for (const mk of MARKS) { const s = pv.toScreen(mk.p); if (!fin(s)) continue;
+      if (mk.vein) { g.beginPath(); g.arc(s[0], s[1], 3.2, 0, 2*Math.PI); g.fillStyle = '#ffe600'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1; g.stroke(); continue; }
+      g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 3 : 7, t = -Math.PI/2 + k*Math.PI/5; g.lineTo(s[0] + r*Math.cos(t), s[1] + r*Math.sin(t)); } g.closePath();
+      g.fillStyle = '#ffe600'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 1.2; g.stroke();
+      if (opt.ml) { g.font = '600 12px system-ui'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(mk.label, s[0] + 9, s[1]); g.fillStyle = '#ffe600'; g.fillText(mk.label, s[0] + 9, s[1]); } }
+    if (picked) { const s = pv.toScreen(picked); if (fin(s)) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(s[0] - 9, s[1]); g.lineTo(s[0] + 9, s[1]); g.moveTo(s[0], s[1] - 9); g.lineTo(s[0], s[1] + 9); g.stroke(); } }
   }
   // ---- Per_1: the centers of period n (poly_info_n{n}.json from poly_info_n.py; n = 1 is c = 0)
   // Misiurewicz (k, n) (REGISTRATION addendum (ad)): data/misiurewicz_kn.json
@@ -391,7 +421,7 @@
     else for (const [id, v] of seen) if (v) { const i = Math.floor(id/100003 + 1e-9), j = id - i*100003; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen.get((i + a)*100003 + j + b) === false)) edge.push(at(i, j)); }
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const c0 of cells) { const c = pv.rot ? (pv.toW(c0) || [NaN, NaN]) : c0; if (!isFinite(c[0])) continue; x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }
     const span = Math.max(x1 - x0, y1 - y0)/pv.upp;
-    if (!again && !pv.sph && cells.length && span < 60) { pv.ctr = [(x0 + x1)/2, (y0 + y1)/2]; pv.upp = Math.max(x1 - x0, y1 - y0, 4*up)/(0.4*Math.min(W, H)); return compHighlight(p0, true); }   // small: zoom in and redo once
+    if (!again && !pv.sph && !pv.tor3d && cells.length && span < 60) { pv.ctr = [(x0 + x1)/2, (y0 + y1)/2]; pv.upp = Math.max(x1 - x0, y1 - y0, 4*up)/(0.4*Math.min(W, H)); return compHighlight(p0, true); }   // small: zoom in and redo once
     HL = { cells, edge, step, key: k0 }; pv.redraw();
     parent.postMessage({ e96: 'hlDone', key: k0, cells: cells.length }, '*');
   }
@@ -433,6 +463,7 @@
       if (best) pick([best.m.p[0] + best.o[0], best.m.p[1] + best.o[1]], best.m); else pick(p, null);
     } });
   window.PV = pv; pv.canRotate = SPH;
+  if (torus) pv.setTorusLattice(E.lat ? [E.lat.W1, 0] : [T5.W1, 0], E.lat ? E.lat.W2.slice() : [0, T5.W2]);
   pv.onRot = () => { if ($('rstat')) $('rstat').textContent = pv.rot ? 'rotated' : ''; };
   window.E96TEST_rot = R => { pv.setRot(R); pv.redraw(); }; window.E96TEST_sph = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setSphere(on); pv.redraw(); }; window.E96TEST_rotCentre = t => { pv.rotCentre(t); pv.redraw(); };
   window.E96TEST_markers = () => markers.map(m => ({ label: m.label, kind: m.kind, inf: !!m.inf, p: isInfP(m.p) ? null : m.p, s: pv.toScreen(m.p) }));
@@ -443,11 +474,20 @@
   $('pit').oninput = e => { pv.maxIt = +e.target.value; $('pitv').textContent = pv.maxIt; pv.redraw(); };
   $('del').oninput = e => { pv.delta = Math.pow(10, +e.target.value); $('delv').textContent = pv.delta.toExponential(0); pv.redraw(); };
   $('globe').onclick = () => parent.postMessage({ e96: 'globe', m: id, title: E.short }, '*');
-  $('home').onclick = () => { pv.setRot(null); pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };   // also resets the sphere rotation
+  $('home').onclick = () => { if (torus) { pv.setTorRot(null); pv.torS = null; } pv.setRot(null); pv.ctr = E.view.ctr.slice(); pv.upp = E.view.upp; pv.redraw(); };   // also resets the sphere rotation
   if (SPH) { const box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'rotbox';
     box.innerHTML = '<b>Sphere</b> <label title="draw the plane on the round sphere S² (drag rotates it; the same rotation as the flat view)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="rinf" title="rotate the sphere so that the point ∞ of this chart is at the center">∞ to center</button> <button id="rrst" title="undo all rotations (the view stays on the same point)">reset rotation</button> <span id="rstat" class="sub"></span><div class="sub">⌘-drag (Mac) or Ctrl-drag rotates the sphere (the point under the cursor follows it); a plain drag pans. Cards of punctures and markers have “put at center”.</div>';
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
     $('rinf').onclick = () => pv.rotCentre(null); $('rrst').onclick = () => pv.rotReset(); $('r3d').onchange = e => { pv.setSphere(e.target.checked); pv.redraw(); }; }
+  if (torus) { const T = pv.tor, box = document.createElement('div'); box.style.margin = '4px 0'; box.id = 'torbox';
+    const tau = `τ = W₂/W₁ = ${T.tau[0] === 0 ? '' : T.tau[0].toFixed(10) + ' '}${T.tau[0] !== 0 && T.tau[1] >= 0 ? '+ ' : ''}${T.tau[1].toFixed(10)}i`;
+    const honest = T.conf ? `Rectangular lattice: drawn on the round torus of revolution with R/r = √(1 + (W₁/|W₂|)²) = ${T.ratio.toFixed(10)} in its isothermal coordinates, so the 3D picture is conformal (angles are true; lengths are scaled by R + r cos φ).`
+      : `picture not conformal: angles are stretched; the flat view is the conformal one. (This lattice is not rectangular, so no round torus of revolution is conformal to it; drawn with R/r = ${T.ratio.toFixed(4)}, u = (θ/2π) W₁ + (φ/2π) W₂.)`;
+    box.innerHTML = `<b>Torus</b> <label title="draw the torus as a torus of revolution in R³ (drag rotates it, the wheel zooms)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="trst" title="back to the entry rotation">reset rotation</button><div class="sub" id="torhon">${honest} ${tau}.</div><div class="sub">In 3D: markers, punctures, special points, bitransitive centers, matings, seams (f) and real circles are drawn on the visible side; edges, rays and webs are shown in the flat view only.</div>`;
+    $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
+    $('r3d').onchange = e => { pv.setTorus(e.target.checked); pv.redraw(); }; $('trst').onclick = () => { pv.setTorRot(null); pv.redraw(); }; }
+  window.E96TEST_tor = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setTorus(on); pv.redraw(); }; window.E96TEST_torRot = M => { pv.setTorRot(M); pv.redraw(); };
+  window.E96TEST_drawn = () => DRAWN;
   function buildList() {
     const q = $('mfilter').value.trim().toLowerCase(), box = $('mlist'); box.innerHTML = '';
     const all = C.centers.map(c => ({ ...c, kind: 'centre' })).concat(C.punctures.map(p => ({ ...p, kind: 'puncture' }))).concat((C.special || []).map(s => ({ ...s, kind: 'special' })));
