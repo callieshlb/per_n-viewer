@@ -32,6 +32,7 @@ function PlaneView(host, opts) {
   this.resize = resize;
   if (window.ResizeObserver) new ResizeObserver(resize).observe(host); else window.addEventListener('resize', resize);
   resize();
+  self.poke = function () { poke(); };
   function poke() { interacting = true; clearTimeout(idleT); idleT = setTimeout(function () { interacting = false; dirty = true; }, 220); }
   this.redraw = function () { dirty = true; };
   // ---- sphere rotation (log.md "Sphere rotation and g=0 fixes"): the view draws w = R(t), R a Möbius map in PSU(2) of the chart coordinate t
