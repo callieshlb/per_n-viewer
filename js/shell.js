@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261213130136').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213131405').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -66,12 +66,12 @@
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213130136'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213131405'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213130136'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261213131405'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
@@ -375,7 +375,7 @@
     navGo(`mg${a}_${b}`, lab); }
   const HELP = `<b>Hotkeys</b> <span style="color:#aaa">(? or Esc closes)</span><table style="margin-top:4px;border-collapse:collapse">` + [
     ['1 … 9', 'Per<sub>n</sub>(0)'], ['P k n', 'PrePer<sub>k,n</sub> (P 0 n = Per<sub>n</sub>)'], ['M a b', 'Merge<sub>a,b</sub> (a swap twin opens its live twin)'], ['[ &nbsp; ]', 'previous / next curve in this family'],
-    ['s', '3D sphere / torus, pane under the mouse'], ['y', 'keep the sphere view (3D, rotation, zoom) when switching genus-0 curves'], ['⌘ / Ctrl-drag', 'rotate the sphere (genus 0)'], ['z x, wheel', 'zoom'], ['+ −', 'iterates'],
+    ['s', '3D sphere / torus, pane under the mouse'], ['y', 'keep the sphere view (3D, rotation, zoom) when switching genus-0 curves'], ['⌘ / Ctrl-drag', 'rotate the sphere (genus 0); slide the surface around the 3D torus (genus 1)'], ['z x, wheel', 'zoom'], ['+ −', 'iterates'],
     ['r g G e p l k w f b a', 'parameter pane: real circles, G<sub>n</sub>, G<sup>larger</sup>, arrows, period colors, labels, markers, bands, torus seams, bitransitive, internal ray'],
     ['t i o w l k j', 'dynamical pane: tree, inverse, critical orbit, bands, labels, marked cycle, Highlight J<sub>f</sub>'], ['e (Per<sub>1</sub>)', 'external ray: type angles, Enter draws'], ['h v m', 'center, view, mating']]
     .map(([k, d]) => `<tr><td style="padding:1px 10px 1px 0;white-space:nowrap;font-family:ui-monospace,Menlo,monospace">${k}</td><td>${d}</td></tr>`).join('') + '</table>';

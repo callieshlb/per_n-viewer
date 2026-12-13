@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261213130136').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261213131405').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261213130136').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261213131405').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -496,9 +496,9 @@
     const tau = `τ = W₂/W₁ = ${T.tau[0] === 0 ? '' : T.tau[0].toFixed(10) + ' '}${T.tau[0] !== 0 && T.tau[1] >= 0 ? '+ ' : ''}${T.tau[1].toFixed(10)}i`;
     const honest = T.conf ? `Rectangular lattice: drawn on the round torus of revolution with R/r = √(1 + (W₁/|W₂|)²) = ${T.ratio.toFixed(10)} in its isothermal coordinates, so the 3D picture is conformal (angles are true; lengths are scaled by R + r cos φ).`
       : `picture not conformal: angles are stretched; the flat view is the conformal one. (This lattice is not rectangular, so no round torus of revolution is conformal to it; drawn with R/r = ${T.ratio.toFixed(4)}, u = (θ/2π) W₁ + (φ/2π) W₂.)`;
-    box.innerHTML = `<b>Torus</b> <label title="draw the torus as a torus of revolution in R³ (drag rotates it, the wheel zooms)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="trst" title="back to the entry rotation">reset rotation</button><div class="sub" id="torhon">${honest} ${tau}.</div><div class="sub">In 3D: markers, punctures, special points, bitransitive centers, matings, seams (f) and real circles are drawn on the visible side; edges, rays and webs are shown in the flat view only.</div>`;
+    box.innerHTML = `<b>Torus</b> <label title="draw the torus as a torus of revolution in R³ (drag rotates it in space, ⌘/Ctrl-drag slides the surface around the torus, the wheel zooms)"><input type="checkbox" id="r3d"> 3D (s)</label> <button id="trst" title="back to the entry rotation and slide">reset rotation</button> <span class="sub">⌘/Ctrl-drag slides around the torus</span><div class="sub" id="torhon">${honest} ${tau}.</div><div class="sub">In 3D: markers, punctures, special points, bitransitive centers, matings, seams (f) and real circles are drawn on the visible side; edges, rays and webs are shown in the flat view only.</div>`;
     $('home').parentNode.parentNode.insertBefore(box, $('home').parentNode.nextSibling);
-    $('r3d').onchange = e => { pv.setTorus(e.target.checked); pv.redraw(); }; $('trst').onclick = () => { pv.setTorRot(null); pv.redraw(); }; }
+    $('r3d').onchange = e => { pv.setTorus(e.target.checked); pv.redraw(); }; $('trst').onclick = () => { pv.setTorRot(null); pv.setTorOff(null); pv.redraw(); }; }
   window.E96TEST_tor = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setTorus(on); pv.redraw(); }; window.E96TEST_torRot = M => { pv.setTorRot(M); pv.redraw(); };
   window.E96TEST_drawn = () => DRAWN;
   function buildList() {

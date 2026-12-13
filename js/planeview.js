@@ -83,7 +83,7 @@ function PlaneView(host, opts) {
   // ---- 3D torus view (log.md "3D torus view for the genus-1 parameter pages"): torus of revolution R = 1, r = 1/ratio, P(θ, φ) = ((R + r cos φ) cos θ,
   // (R + r cos φ) sin θ, r sin φ); view = M·P (M ∈ SO(3), rows torM[0..2]); orthographic ray along −z through q = (pixel − center)/S. u = a W1 + b W2,
   // a = frac(θ/2π + 1/2), b = frac(β + 1/2); β = ψ/Pψ (rectangular lattice: isothermal ψ, conformal) or φ/2π (otherwise).
-  self.tor = null; self.tor3d = false; self.torM = null; self.torS = null;
+  self.tor = null; self.torOff = [0, 0]; self.tor3d = false; self.torM = null; self.torS = null;
   var TOR_B0 = 0.9;
   self.torEntry = function () { var c = Math.cos(TOR_B0), s = Math.sin(TOR_B0); return [[0, 1, 0], [-s, 0, c], [c, 0, s]]; };
   self.setTorusLattice = function (W1, W2) {             // W1, W2 complex [re, im]
@@ -97,12 +97,12 @@ function PlaneView(host, opts) {
   var TWO_PI = 2*Math.PI, fracH = function (x) { return x - Math.floor(x); };
   self.torAnglesOfU = function (u) {                     // u -> (θ, φ), both in [-π, π)
     var T = self.tor, a = (u[0]*T.W2[1] - u[1]*T.W2[0])/T.det, b = (T.W1[0]*u[1] - T.W1[1]*u[0])/T.det;
-    var A = fracH(a) - 0.5, Bq = fracH(b) - 0.5, th = TWO_PI*A, ph;
+    var A = fracH(a + self.torOff[0]) - 0.5, Bq = fracH(b + self.torOff[1]) - 0.5, th = TWO_PI*A, ph;
     if (T.conf) { var psi = Bq*T.Ppsi; ph = 2*Math.atan(Math.sqrt((T.R + T.r)/(T.R - T.r))*Math.tan(psi*T.k/(2*T.r))); } else ph = TWO_PI*Bq;
     return [th, ph]; };
   self.torUOfAngles = function (th, ph) {                // (θ, φ) -> u in the fundamental parallelogram {a W1 + b W2: a, b in [0, 1)}
     var T = self.tor, beta = T.conf ? (2*T.r/T.k)*Math.atan(Math.sqrt((T.R - T.r)/(T.R + T.r))*Math.tan(ph/2))/T.Ppsi : ph/TWO_PI;
-    var a = fracH(th/TWO_PI + 0.5), b = fracH(beta + 0.5); return [a*T.W1[0] + b*T.W2[0], a*T.W1[1] + b*T.W2[1]]; };
+    var a = fracH(th/TWO_PI + 0.5 - self.torOff[0]), b = fracH(beta + 0.5 - self.torOff[1]); return [a*T.W1[0] + b*T.W2[0], a*T.W1[1] + b*T.W2[1]]; };
   self.torPoint = function (th, ph) { var T = self.tor, rr = T.R + T.r*Math.cos(ph); return [rr*Math.cos(th), rr*Math.sin(th), T.r*Math.sin(ph)]; };
   var mv = function (M, P) { return [M[0][0]*P[0] + M[0][1]*P[1] + M[0][2]*P[2], M[1][0]*P[0] + M[1][1]*P[1] + M[1][2]*P[2], M[2][0]*P[0] + M[2][1]*P[1] + M[2][2]*P[2]]; };
   var tsdf = function (x) { var T = self.tor; return Math.hypot(Math.hypot(x[0], x[1]) - T.R, x[2]) - T.r; };
@@ -136,13 +136,16 @@ function PlaneView(host, opts) {
     var n = [ax[0]/sa, ax[1]/sa, 0], ang = Math.atan2(sa, ca), c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
     var Q = [[c + n[0]*n[0]*t, n[0]*n[1]*t, n[1]*s], [n[1]*n[0]*t, c + n[1]*n[1]*t, -n[0]*s], [-n[1]*s, n[0]*s, c]], M = self.torM;
     self.torM = mnormO([0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return Q[i][0]*M[0][j] + Q[i][1]*M[1][j] + Q[i][2]*M[2][j]; }); })); dirty = true; };
+  self.torSlide = function (dx, dy) {                    // ⌘/Ctrl-drag: shift the parametrization, a (around the big circle) by dx, b (around the tube) by dy; one full turn per 2π(R+r)·S px
+    var per = TWO_PI*torSc()*self.tor.B; self.torOff = [fracH(self.torOff[0] + dx/per), fracH(self.torOff[1] - dy/per)]; dirty = true; };
+  self.setTorOff = function (o) { self.torOff = o ? [fracH(o[0]), fracH(o[1])] : [0, 0]; dirty = true; };
   self.setTorus = function (on) { on = !!on && !!self.tor; if (on === self.tor3d) return; self.tor3d = on; dirty = true; if (self.onTorus) self.onTorus(on); };
   var torZoom = function (f) { self.torS = Math.min(200*Math.min(W, H), Math.max(0.05*Math.min(W, H), torSc()*f)); dirty = true; };
   self.torZoom = torZoom;
   self.torUniforms = function (gl, U, GW) { gl.uniform1i(U('tor'), self.tor3d ? 1 : 0); if (!self.tor3d) return; var T = self.tor, M = self.torM;
     gl.uniform3f(U('tM0'), M[0][0], M[0][1], M[0][2]); gl.uniform3f(U('tM1'), M[1][0], M[1][1], M[1][2]); gl.uniform3f(U('tM2'), M[2][0], M[2][1], M[2][2]);
     gl.uniform2f(U('tRr'), T.R, T.r); gl.uniform1f(U('tS'), torSc()*GW/Math.max(1, W)); gl.uniform2f(U('tW1'), T.W1[0], T.W1[1]); gl.uniform2f(U('tW2'), T.W2[0], T.W2[1]);
-    gl.uniform1i(U('tConf'), T.conf ? 1 : 0); gl.uniform1f(U('tPsi'), T.Ppsi); gl.uniform1f(U('tK'), T.k); };
+    gl.uniform1i(U('tConf'), T.conf ? 1 : 0); gl.uniform2f(U('tOff'), self.torOff[0], self.torOff[1]); gl.uniform1f(U('tPsi'), T.Ppsi); gl.uniform1f(U('tK'), T.k); };
   var shadeCv = null;
   function torShade(g, step) {                           // depth cue on the overlay: Lambert mask (GL colors untouched)
     var nx = Math.ceil(W/step), ny = Math.ceil(H/step); if (!shadeCv) shadeCv = document.createElement('canvas'); shadeCv.width = nx; shadeCv.height = ny;
@@ -187,7 +190,7 @@ function PlaneView(host, opts) {
   var down = null, last = null, moved = 0, pts = new Map(), pinch0 = null;
   var rect = null, rotating = false;                // Shift + drag: zoom to the dragged rectangle (2026-11-11)
   gc.addEventListener('pointerdown', function (e) { pts.set(e.pointerId, [e.clientX, e.clientY]); gc.setPointerCapture(e.pointerId);
-    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey && !self.sph && !self.tor3d) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
+    if (pts.size === 1) { down = [e.clientX, e.clientY]; last = down; moved = 0; rotating = self.canRotate && (e.metaKey || e.ctrlKey) && !e.shiftKey; self._slide = (e.metaKey || e.ctrlKey) && !e.shiftKey; if (e.shiftKey && !self.sph && !self.tor3d) { var r0 = gc.getBoundingClientRect(); rect = [e.clientX - r0.left, e.clientY - r0.top, e.clientX - r0.left, e.clientY - r0.top]; } } else { pinch0 = null; moved = 99; rect = null; } });
   gc.addEventListener('pointermove', function (e) {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
@@ -195,7 +198,7 @@ function PlaneView(host, opts) {
     if (!down) return;
     if (rect) { var r1 = gc.getBoundingClientRect(); rect[2] = e.clientX - r1.left; rect[3] = e.clientY - r1.top; moved = 99; dirty = true; return; }
     moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
-    if (self.tor3d) { if (moved > 4) { self.torDrag(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; poke(); } return; }   // 3D torus: drag rotates the embedding
+    if (self.tor3d) { if (moved > 4) { if (self._slide) self.torSlide(e.clientX - last[0], e.clientY - last[1]); else self.torDrag(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; poke(); } return; }   // ⌘/Ctrl-drag slides the surface around the torus (owner 2026-12-13)   // 3D torus: drag rotates the embedding
     if (rotating || self.sph) { if (moved > 4) { var rr = gc.getBoundingClientRect(); self.rotDrag([last[0] - rr.left, last[1] - rr.top], [e.clientX - rr.left, e.clientY - rr.top]); last = [e.clientX, e.clientY]; dirty = true; poke(); } return; }   // Cmd / Ctrl + drag: rotate the sphere
     self.ctr[0] -= (e.clientX - last[0])*self.upp; self.ctr[1] += (e.clientY - last[1])*self.upp; last = [e.clientX, e.clientY];
     dirty = true; poke(); });
