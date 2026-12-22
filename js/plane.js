@@ -2,10 +2,10 @@
 'use strict';
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261213190402').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261222074220').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261213190402').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261222074220').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -468,7 +468,7 @@
     if (marker) showCard(marker.title, marker.lines, marker.p || p); else $('card').style.display = 'none';
     parent.postMessage({ e96: 'param', model: id, p, x, y, label: marker ? marker.title : null,
       marker: marker ? { kind: E.preper && marker.kind === 'centre' ? 'poly' : marker.kind, k: marker.k, mn: marker.kind === 'mis' ? marker.n : undefined, c: marker.c || (marker.kind === 'mis' ? marker.p : undefined), label: marker.label, n: marker.n, title: marker.title, lines: marker.lines,
-                         ks: marker.ks || null, thetas: marker.thetas || null, pc: marker.pc || null } : null }, '*');
+                         ks: marker.ks || null, thetas: marker.thetas || null, pc: marker.pc || null, ab: marker.ab || null } : null }, '*');
   }
   const pv = new PlaneView($('view'), {
     ctr: E.view.ctr, upp: E.view.upp, maxIt: 600, delta: 1e-3,
