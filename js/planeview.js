@@ -13,11 +13,15 @@ function PlaneView(host, opts) {
   if (!gl) { host.innerHTML = '<p style="padding:20px">This page needs WebGL2.</p>'; return; }
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-  var prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, GLSL.vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, GLSL.fs()));
-  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  gl.useProgram(prog);
-  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var prog, buf, loc;
+  function initGL() {                       // the float32 program (also after a context restore)
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, GLSL.vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, GLSL.fs()));
+    gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  }
+  initGL();
   var U = function (n) { return gl.getUniformLocation(prog, n); };
   this.U = U;
   this.ctr = (opts.ctr || [0, 0]).slice(); this.upp = opts.upp || 0.01;
@@ -26,6 +30,27 @@ function PlaneView(host, opts) {
   this.drawOverlay = opts.drawOverlay || function () {};
   this.onPick = opts.onPick || function () {};
   this.onView = opts.onView || function () {};
+  // ---- df64 (runs/2026-12-13-df64 REGISTRATION v2 Item 5; js/glsl_df64.js): opt-in, float32 on a fresh load. self.df64 = requested
+  // (the page toggle); active only where the pane allows it (opts.df64Allowed: not on the torus families, not in the torus 3D view)
+  var DF = window.GLSLDF64 || null, dfr = null, lost = false;
+  self.df64 = false; self.df64Err = null; self.tolP64 = DF ? DF.TOLP_DF64 : 1e-7;
+  self.df64Allowed = opts.df64Allowed || function () { return true; };
+  var dfRenderer = function () { if (!dfr && DF) dfr = new DF.Renderer(gl, loc); return dfr; };
+  self.df64Avail = function () { if (!DF) return 'js/glsl_df64.js did not load'; var r = dfRenderer(); return r.ok ? null : r.error; };
+  self.df64Active = function () { return !!(self.df64 && !self.tor3d && !self.cyl && self.df64Allowed() && dfr && dfr.prog); };
+  self.setDf64 = function (on) { on = !!on; self.df64Err = null;
+    if (on && self.df64Allowed() && !self.tor3d) { var r = dfRenderer(); if (!r || !r.ok || !r.build()) { self.df64Err = r ? r.error : 'js/glsl_df64.js did not load'; self.df64 = false; dirty = true; showPrec(); return false; } }
+    self.df64 = on; dirty = true; showPrec(); return true; };
+  self.precLabel = function () { var L = DF ? DF.LABELS : { f32: 'GPU, single precision (float32)' }; if (!self.df64) return L.f32; return self.df64Active() ? L.df64 : (self.cyl ? L.cylParam : self.tor3d || !self.df64Allowed() ? L.torusParam : L.f32); };
+  var badge = document.createElement('div'); badge.className = 'pvprec';
+  badge.style.cssText = 'position:absolute;left:6px;bottom:5px;z-index:2;font:11px/1.4 -apple-system,system-ui,sans-serif;color:#eee;background:rgba(0,0,0,.5);padding:0 6px;border-radius:3px;pointer-events:none;max-width:calc(100% - 20px)';
+  host.appendChild(badge);
+  function showPrec() { var t = self.precLabel(); if (badge.textContent !== t) badge.textContent = t; if (self.onPrec) self.onPrec(t); }
+  self.showPrec = showPrec; showPrec();
+  function minUpp() { return self.df64Active() ? DF.clampUpp(self.ctr) : 1e-7; }        // f32: the page's own limit (1e-7), unchanged
+  function sphMax() { return self.df64Active() ? DF.SPH_RHO_MAX : 200*Math.min(W, H); }  // df64 sphere: 1/sphR >= 1.338e-11
+  function dfClamp() { if (self.df64Active()) self.upp = Math.max(DF.clampUpp(self.ctr), self.upp); }
+  self.minUpp = minUpp;
   var dpr = 1, W = 0, H = 0, dirty = true, interacting = false, idleT = null;
   function resize() { dpr = window.devicePixelRatio || 1; W = host.clientWidth; H = host.clientHeight;
     oc.width = Math.round(W*dpr); oc.height = Math.round(H*dpr); dirty = true; }
@@ -247,12 +272,15 @@ function PlaneView(host, opts) {
     var q = interacting ? 0.4 : 1, GW = Math.max(1, Math.round(W*dpr*q)), GH = Math.max(1, Math.round(H*dpr*q));
     if (gc.width !== GW || gc.height !== GH) { gc.width = GW; gc.height = GH; }
     gl.viewport(0, 0, GW, GH);
+    if (self.df64Active()) { dfr.drawPage(DF.pack(df64State(GW, GH, interacting))); showPrec(); } else {
+    gl.useProgram(prog);
     gl.uniform2f(U('res'), GW, GH); gl.uniform2f(U('ctr'), self.ctr[0], self.ctr[1]); gl.uniform1f(U('upp'), self.upp*W/Math.max(1, GW)*1);
     gl.uniform1i(U('maxIt'), interacting ? Math.min(self.maxIt, 150) : self.maxIt); gl.uniform1f(U('delta'), self.delta); gl.uniform1f(U('tolP'), self.tolP);
     gl.uniform1i(U('bands'), self.bands ? 1 : 0); gl.uniform1i(U('plain'), self.plain ? 1 : 0); gl.uniform1i(U('perCol'), self.perCol ? 1 : 0);
     self.rotUniforms(gl, U); gl.uniform1i(U('sph'), self.sph ? 1 : 0); if (self.sph) gl.uniform1f(U('sphR'), rho()*GW/Math.max(1, W)); if (self.tor) self.torUniforms(gl, U, GW); self.cylUniforms(gl, U, GW);
     self.setUniforms(gl, U);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    showPrec(); }
     var g = self.overlay; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (self.sph) { var R0 = rho(), gr = g.createRadialGradient(W/2 - .35*R0, H/2 - .35*R0, .1*R0, W/2, H/2, R0);   // depth cue on the overlay only (GL colors untouched)
       gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.35)');
@@ -264,7 +292,59 @@ function PlaneView(host, opts) {
       g.strokeStyle = '#000'; g.lineDashOffset = 4.5; g.strokeRect(Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]), Math.abs(rect[2] - rect[0]), Math.abs(rect[3] - rect[1])); g.setLineDash([]); g.lineDashOffset = 0; }
     self.onView();
   }
-  function loop() { if (dirty && W > 0 && H > 0) { dirty = false; render(); } requestAnimationFrame(loop); }
+  // ---- df64: the state in float64 (planeview's own values, then every uniform the page's setUniforms sets, recorded by name
+  // with its float64 value; pages pass Float64Array where they would round to Float32Array when gl.isRecorder is set)
+  function df64State(GW, GH, inter) {
+    var v = {}, rec = { isRecorder: true, v: v };
+    ['uniform1i', 'uniform1f', 'uniform1ui'].forEach(function (m) { rec[m] = function (n, x) { v[n] = x; }; });
+    rec.uniform2f = function (n, x, y) { v[n] = [x, y]; }; rec.uniform3f = function (n, x, y, z) { v[n] = [x, y, z]; }; rec.uniform4f = function (n, x, y, z, w) { v[n] = [x, y, z, w]; };
+    ['uniform1fv', 'uniform2fv', 'uniform3fv', 'uniform4fv', 'uniform1iv', 'uniform2iv'].forEach(function (m) { rec[m] = function (n, a) { v[n] = Array.from(a); }; });
+    rec.uniformMatrix4fv = rec.uniformMatrix3fv = function () {};
+    v.maxIt = inter ? Math.min(self.maxIt, 150) : self.maxIt; v.delta = self.delta; v.tolP = self.tolP64;
+    v.bands = self.bands ? 1 : 0; v.plain = self.plain ? 1 : 0; v.perCol = self.perCol ? 1 : 0;
+    self.setUniforms(rec, function (n) { return n; });
+    return { res: [GW, GH], ctr: self.ctr.slice(), upp: self.upp*W/Math.max(1, GW), sph: self.sph ? 1 : 0, sphR: rho()*GW/Math.max(1, W),
+             rot: self.rot ? minv(self.rot) : null, rec: v };
+  }
+  function hashCanvas() { var GW = gc.width, GH = gc.height, px = new Uint8Array(4*GW*GH); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, GW, GH, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    var h = 0x811c9dc5; for (var i = 0; i < px.length; i++) { h ^= px[i]; h = Math.imul(h, 0x01000193) >>> 0; } return { w: GW, h: GH, fnv1a: ('00000000' + h.toString(16)).slice(-8) }; }
+  // test hook (window.__rat2Df64 on each page): set views programmatically, read flat codes / debug points / the uniform echo
+  self.df64Hook = function () {
+    var snap = function (o) { var GW = Math.max(1, Math.round(W*dpr)), GH = Math.max(1, Math.round(H*dpr)), S = df64State(GW, GH, false); return { S: S, u: DF.pack(S, o || {}), GW: GW, GH: GH }; };
+    var plainU = function (u) { var o = {}; Object.keys(u).forEach(function (k) { var x = u[k]; o[k] = (x && typeof x === 'object' && !Array.isArray(x)) ? Array.from(x) : x; }); return o; };
+    var ready = function () { var r = dfRenderer(); if (!r || !r.ok || !r.build()) return r ? r.error : 'js/glsl_df64.js did not load'; return null; };
+    var info = function () { var ext = gl.getExtension('WEBGL_debug_renderer_info'), r = dfr;
+      return { requested: self.df64, active: self.df64Active(), allowed: self.df64Allowed() && !self.tor3d && !self.cyl, avail: self.df64Avail(), err: self.df64Err, label: self.precLabel(), badge: badge.textContent,
+               renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null, maxVec: r ? r.maxVec : null, need: r ? r.need : null, cbf: !!(r && r.cbf),
+               df64sha: window.DF64 ? window.DF64.GLSL_SHA256 : null, size: self.size(), dpr: window.devicePixelRatio, minUpp: minUpp(), sphMax: sphMax(),
+               view: { ctr: self.ctr.slice(), upp: self.upp, sph: self.sph, sphRho: self.sphRho, rot: self.rot, maxIt: self.maxIt, delta: self.delta, tolP: self.tolP, tolP64: self.tolP64 } }; };
+    return {
+      info: info,
+      setDf64: function (on) { (self.onDf64Request || self.setDf64)(on); return info(); },
+      pin: function (w, h) { w = w || 640; h = h || 480; var st = host.style; st.position = 'fixed'; st.left = '0px'; st.top = '0px'; st.right = 'auto'; st.bottom = 'auto'; st.inset = ''; st.width = w + 'px'; st.height = h + 'px'; st.zIndex = '50';
+        resize(); return self.size(); },
+      setView: function (o) { o = o || {};
+        if (o.rot !== undefined) self.setRot(o.rot); if (o.sph !== undefined) { self.sph = !!o.sph; } if (o.sphRho !== undefined) self.sphRho = o.sphRho;
+        if (o.ctr) self.ctr = o.ctr.slice(); if (o.upp !== undefined) self.upp = o.upp;
+        ['maxIt', 'delta', 'tolP', 'tolP64', 'bands', 'perCol', 'plain'].forEach(function (k) { if (o[k] !== undefined) self[k] = o[k]; });
+        interacting = false; clearTimeout(idleT); dirty = true; return info().view; },
+      state: function (o) { var q = snap(o); return { S: q.S, u: plainU(q.u), GW: q.GW, GH: q.GH }; },
+      flat: function (pixels, o) { var e = ready(); if (e) return { error: e }; var q = snap(o), r = dfr.readPixelsAt(pixels, q.GW, q.GH, q.u, 1);
+        return r.out ? { codes: r.out.map(function (x) { return x.code; }), k: r.out.map(function (x) { return x.k; }), glError: r.glError } : r; },
+      debug: function (pixels, o) { var e = ready(); if (e) return { error: e }; var q = snap(o), r = dfr.readPixelsAt(pixels, q.GW, q.GH, q.u, 2);
+        return r.out ? { pts: r.out, glError: r.glError } : r; },
+      echo: function (o) { var e = ready(); if (e) return { error: e }; var q = snap(o), r = dfr.readEcho(q.u); if (!r.out) return r;
+        return { out: Array.from(r.out), names: r.names, src: q.u.src, packed: Array.from(DF.echoArray(q.u)), glError: r.glError }; },
+      render: function () { interacting = false; render(); dirty = false; return hashCanvas(); },
+      loseContext: function () { var x = gl.getExtension('WEBGL_lose_context'); if (!x) return false; x.loseContext(); setTimeout(function () { x.restoreContext(); }, 50); return true; },
+      lost: function () { return lost; },
+      pause: function (on) { paused = !!on; if (!paused) dirty = true; return paused; }
+    };
+  };
+  var paused = false;                        // test hook only: no frames while paused (readbacks are offscreen)
+  function loop() { if (dirty && W > 0 && H > 0 && !lost && !paused) { dirty = false; render(); } requestAnimationFrame(loop); }
+  gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; });
+  gc.addEventListener('webglcontextrestored', function () { initGL(); var was = self.df64; dfr = null; if (was) self.setDf64(true); lost = false; dirty = true; showPrec(); });
   requestAnimationFrame(loop);
   var down = null, last = null, moved = 0, pts = new Map(), pinch0 = null;
   var rect = null, rotating = false;                // Shift + drag: zoom to the dragged rectangle (2026-11-11)
@@ -273,7 +353,7 @@ function PlaneView(host, opts) {
   gc.addEventListener('pointermove', function (e) {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
-      if (pinch0) { if (self.cyl) cylZoom(d/pinch0); else if (self.tor3d) torZoom(d/pinch0); else if (self.sph) self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*d/pinch0)); else { pushView(true); self.upp *= pinch0/d; } dirty = true; poke(); } pinch0 = d; return; }
+      if (pinch0) { if (self.cyl) cylZoom(d/pinch0); else if (self.tor3d) torZoom(d/pinch0); else if (self.sph) self.sphRho = Math.min(sphMax(), Math.max(0.1*Math.min(W, H), rho()*d/pinch0)); else { pushView(true); self.upp *= pinch0/d; dfClamp(); } dirty = true; poke(); } pinch0 = d; return; }
     if (!down) return;
     if (rect) { var r1 = gc.getBoundingClientRect(); rect[2] = e.clientX - r1.left; rect[3] = e.clientY - r1.top; moved = 99; dirty = true; return; }
     moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1]));
@@ -292,7 +372,7 @@ function PlaneView(host, opts) {
     var wasDown = down; down = null;
     if (rect) { var rw = Math.abs(rect[2] - rect[0]), rh = Math.abs(rect[3] - rect[1]), rc = rect; rect = null; dirty = true;
       if (rw <= 8 && rh <= 8 && (e.metaKey || e.ctrlKey)) { pushView(false); var zb = self.toPlane(rc[0], rc[1]); self.upp = Math.min(10, self.upp*2); var za = self.toPlane(rc[0], rc[1]); self.ctr[0] += zb[0] - za[0]; self.ctr[1] += zb[1] - za[1]; poke(); return; }   // Command + Shift + click: zoom out by 2 (2026-11-13)
-      if (rw > 8 && rh > 8) { pushView(false); self.ctr = self.toPlane((rc[0] + rc[2])/2, (rc[1] + rc[3])/2); self.upp *= Math.max(rw/W, rh/H); poke(); } return; }
+      if (rw > 8 && rh > 8) { pushView(false); self.ctr = self.toPlane((rc[0] + rc[2])/2, (rc[1] + rc[3])/2); self.upp *= Math.max(rw/W, rh/H); dfClamp(); poke(); } return; }
     if (!wasDown || moved > 4) return;
     var r = gc.getBoundingClientRect();
     if (e.metaKey || e.ctrlKey) { if (!self.sph && !self.tor3d && !self.cyl) self.undoZoom(); return; }      // Command (or Ctrl) + click: undo the last zoom / unzoom; no pick
@@ -306,16 +386,16 @@ function PlaneView(host, opts) {
     if (!lastXY || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || (e.key !== 'z' && e.key !== 'x')) return;
     if (self.cyl) { cylZoom(e.key === 'z' ? 1.6 : 1/1.6, lastXY[0], lastXY[1]); poke(); return; }
     if (self.tor3d) { torZoom(e.key === 'z' ? 1.6 : 1/1.6); poke(); return; }
-    if (self.sph) { self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*(e.key === 'z' ? 1.6 : 1/1.6))); dirty = true; poke(); return; }
-    pushView(false); var before = self.toPlane(lastXY[0], lastXY[1]); self.upp *= e.key === 'z' ? 1/1.6 : 1.6; self.upp = Math.min(10, Math.max(1e-7, self.upp));
+    if (self.sph) { self.sphRho = Math.min(sphMax(), Math.max(0.1*Math.min(W, H), rho()*(e.key === 'z' ? 1.6 : 1/1.6))); dirty = true; poke(); return; }
+    pushView(false); var before = self.toPlane(lastXY[0], lastXY[1]); self.upp *= e.key === 'z' ? 1/1.6 : 1.6; self.upp = Math.min(10, Math.max(minUpp(), self.upp));
     var after = self.toPlane(lastXY[0], lastXY[1]); self.ctr[0] += before[0] - after[0]; self.ctr[1] += before[1] - after[1]; dirty = true; poke(); });
   gc.addEventListener('wheel', function (e) { e.preventDefault();
     var dY = e.deltaY*(e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);   // Firefox: deltaMode 1 = lines (2026-11-25, Firefox)
     if (self.cyl) { var rq = gc.getBoundingClientRect(); cylZoom(Math.exp(-dY*0.0015), e.clientX - rq.left, e.clientY - rq.top); poke(); return; }
     if (self.tor3d) { torZoom(Math.exp(-dY*0.0015)); poke(); return; }
-    if (self.sph) { self.sphRho = Math.min(200*Math.min(W, H), Math.max(0.1*Math.min(W, H), rho()*Math.exp(-dY*0.0015))); dirty = true; poke(); return; }
+    if (self.sph) { self.sphRho = Math.min(sphMax(), Math.max(0.1*Math.min(W, H), rho()*Math.exp(-dY*0.0015))); dirty = true; poke(); return; }
     pushView(true); var r = gc.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, before = self.toPlane(sx, sy);
-    self.upp = Math.min(10, Math.max(1e-7, self.upp*Math.exp(dY*0.0015)));
+    self.upp = Math.min(10, Math.max(minUpp(), self.upp*Math.exp(dY*0.0015)));
     var after = self.toPlane(sx, sy); self.ctr[0] += before[0] - after[0]; self.ctr[1] += before[1] - after[1];
     dirty = true; poke(); }, { passive: false });
 }

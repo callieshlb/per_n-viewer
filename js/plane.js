@@ -1,11 +1,12 @@
 // E96: parameter pane for kind = plane (Per_1 .. Per_4) and kind = torus (Per_5). URL: plane.html?m=<model id>
 'use strict';
+window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'df64') window.__df64Early = d; });   // df64 state from the shell, before the pane exists
 (async function () {
   const id = new URLSearchParams(location.search).get('m') || 'per1';
-  const man = await fetch('models/manifest.json?v=20261222074220').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261222084500').then(r => r.json());
   const E = man.models.find(m => m.id === id);
   if (E.mg) PM.mergeRegister(E.family, E.mg);   // Merge_{a,b} pages (runs/2026-12-12-MERGE/pages)
-  const C = await fetch(E.census + '?v=20261222074220').then(r => r.json());
+  const C = await fetch(E.census + '?v=20261222084500').then(r => r.json());
   const torus = E.kind === 'torus', T5 = PM.T5;
   const $ = s => document.getElementById(s);
   $('title').innerHTML = E.title; $('nf').innerHTML = E.normal; $('about').innerHTML = E.about || '';
@@ -471,10 +472,10 @@
                          ks: marker.ks || null, thetas: marker.thetas || null, pc: marker.pc || null, ab: marker.ab || null } : null }, '*');
   }
   const pv = new PlaneView($('view'), {
-    ctr: E.view.ctr, upp: E.view.upp, maxIt: 600, delta: 1e-3,
+    ctr: E.view.ctr, upp: E.view.upp, maxIt: 600, delta: 1e-3, df64Allowed: () => !!window.GLSLDF64 && GLSLDF64.hasDf64(E.famId),   // torus families: float32 (Amendment 1)
     setUniforms: (gl, U) => { gl.uniform1i(U('fam'), E.famId); gl.uniform1i(U('sqp'), E.sqp ? 1 : 0); GLSL.setPalette(gl, U, E.palette, E.flat);
       gl.uniform1f(U('W1'), T5.W1); gl.uniform1f(U('W2'), T5.W2); gl.uniform1f(U('qn'), Math.exp(-Math.PI*T5.W2/T5.W1)); gl.uniform1f(U('e1'), 0.75);
-      if (E.mg) { const G = E.mg, D = PM.MERGE[E.family], arr = new Float32Array(512), lens = [];
+      if (E.mg) { const G = E.mg, D = PM.MERGE[E.family], arr = gl.isRecorder ? new Float64Array(512) : new Float32Array(512), lens = [];   // df64: float64 values for the recorder
         if (G.genus === 0) { let o = 0; for (const c of [G.PA, G.QA, G.PB, G.QB]) { arr.set(c, o); o += c.length; lens.push(c.length); } }
         else { let o = 0; for (const T of [G.NA, G.DA, G.NB, G.DB]) { for (const t of T) { arr.set(t, o); o += 3; } lens.push(T.length); }
           gl.uniform1fv(U('mgL'), new Float32Array([D.L.W1, D.L.W2[0], D.L.W2[1], D.L.tau[0], D.L.tau[1], D.L.e1])); gl.uniform2f(U('mgT'), D.L.t34[0], D.L.t34[1]); }
@@ -494,6 +495,15 @@
       if (best) pick([best.m.p[0] + best.o[0], best.m.p[1] + best.o[1]], best.m); else pick(p, null);
     } });
   window.PV = pv; pv.canRotate = SPH;
+  { const cb = $('df64'), lab = $('df64box'), why = !window.GLSLDF64 ? 'js/glsl_df64.js did not load' : GLSLDF64.hasDf64(E.famId) ? pv.df64Avail() : null;   // df64 toggle (REGISTRATION v2 Item 5); in the shell it is the shell's toggle
+    const local = on => { const ok = pv.setDf64(on); cb.checked = pv.df64; if (!ok) { cb.disabled = true; lab.title = 'df64 unavailable: ' + pv.df64Err; $('df64why').textContent = ' (unavailable)'; } pv.redraw(); };
+    if (why) { cb.disabled = true; lab.title = 'df64 unavailable: ' + why; $('df64why').textContent = ' (unavailable)'; }
+    pv.onPrec = t => { $('df64lab').textContent = t; }; pv.showPrec();
+    pv.onDf64Request = on => { if (parent !== window) parent.postMessage({ e96: 'df64req', on: !!on }, '*'); else local(on); };
+    cb.checked = false; cb.onchange = () => pv.onDf64Request(cb.checked);
+    const msg = d => { if (d && d.e96 === 'df64') local(!!d.on); };
+    window.addEventListener('message', ev => msg(ev.data)); if (window.__df64Early) msg(window.__df64Early);
+    window.__rat2Df64 = pv.df64Hook(); }
   if (torus) pv.setTorusLattice(E.lat ? [E.lat.W1, 0] : [T5.W1, 0], E.lat ? E.lat.W2.slice() : [0, T5.W2]);
   pv.onRot = () => { if ($('rstat')) $('rstat').textContent = pv.rot ? 'rotated' : ''; };
   window.E96TEST_rot = R => { pv.setRot(R); pv.redraw(); }; window.E96TEST_sph = on => { if ($('r3d')) $('r3d').checked = !!on; pv.setSphere(on); pv.redraw(); }; window.E96TEST_rotCentre = t => { pv.rotCentre(t); pv.redraw(); };

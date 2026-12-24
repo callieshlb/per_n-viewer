@@ -3,7 +3,7 @@
 'use strict';
 (async function () {
   const $ = s => document.getElementById(s);
-  const man = await fetch('models/manifest.json?v=20261222074220').then(r => r.json());
+  const man = await fetch('models/manifest.json?v=20261222084500').then(r => r.json());
   let cur = null, M = null, sel = null, frac = 0.55, FACTS = '', PREP = null;
   // ---- layout
   function layout() { const W = $('main').clientWidth, x = Math.round(W*frac);
@@ -62,19 +62,19 @@
   if ($('b_mggrid')) $('models').prepend($('b_mggrid'));   // order (owner 2026-12-12): PrePer_{k,n}, Merge_{a,b}, Sym, R^2
   if ($('b_ppgrid')) $('models').prepend($('b_ppgrid'));
   function choose(id) {
-    cur = man.models.find(m => m.id === id); if (!cur) return;
+    cur = man.models.find(m => m.id === id); if (!cur) return; if (window.SITENOTE) SITENOTE.show($('left'), id);   // accuracy note of this family, if it has one (js/notes.js)
     for (const m of man.models) { const el = $('b_' + m.id); if (el) el.classList.toggle('on', m.id === id); }
     if ($('b_ppgrid')) { const isPer = /^per\d+$/.test(cur.id); $('b_ppgrid').classList.toggle('on', !!cur.preper || isPer); $('b_ppgrid').innerHTML = cur.preper ? `PrePer<sub>${cur.preper.k},${cur.preper.n}</sub> ▾` : isPer ? `PrePer<sub>0,${cur.n}</sub> ▾` : 'PrePer<sub>k,n</sub> ▾';
       document.querySelectorAll('#ppgrid td.on').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     if ($('b_mggrid')) { $('b_mggrid').classList.toggle('on', !!cur.merge); $('b_mggrid').innerHTML = cur.merge ? `Merge<sub>${cur.merge.a},${cur.merge.b}</sub> ▾` : 'Merge<sub>a,b</sub> ▾';
       document.querySelectorAll('#mggrid td.on:not(.twin)').forEach(td => td.classList.toggle('cur', td.dataset.id === id)); }
     document.body.classList.toggle('about', cur.kind === 'about');
-    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261222074220'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
+    if (cur.kind === 'about') { $('kind').textContent = ''; $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261222084500'; history.replaceState(null, '', location.pathname); $('status').textContent = 'Choose a curve above.'; return; }
     const I = cur.info || {};
     $('kind').textContent = ({ plane: 'parameter plane', torus: 'flat torus', hyperbolic: 'hyperbolic model' }[cur.kind] || '') +
       ` · genus ${I.genus} · ${I.centers} ${cur.merge ? 'centers (c₁ of period 3, 4)' : 'polynomial centers'} · ${I.punctures} punctures · ${I.circles == null ? 'real circles not computed' : I.circles + ' real circle' + (I.circles === 1 ? '' : 's')}` + (I.sheets ? ` · ${I.sheets} sheets over the y-line` : '');
     hideCard(); $('dover').style.display = 'none'; $('vin').style.display = 'none'; TREEP = null;
-    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261222074220'; history.replaceState(null, '', '#' + id);
+    $('frame').src = cur.page + (cur.page.includes('?') ? '&' : '?') + 'v=20261222084500'; history.replaceState(null, '', '#' + id);
     M = null; sel = null; DRAYS = []; RAYA = []; $('dhint').style.display = ''; dv.redraw();
     FACTS = cur.merge ? `Merge_{${cur.merge.a},${cur.merge.b}}: the orbits of c₁ = 0 → ∞ → 1 → … and c₂ = −2a/b first meet at f^${cur.merge.a}(c₁) = f^${cur.merge.b}(c₂) (the step before, the two points are swapped by the involution σ).\n${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} centers (c₁ of period 3 or 4), ${I.mis} Misiurewicz-type points (merge point fixed or on a 2-cycle).\n${I.tiling || ''}` : (cur.preper ? `Marked orbit ω = 0 → ∞ → 1 → … lands on a ${cur.preper.n}-cycle at w${cur.preper.k}; polynomials z² + c here are Misiurewicz (0 has preperiod ${cur.preper.k}, period ${cur.preper.n}).\n` : `Polynomials z² + c are labeled by the even numerator k of their characteristic angles k/(2^n − 1).\n`) + `${cur.titleText}: genus ${I.genus}, ${I.punctures} puncture${I.punctures === 1 ? '' : 's'}, ${I.centers} polynomial center${I.centers === 1 ? '' : 's'}, ${I.circles} real circle${I.circles === 1 ? '' : 's'}${I.sheets ? ', ' + I.sheets + ' sheets over the y-line' : ''}.\n${I.tiling || ''}`;
     $('status').textContent = FACTS + `\n${cur.kind === 'hyperbolic' ? 'The model loads in the left pane (tens of MB; the first load can take a while), then click a point.' : 'Click a parameter.'}`;
@@ -125,15 +125,15 @@
   const J = z => !TV ? z : TV.T(z);                                                       // plane point of z
   const SC = z => { const w = z === null ? (TV ? TV.T(null) : null) : J(z); return w === null ? (dv.rot ? dv.toScreen(null) : null) : dv.toScreen(w); };   // infinity is visible once the sphere is rotated
   const dv = new PlaneView($('dyn'), {
-    ctr: [0, 0], upp: 0.01, maxIt: 500, delta: 1e-3,
+    ctr: [0, 0], upp: 0.01, maxIt: 500, delta: 1e-3, df64Allowed: () => true,
     setUniforms: (gl, U) => {
       if (!M) { gl.uniform1i(U('fam'), 1); gl.uniform1i(U('maxIt'), 0); return; }
       gl.uniform1i(U('fam'), 0); gl.uniform1i(U('invz'), TV ? 1 : 0); if (TV) { gl.uniform2f(U('mA'), ...TV.m[0]); gl.uniform2f(U('mB'), ...TV.m[1]); gl.uniform2f(U('mC'), ...TV.m[2]); gl.uniform2f(U('mD'), ...TV.m[3]); } GLSL.setPalette(gl, U, cur && cur.palette, cur && cur.flat);
       ['A', 'B', 'C', 'D', 'E', 'F'].forEach(k => gl.uniform2f(U('u' + k), M[k][0], M[k][1]));
-      const mk = new Float32Array(24), mi = new Int32Array(12);
+      const mk = gl.isRecorder ? new Float64Array(24) : new Float32Array(24), mi = new Int32Array(12);   // df64 (glsl_df64.js): the recorder takes float64 values
       M.marked.forEach((a, j) => { if (a === null) mi[j] = 1; else { mk[2*j] = a[0]; mk[2*j + 1] = a[1]; } });
       gl.uniform2fv(U('uMk'), mk); gl.uniform1iv(U('uMkI'), mi); gl.uniform1i(U('nM'), M.marked.length);
-      const cy = new Float32Array(64), ci = new Int32Array(32), C = CYC && CYC.shade ? CYC.cycle : [];   // log.md "Sphere rotation and g=0 fixes" (J2): the attracting cycle of the free critical orbit
+      const cy = gl.isRecorder ? new Float64Array(64) : new Float32Array(64), ci = new Int32Array(32), C = CYC && CYC.shade ? CYC.cycle : [];   // log.md "Sphere rotation and g=0 fixes" (J2): the attracting cycle of the free critical orbit
       C.forEach((a, j) => { if (a === null) ci[j] = 1; else { cy[2*j] = a[0]; cy[2*j + 1] = a[1]; } });
       gl.uniform2fv(U('uCy'), cy); gl.uniform1iv(U('uCyI'), ci); gl.uniform1i(U('nCy'), C.length); gl.uniform1f(U('thCy'), CYC && CYC.shade ? CYC.th*dv.delta/1e-3 : 0); gl.uniform1i(U('jHL'), opt.jhl ? 1 : 0);
     },
@@ -381,7 +381,7 @@
     ['s', '3D sphere / torus, pane under the mouse'], ['y', 'keep the sphere view (3D, rotation, zoom) when switching genus-0 curves'], ['n', 'cylinder off / flat / 3D (genus-0 curves with exactly 2 punctures: the conformal cylinder ℂ/2πiℤ)'], ['⌘ / Ctrl-drag', 'rotate the sphere (genus 0); slide the surface around the 3D torus (genus 1)'], ['z x, wheel', 'zoom'], ['+ −', 'iterates'],
     ['r g G e p l k w f b a', 'parameter pane: real circles, G<sub>n</sub>, G<sup>larger</sup>, arrows, period colors, labels, markers, bands, torus seams, bitransitive, internal ray'],
     ['t i o w l k j', 'dynamical pane: tree, inverse, critical orbit, bands, labels, marked cycle, Highlight J<sub>f</sub>'], ['e (Per<sub>1</sub>)', 'external ray: type angles, Enter draws'], ['h v m', 'center, view, mating']]
-    .map(([k, d]) => `<tr><td style="padding:1px 10px 1px 0;white-space:nowrap;font-family:ui-monospace,Menlo,monospace">${k}</td><td>${d}</td></tr>`).join('') + '</table>';
+    .map(([k, d]) => `<tr><td style="padding:1px 10px 1px 0;white-space:nowrap;font-family:ui-monospace,Menlo,monospace">${k}</td><td>${d}</td></tr>`).join('') + `</table><div id="df64credit" style="margin-top:8px;color:#777">The df64 (about 46-bit) arithmetic is borrowed from the FractalStream team's usage, under the <a href="js/LICENSE-fractalstream" target="_blank" rel="noopener">BSD-3-Clause licence</a>.</div>`;
   const navHelp = document.createElement('div'); navHelp.id = 'navhelp'; navHelp.innerHTML = HELP;
   navHelp.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:rgba(255,255,255,.98);border:1px solid #bbb;border-radius:8px;padding:10px 14px;font:13px/1.5 system-ui;box-shadow:0 4px 18px rgba(0,0,0,.3);display:none;max-width:min(560px,92vw);max-height:85vh;overflow:auto';
   document.body.appendChild(navHelp); navHelp.onclick = () => { navHelp.style.display = 'none'; };
@@ -463,6 +463,17 @@
     if (cur.family === 'quad' && !mk) compInfo(); else { $('cen').style.display = 'none'; COMP = null; }
   }
   window.SHELL = { get M() { return M; }, get sel() { return sel; }, dv, choose, viewM, handleParam };
+  // ---- df64 toggle (runs/2026-12-13-df64 REGISTRATION v2 Item 5): one page toggle, float32 on a fresh load; it sets the dynamical
+  // pane here and the parameter pane in the frame (which keeps float32 on the torus families, with its own label)
+  { const cb = $('df64'), lab = $('df64box'), why = dv.df64Avail();
+    const sendFrame = () => { try { $('frame').contentWindow.postMessage({ e96: 'df64', on: cb.checked }, '*'); } catch (e) {} };
+    const apply = on => { const ok = dv.setDf64(on); cb.checked = dv.df64; if (!ok) { cb.disabled = true; lab.title = 'df64 unavailable: ' + dv.df64Err; $('df64why').textContent = ' (unavailable)'; } sendFrame(); dv.redraw(); };
+    if (why) { cb.disabled = true; lab.title = 'df64 unavailable: ' + why; $('df64why').textContent = ' (unavailable)'; }
+    cb.checked = false; cb.onchange = () => apply(cb.checked);
+    dv.onDf64Request = on => { if (!cb.disabled) { cb.checked = !!on; apply(!!on); } };
+    window.addEventListener('message', ev => { const d = ev.data; if (d && d.e96 === 'df64req') dv.onDf64Request(d.on); });
+    $('frame').addEventListener('load', sendFrame);
+    window.__rat2Df64 = dv.df64Hook(); }
   // ---- controls
   $('dit').oninput = e => { dv.maxIt = +e.target.value; $('ditv').textContent = dv.maxIt; dv.redraw(); if (M) $('status').textContent = statusText(); };
   $('ddel').oninput = e => { dv.delta = Math.pow(10, +e.target.value); $('ddelv').textContent = dv.delta.toExponential(0); dv.redraw(); };
