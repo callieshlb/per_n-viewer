@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction - Per_n(0) atlas</title>
+<base target="_top">
+<!-- DRAFT of 2026-12-25 for the site owner. Self-contained: no script or style is loaded from elsewhere.
+     Every mathematical sentence is listed with its source in SOURCES.md (same folder). -->
+<style>
+  /* palette, fonts, header and tab buttons copied from the live index.html (build v=20261222084500) */
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --faint:#d9d9d9; --bg:#f4f3ef; --panel:#fafaf8; --link:#1f4fa3; }
+  html, body { margin:0; font:13px/1.4 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  #top { position:sticky; top:0; z-index:5; height:38px; display:flex; align-items:center; gap:10px; padding:0 10px;
+         border-bottom:1px solid var(--faint); background:var(--panel); box-sizing:border-box; }
+  #top h1 { font-size:15px; margin:0 6px 0 0; white-space:nowrap; }
+  #top h1 a { color:inherit; text-decoration:none; }
+  #models { display:flex; gap:3px; flex-wrap:nowrap; }
+  #models a { font:inherit; padding:3px 9px; border:1px solid #bbb; background:#fff; border-radius:4px; color:#000;
+              text-decoration:none; white-space:nowrap; }
+  #models a:hover { background:#eef3ff; }
+  #models a.on { background:#2b2b2b; color:#fff; border-color:#2b2b2b; }
+  #kind { color:var(--muted); font-size:12px; margin-left:auto; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  /* inside the atlas shell (iframe) the shell's own bar is already there */
+  html.embedded #top { display:none; }
+
+  main { max-width:760px; margin:0 auto; padding:22px 16px 56px; font-size:15px; line-height:1.55; overflow-wrap:break-word; }
+  main a { color:var(--link); }
+  h2 { font-size:17px; margin:30px 0 8px; }
+  p { margin:8px 0; }
+  .lead { font-size:17px; margin-top:0; }
+  main sub, main sup { font-size:75%; line-height:0; }
+  .nw { white-space:nowrap; }
+  ul.kinds { margin:8px 0; padding-left:20px; }
+  ul.kinds li { margin:7px 0; }
+  .eq { margin:8px 0 8px 22px; }
+  .thm { background:#fff; border:1px solid #bbb; border-radius:6px; padding:10px 16px; margin:14px 0 16px; }
+  .thm ol { list-style:none; margin:6px 0; padding-left:14px; }
+  .thm li { margin:3px 0; padding-left:30px; text-indent:-30px; }
+  .thm li span.lab { display:inline-block; width:30px; text-indent:0; }
+  ul.inputs { margin:6px 0 8px; padding-left:20px; }
+  ul.inputs li { margin:5px 0; }
+  .statusbox { background:var(--panel); border:1px solid var(--faint); border-radius:4px; padding:8px 12px; margin:10px 0;
+               font:12px/1.6 ui-monospace, Menlo, monospace; }
+  .statusbox div { margin:3px 0; padding-left:86px; text-indent:-86px; }
+  .statusbox b { display:inline-block; width:86px; text-indent:0; font-weight:600; }
+  footer { color:var(--muted); font-size:12px; margin-top:34px; border-top:1px solid var(--faint); padding-top:10px; }
+</style>
+<script>if (window.self !== window.top) document.documentElement.className = 'embedded';</script>
+</head>
+<body>
+<div id="top">
+  <h1><a href="https://callieshlb.github.io/per_n-viewer/" title="open the atlas">Per<sub>n</sub>(0) atlas</a></h1>
+  <div id="models">
+    <a class="on" href="#" title="this page">Introduction</a>
+    <a href="https://callieshlb.github.io/per_n-viewer/#per1" title="preperiodic curves; the atlas opens at Per_1(0), and its menu has the (k, n) grid">PrePer<sub>k,n</sub> ▾</a>
+    <a href="https://callieshlb.github.io/per_n-viewer/#mg0_1" title="merge curves; the atlas opens at Merge_{0,1}, and its menu has the (a, b) grid">Merge<sub>a,b</sub> ▾</a>
+    <a href="https://callieshlb.github.io/per_n-viewer/#sym" title="symmetry locus">Sym</a>
+    <a href="https://callieshlb.github.io/per_n-viewer/#slice" title="real slice">ℝ²</a>
+  </div>
+  <span id="kind">Introduction · under construction (draft of 2026-12-25)</span>
+</div>
+
+<main>
+  <div style="border:1px solid #b58900;border-radius:4px;padding:8px 12px;margin:10px 0"><b>Under construction.</b> This introduction is a first draft and is still being edited.</div>
+  <p class="lead">This page says what the atlas shows, what a special curve is, and what has been proved, conditionally on two cited theorems, about the list of special curves.</p>
+
+  <h2 id="shows">What this atlas shows</h2>
+  <p>The atlas draws curves of quadratic rational maps: the curve Per<sub><i>n</i></sub>(0), on which the marked critical point is
+  periodic with period <i>n</i>, and the other curves named in the menu, which are PrePer<sub><i>k</i>,<i>n</i></sub>,
+  Merge<sub><i>a</i>,<i>b</i></sub>, the symmetry locus Sym, and a real slice.
+  In a picture, each pixel is a parameter, that is, one map on the curve; its color is the fate of the free critical point of
+  that map, and a click on a parameter opens the dynamical plane of the map.
+  A curve of genus 0 is drawn as a plane, a curve of genus 1 as a flat torus, and a curve of higher genus in the Poincaré disk.</p>
+
+  <h2 id="special">Special curves</h2>
+  <p>A quadratic rational map <i>f</i> has two critical points, <i>c</i><sub>1</sub> and <i>c</i><sub>2</sub>.
+  The map is <em>postcritically finite</em> (PCF) if both critical orbits are finite.
+  The moduli space <i>M</i><sub>2</sub> is the space of quadratic rational maps up to conjugation by Möbius maps.
+  An irreducible algebraic curve in the moduli space is <em>special</em> if it contains infinitely many postcritically finite
+  maps, counted up to conjugation.</p>
+  <p>The theorem below is about three kinds of curves.</p>
+  <ul class="kinds">
+    <li><b>A critical point is preperiodic.</b> The curve PrePer<sub><i>k</i>,<i>n</i></sub> (<i>k</i> ≥ 0, <i>n</i> ≥ 1) is the
+    closure of the set of maps for which <i>c</i><sub>1</sub> has preperiod exactly <i>k</i> and eventual period exactly <i>n</i>:
+    the point <i>f</i><sup> <i>k</i></sup>(<i>c</i><sub>1</sub>) is the first periodic point on the orbit of
+    <i>c</i><sub>1</sub>, and its period is <i>n</i>. The case <i>k</i> = 0 is the curve in the title of this atlas:
+    <span class="nw">PrePer<sub>0,<i>n</i></sub> = Per<sub><i>n</i></sub>(0)</span>.</li>
+    <li><b>The two critical orbits merge.</b> The curve Merge<sub><i>a</i>,<i>b</i></sub> (<i>a</i>, <i>b</i> ≥ 0) is the closure
+    of the set of maps with
+    <span class="nw"><i>f</i><sup> <i>a</i></sup>(<i>c</i><sub>1</sub>) = <i>f</i><sup> <i>b</i></sup>(<i>c</i><sub>2</sub>)</span>
+    for which this is the first meeting of the two orbits:
+    <span class="nw"><i>f</i><sup> <i>i</i></sup>(<i>c</i><sub>1</sub>) ≠ <i>f</i><sup> <i>j</i></sup>(<i>c</i><sub>2</sub>)</span> for every other pair
+    <span class="nw">(<i>i</i>, <i>j</i>)</span> with <span class="nw">0 ≤ <i>i</i> ≤ <i>a</i></span> and <span class="nw">0 ≤ <i>j</i> ≤ <i>b</i></span>.</li>
+    <li><b>The map has a symmetry.</b> The symmetry locus Sym is the set of maps <i>f</i> that commute with a Möbius map
+    <i>φ</i> other than the identity: <span class="nw"><i>φ</i> ∘ <i>f</i> = <i>f</i> ∘ <i>φ</i></span>. For quadratic maps it is the curve of the maps
+    <span class="nw"><i>k</i>(<i>z</i> + 1/<i>z</i>)</span>, which commute with <span class="nw"><i>z</i> ↦ −<i>z</i></span>.</li>
+  </ul>
+  <p>The curves PrePer<sub><i>k</i>,<i>n</i></sub> and Merge<sub><i>a</i>,<i>b</i></sub> are defined in the space of maps with
+  ordered critical points; a component of one of them in the moduli space is the closure of the image of an irreducible component.
+  Exchanging the names of <i>c</i><sub>1</sub> and <i>c</i><sub>2</sub> gives the same loci for <i>c</i><sub>2</sub>.</p>
+
+  <h2 id="theorem">The theorem for bicritical maps</h2>
+  <p>A rational map of degree <i>d</i> ≥ 2 is <em>bicritical</em> if it has exactly two critical points.
+  Every quadratic map is bicritical. Write Bicrit<sub><i>d</i></sub> for the space of bicritical maps of degree <i>d</i> up to
+  conjugation, so that Bicrit<sub>2</sub> = <i>M</i><sub>2</sub>, the space of this atlas.
+  Special curves, PrePer<sub><i>k</i>,<i>n</i></sub> and Merge<sub><i>a</i>,<i>b</i></sub> are defined in Bicrit<sub><i>d</i></sub>
+  as above, and Sym is again the set of maps that commute with a Möbius map other than the identity.</p>
+  <p>In degree <i>d</i> the symmetry locus is described by two families. For a point <i>s</i> of the Riemann sphere other than 1 and −1, put</p>
+  <p class="eq"><i>f</i><sub><i>s</i></sub><sup>+</sup>(<i>z</i>) = (<i>s</i><i>z</i><sup><i>d</i></sup> + 1) / (<i>z</i><sup><i>d</i></sup> + <i>s</i>)
+  &nbsp;&nbsp;and&nbsp;&nbsp;
+  <i>f</i><sub><i>s</i></sub><sup>−</sup>(<i>z</i>) = −(<i>s</i><i>z</i><sup><i>d</i></sup> + 1) / (<i>z</i><sup><i>d</i></sup> + <i>s</i>).</p>
+  <p>These maps commute with <i>z</i> ↦ 1/<i>z</i>. Let Sym<sub>+</sub> and Sym<sub>−</sub> be the sets of classes of the maps
+  <i>f</i><sub><i>s</i></sub><sup>+</sup> and of the maps <i>f</i><sub><i>s</i></sub><sup>−</sup>.
+  Then Sym is the union of Sym<sub>+</sub> and Sym<sub>−</sub>. If <i>d</i> is even, Sym<sub>+</sub> = Sym<sub>−</sub>.
+  If <i>d</i> is odd, they are two distinct irreducible curves. The note attributes this description to Milnor.
+  The atlas is the case <i>d</i> = 2, where Sym is one curve.</p>
+
+  <div class="thm">
+    <p><b>Theorem</b> (Theorem 1.2 of the note). Assume Theorem 2.1 and Theorem 2.2 below. Let <i>d</i> ≥ 2.
+    An irreducible curve <i>C</i> ⊂ Bicrit<sub><i>d</i></sub> is special if and only if it is one of:</p>
+    <ol>
+      <li><span class="lab">(a)</span>a component of some PrePer<sub><i>k</i>,<i>n</i></sub>;</li>
+      <li><span class="lab">(b)</span>a component of some Merge<sub><i>a</i>,<i>b</i></sub>;</li>
+      <li><span class="lab">(c)</span>an irreducible component of Sym: the curve Sym if <i>d</i> is even, and one of the two
+      curves Sym<sub>+</sub>, Sym<sub>−</sub> if <i>d</i> is odd.</li>
+    </ol>
+    <p>The three cases are mutually exclusive.</p>
+  </div>
+
+  <p><b>What it is conditional on.</b> Theorem 2.1 and Theorem 2.2 are the note's numbers for two theorems from the literature,
+  which the theorem assumes.</p>
+  <ul class="inputs">
+    <li>Theorem 2.1 is Theorem 1.2 of Z. Ji and J. Xie, <i>DAO for curves</i>,
+    <a href="https://arxiv.org/abs/2302.02583v2" target="_blank" rel="noopener">arXiv:2302.02583v2</a>.
+    It says that a non-isotrivial algebraic family of rational maps over a curve has infinitely many PCF members if and only if
+    it has at most one independent critical orbit.</li>
+    <li>Theorem 2.2 is Theorem 1.1 of F. Pakovich, <i>Invariant curves for endomorphisms of</i> ℙ<sup>1</sup> × ℙ<sup>1</sup>,
+    <a href="https://arxiv.org/abs/1904.10952v4" target="_blank" rel="noopener">arXiv:1904.10952v4</a>.
+    It describes the irreducible curves in ℙ<sup>1</sup> × ℙ<sup>1</sup>, other than vertical and horizontal lines, that are
+    invariant under a pair of rational maps of degree at least two, neither of which is a generalized Lattès map.</li>
+  </ul>
+  <p>The note states that the proofs of these two theorems were not checked. The proof also uses, as published, Thurston
+  rigidity, a theorem of DeMarco on active critical points, and a theorem of Juul, Kurlberg, Madhu and Tucker on the monodromy
+  groups of iterates.</p>
+
+  <p><b>What the proof uses.</b> The proof is the same for every <i>d</i>. It works with a bicritical map <i>f</i> that has no
+  critical orbit relation: no critical point is preperiodic, and the two critical orbits never meet. From the monodromy groups
+  of the iterates of <i>f</i>, the note describes every way of writing an iterate
+  <i>f</i><sup> <i>n</i></sup> as a composition <i>A</i> ∘ <i>B</i>. It then proves a lemma on the left factors <i>A</i>: a left
+  factor that contains a partial factor <i>z</i><sup><i>a</i></sup>, with <span class="nw">1 &lt; <i>a</i> &lt; <i>d</i></span>, commutes with no iterate
+  of <i>f</i>.</p>
+
+  <p><b>Status.</b> The proof was written and checked by AI sessions; a second, independent AI session re-derived every step
+  and confirmed it; no person has read the proof yet.</p>
+
+  <p><b>What the theorem does not say.</b> The theorem does not say which of the curves PrePer<sub><i>k</i>,<i>n</i></sub> and
+  Merge<sub><i>a</i>,<i>b</i></sub> are nonempty, and it does not say how many components each of them has. The note records only
+  a few facts of this kind. The locus PrePer<sub>1,<i>n</i></sub> is empty, because a critical value has the critical point as
+  its only preimage. The loci Merge<sub>0,0</sub>, Merge<sub>1,<i>b</i></sub> and Merge<sub><i>a</i>,1</sub>, for
+  <i>a</i>, <i>b</i> ≥ 1, are empty: a relation
+  <span class="nw"><i>f</i>(<i>c</i><sub>1</sub>) = <i>f</i><sup> <i>b</i></sup>(<i>c</i><sub>2</sub>)</span> forces the earlier merge
+  <span class="nw"><i>f</i><sup> <i>b</i>−1</sup>(<i>c</i><sub>2</sub>) = <i>c</i><sub>1</sub></span>, and for this reason the Merge menu of the atlas
+  shows the cell <span class="nw">(1, <i>b</i>)</span>, for <span class="nw"><i>b</i> ≥ 2</span>, as <span class="nw">“=(0, <i>b</i>−1)”</span>. In the chart used in the note, Merge<sub>2,2</sub> is a union of
+  <i>d</i> − 1 lines. For <i>d</i> = 2 and <i>k</i> ≥ 2, the note cites a theorem of Buff, Epstein and Koch
+  (<a href="https://arxiv.org/abs/1806.11221v2" target="_blank" rel="noopener">arXiv:1806.11221v2</a>, Theorem 2) for the
+  irreducibility of PrePer<sub><i>k</i>,1</sub>. The theorem says nothing about the genus or the punctures of a special curve,
+  and the note does not treat rational maps with more than two critical points.</p>
+
+  <p><b>The note.</b> <a href="special_curves_bicritical.pdf" target="_blank" rel="noopener"><i>Special curves in the moduli space
+  of bicritical rational maps</i></a> (PDF, 16 pages, draft of December 2026).</p>
+
+  <h2 id="prime">Prime degree or every degree?</h2>
+  <p>The theorem covers every degree <i>d</i> ≥ 2, prime or composite. An earlier version covered prime degree only. It went
+  through a theorem on semiconjugacies <span class="nw"><i>f</i><sup> <i>r</i></sup> ∘ <i>X</i> = <i>X</i> ∘ <i>B</i></span> (Theorem A of that
+  version), and that theorem fails in composite degree. The present note does not use it. It uses a different lemma, Lemma L
+  (Lemma 5.5 of the PDF): if <span class="nw"><i>f</i> = <i>μ</i> ∘ <i>z</i><sup><i>d</i></sup> ∘ <i>ν</i></span>, with Möbius maps <i>μ</i> and
+  <i>ν</i>, has no critical orbit relation, then a map
+  <span class="nw"><i>U</i> = <i>f</i><sup> <i>j</i></sup> ∘ <i>μ</i> ∘ <i>z</i><sup><i>a</i></sup> ∘ <i>β</i></span>, with <span class="nw"><i>j</i> ≥ 0</span>,
+  <span class="nw">1 &lt; <i>a</i> &lt; <i>d</i></span> and <i>β</i> a Möbius map, commutes with no iterate <i>f</i><sup> <i>m</i></sup>,
+  <i>m</i> ≥ 1. In a factor of an iterate of <i>f</i>, such a <i>z</i><sup><i>a</i></sup> occurs only if <i>d</i> is composite, so the
+  lemma is needed only for composite <i>d</i>. For <i>d</i> = 2 an earlier note on quadratic maps has the same statement as the theorem, under
+  different assumptions.</p>
+
+  <h2 id="sister">Sister atlas: cubic maps</h2>
+  <p>The <a href="https://callieshlb.github.io/cubic-cor-atlas/" target="_blank" rel="noopener">Cubic PCF COR atlas</a> is the
+  sister site for cubic rational maps. A cubic rational map has four critical points, counted with multiplicity. On each curve
+  of that atlas one critical point is free, and every other critical point has a prescribed finite orbit: it is periodic or
+  preperiodic. Its curve browser lists 591 curves. The site says of itself that it is under construction and that nothing on it
+  is a theorem. One of its families, BiCrit<sub>3</sub>, consists of cubic maps with two critical points of local degree 3;
+  these are the bicritical maps of degree 3, the case <i>d</i> = 3 of the theorem above. The theorem does not cover cubic
+  maps with more than two critical points.</p>
+
+  <h2 id="status">Status and how to cite</h2>
+  <div class="statusbox">
+    <div><b>Pictures</b>RAW. They are numerical: computed on the GPU at every redraw, in single precision (float32) or, with the
+    precision option, in about 46-bit arithmetic (df64). Some pages carry a note on where the picture can be wrong.</div>
+    <div><b>Genus</b>The gray genus values in the PrePer menu come from a numerical table that the site labels “not
+    verifier-checked”.</div>
+    <div><b>Theorem</b>Conditional on Ji and Xie, arXiv:2302.02583v2, Theorem 1.2, and on Pakovich, arXiv:1904.10952v4,
+    Theorem 1.1. Written and checked by AI sessions; no person has read the proof yet.</div>
+    <div><b>This page</b>Draft of 2026-12-25.</div>
+  </div>
+  <p>To cite the atlas, give its name, its address and the date on which you viewed it: Per<sub><i>n</i></sub>(0) atlas,
+  https://callieshlb.github.io/per_n-viewer/. To cite the theorem, cite the note, <i>Special curves in the moduli space of
+  bicritical rational maps</i>, draft, December 2026, and say that the result is conditional.</p>
+
+  <footer>Cubic curves are in the <a href="https://callieshlb.github.io/cubic-cor-atlas/" target="_blank" rel="noopener">Cubic
+  PCF COR atlas</a>. Page drafted 2026-12-25.</footer>
+</main>
+</body>
+</html>

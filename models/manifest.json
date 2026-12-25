@@ -134,6 +134,11 @@
  "mergeGenusSource": "runs/2026-12-12-MERGE census (Singular / monodromy / via \u03a6)",
  "models": [
   {
+   "id": "about",
+   "kind": "about",
+   "page": "intro.html"
+  },
+  {
    "id": "per1",
    "n": 1,
    "short": "Per<sub>1</sub>",
